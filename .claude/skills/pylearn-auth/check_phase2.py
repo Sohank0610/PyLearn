@@ -14,8 +14,8 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]          # .claude/skills/<name>/ -> project root
-PATHS = ['lib/demoUsers.ts', 'lib/auth.ts', 'middleware.ts', 'app/login/page.tsx', 'app/api/auth/[...nextauth]/route.ts', 'app/dashboard/page.tsx', 'app/profile/page.tsx', 'lib/progress.ts', 'app/teacher/page.tsx']
-GREPS = [('lib/demoUsers.ts', 'student@pylearn.demo'), ('lib/demoUsers.ts', 'server-only'), ('middleware.ts', '/veda')]                                    # (file, text that must appear)
+PATHS = ['lib/demoUsers.ts', 'lib/auth.ts', 'proxy.ts', 'app/login/page.tsx', 'app/api/auth/[...nextauth]/route.ts', 'app/(app)/dashboard/page.tsx', 'app/(app)/profile/page.tsx', 'lib/progress.ts', 'app/(app)/teacher/page.tsx']
+GREPS = [('lib/demoUsers.ts', 'student@pylearn.demo'), ('lib/demoUsers.ts', 'server-only'), ('proxy.ts', '/veda'), ('proxy.ts', 'teachers-only')]                                    # (file, text that must appear)
 COMMANDS = ['npm run build', 'npm run lint', 'npm run typecheck']
 NO_STATIC = ''                             # text that must NOT appear in .next/static
 LIVE_PAGES = ["/", "/learn", "/login"]

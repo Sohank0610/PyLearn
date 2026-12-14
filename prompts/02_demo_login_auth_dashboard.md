@@ -28,7 +28,7 @@ Compare passwords on the server with a constant-time compare. Never send the pas
 - `app/api/auth/[...nextauth]/route.ts` exports the handlers. Sessions last 7 days.
 - Helpers: `getCurrentUser()` (server), `requireUser()` (redirects to `/login?next=…`), `requireRole("teacher" | "admin")`.
 
-## 3. Middleware (`middleware.ts`)
+## 3. Route protection (`proxy.ts`; Next.js 16 renamed middleware to proxy)
 - Protect `/dashboard`, `/learn/:unit/:topic`, `/veda/:path*`, `/interview`, `/playground`, `/profile` and `/teacher`. If the user is not logged in, redirect to `/login?next=<original path>`.
 - `/teacher` requires role `teacher` or `admin`; anyone else goes to `/dashboard` with the toast "Teachers only".
 - `/`, `/learn` and `/login` stay public. A logged-in user who visits `/login` goes to `/dashboard`.

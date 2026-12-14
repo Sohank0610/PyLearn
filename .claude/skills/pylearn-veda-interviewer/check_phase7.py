@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]          # .claude/skills/<name>/ -> project root
-PATHS = ['app/veda/interview/page.tsx', 'app/api/veda/interview/route.ts', 'lib/veda/interviewPool.ts', 'lib/veda/demoInterview.ts']
+PATHS = ['app/(app)/veda/interview/page.tsx', 'app/api/veda/interview/route.ts', 'lib/veda/interviewPool.ts', 'lib/veda/demoInterview.ts']
 GREPS = [('lib/veda/prompts.ts', 'technical interviewer'), ('lib/veda/prompts.ts', "Let's move on")]                                    # (file, text that must appear)
 COMMANDS = ['npm run build', 'npm run typecheck']
 NO_STATIC = ''                             # text that must NOT appear in .next/static

@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]          # .claude/skills/<name>/ -> project root
-PATHS = ['app/api/veda/route.ts', 'lib/veda/prompts.ts', 'lib/veda/demoReplies.ts', 'components/veda/VedaChat.tsx', 'components/veda/VedaFab.tsx', 'app/veda/page.tsx', '.env.example']
+PATHS = ['app/api/veda/route.ts', 'lib/veda/prompts.ts', 'lib/veda/demoReplies.ts', 'components/veda/VedaChat.tsx', 'components/veda/VedaFab.tsx', 'app/(app)/veda/page.tsx', '.env.example']
 GREPS = [('lib/veda/prompts.ts', 'You are Veda'), ('.env.example', 'ANTHROPIC_API_KEY')]                                    # (file, text that must appear)
 COMMANDS = ['npm run build', 'npm run typecheck']
 NO_STATIC = 'ANTHROPIC_API_KEY'                             # text that must NOT appear in .next/static

@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]          # .claude/skills/<name>/ -> project root
-PATHS = ['app/interview/page.tsx', 'app/playground/page.tsx', 'app/teacher/page.tsx', 'lib/demoClass.ts', 'tests/e2e', '.github/workflows/ci.yml', 'README.md', 'next.config.ts']
+PATHS = ['app/(app)/interview/page.tsx', 'app/(app)/playground/page.tsx', 'app/(app)/teacher/page.tsx', 'lib/demoClass.ts', 'tests/e2e', '.github/workflows/ci.yml', 'README.md', 'next.config.ts']
 GREPS = [('next.config.ts', 'Content-Security-Policy')]                                    # (file, text that must appear)
 COMMANDS = ['npm run lint', 'npm run typecheck', 'npm run validate:content', 'npm run build', 'python python-programs/run_all.py']
 NO_STATIC = 'ANTHROPIC_API_KEY'                             # text that must NOT appear in .next/static

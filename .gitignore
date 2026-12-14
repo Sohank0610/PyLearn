@@ -44,3 +44,4 @@ next-env.d.ts
 .venv/
 __pycache__/
 python-programs/unit-5/plots/
+!.env.example

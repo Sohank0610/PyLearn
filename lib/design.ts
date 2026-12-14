@@ -47,9 +47,9 @@ export const APP_NAV = [
 
 /** Public demo account list. Passwords are checked on the server in phase 2; showing them here is intended. */
 export const DEMO_ACCOUNTS = [
-  { role: "Student", email: "student@pylearn.demo", initial: "S", fill: "bg-primary text-on-accent", blurb: "Learn, practise, chat with Veda and take mock interviews." },
-  { role: "Teacher", email: "teacher@pylearn.demo", initial: "T", fill: "bg-teal text-on-accent", blurb: "Everything a student gets, plus the class progress view." },
-  { role: "Admin", email: "admin@pylearn.demo", initial: "A", fill: "bg-veda text-veda-foreground", blurb: "Teacher view plus Veda usage and rate-limit settings." },
+  { role: "Student", name: "Aarav Sharma", email: "student@pylearn.demo", initial: "S", fill: "bg-primary text-on-accent", blurb: "Learn, practise, chat with Veda and take mock interviews." },
+  { role: "Teacher", name: "Prof. Meera Iyer", email: "teacher@pylearn.demo", initial: "T", fill: "bg-teal text-on-accent", blurb: "Everything a student gets, plus the class progress view." },
+  { role: "Admin", name: "Admin", email: "admin@pylearn.demo", initial: "A", fill: "bg-veda text-veda-foreground", blurb: "Teacher view plus Veda usage and rate-limit settings." },
 ] as const;
 
 export const DEMO_PASSWORD = "demo123";
