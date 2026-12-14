@@ -1,0 +1,17 @@
+# Optional libraries for Unit V programs (Units I-IV need only the standard library)
+numpy
+pandas
+scipy
+statsmodels
+matplotlib
+seaborn
+plotly
+scikit-learn
+xgboost
+eli5
+nltk
+spacy
+gensim
+# Large, optional:
+# tensorflow
+# torch

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Veda mock interview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=DM+Sans:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f5efe2;color:#17140d;font-family:'DM Sans',sans-serif;overflow-x:hidden}
+a{color:#17140d}a:hover{color:#b8322e}
+.d{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.03em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border:3px solid #17140d;border-radius:14px;font:700 16px 'DM Sans',sans-serif;text-decoration:none;color:#17140d;box-shadow:5px 5px 0 #17140d;transition:transform .15s,box-shadow .15s;cursor:pointer;background:#fff}
+.btn:hover{transform:translate(2px,2px);box-shadow:3px 3px 0 #17140d;color:#17140d}
+.card{background:#fff;border:3px solid #17140d;border-radius:22px;box-shadow:8px 8px 0 #17140d}
+.opt{min-height:46px;padding:0 16px;border:3px solid #17140d;border-radius:14px;font:700 15px 'DM Sans',sans-serif;cursor:pointer;color:#17140d}
+.lbl{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.nv{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border:3px solid transparent;border-radius:12px;text-decoration:none;font-weight:500}
+.nv:hover{border-color:#17140d;background:#fff;color:#17140d}.nv.on{background:#ffc531;border-color:#17140d;box-shadow:4px 4px 0 #17140d;font-weight:700}
+.av{flex:none;width:42px;height:42px;border-radius:50%;background:#6b5be6;color:#fff;border:3px solid #17140d;display:flex;align-items:center;justify-content:center}
+@media (max-width:900px){.side{flex:1 1 100%!important;border-right:0!important;border-bottom:3px solid #17140d}.main{padding:20px!important}.split{grid-template-columns:1fr!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap">
+<aside class="side" style="flex: 0 0 248px; box-sizing: border-box; border-right: 3px solid #17140d; padding: 24px 18px; display: flex; flex-direction: column; gap: 6px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; margin-bottom: 20px"><span style="width: 38px; height: 38px; background: #ffc531; border: 3px solid #17140d; border-radius: 11px; box-shadow: 4px 4px 0 #17140d; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 14px">&gt;_</span><span class="d" style="font-size: 23px">PyLearn</span></a>
+<nav aria-label="App" style="display: flex; flex-direction: column; gap: 6px">
+<a class="nv" href="Dashboard.dc.html">Dashboard</a>
+<a class="nv" href="Learn.dc.html">Syllabus</a>
+<a class="nv" href="Veda.dc.html">Veda AI</a>
+<a class="nv on" href="Interview.dc.html" aria-current="page">Mock interview</a>
+<a class="nv" href="Bank.dc.html">Interview bank</a>
+<a class="nv" href="Playground.dc.html">Playground</a>
+<a class="nv" href="Profile.dc.html">Profile</a>
+</nav>
+</aside>
+
+<main class="main" style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 44px 64px; display: flex; flex-direction: column; gap: 24px; max-width: 1240px">
+
+<!-- SETUP -->
+<sc-if value="{{setup}}" hint-placeholder-val="{{ true }}">
+<div><span style="display: inline-block; padding: 6px 14px; border: 3px solid #17140d; border-radius: 999px; background: #6b5be6; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .06em; box-shadow: 4px 4px 0 #17140d">VEDA · INTERVIEWER MODE</span>
+<h1 class="d" style="margin: 16px 0 0; font-size: 52px; line-height: 1">Set up your mock interview</h1></div>
+<div class="split" style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 28px; align-items: start">
+<div class="card" style="padding: 28px; display: flex; flex-direction: column; gap: 22px">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="5">
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+<legend class="lbl" style="margin-bottom: 10px">{{g.title}}</legend>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<sc-for list="{{g.opts}}" as="o" hint-placeholder-count="3"><button class="opt" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="background: {{o.bg}}; box-shadow: {{o.sh}}">{{o.label}}</button></sc-for>
+</div>
+</fieldset>
+</sc-for>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-top: 18px; border-top: 3px dashed #17140d">
+<b style="font-size: 17px">{{summary}}</b>
+<button class="btn" onClick="{{start}}" style="background: #6b5be6; color: #fff; min-height: 56px; font-size: 18px; box-shadow: 8px 8px 0 #17140d">Start interview →</button>
+</div>
+</div>
+<div class="card" style="padding: 26px; background: #ffc531; display: flex; flex-direction: column; gap: 14px">
+<h2 class="d" style="margin: 0; font-size: 24px; font-weight: 700">How you'll be scored</h2>
+<div style="display: grid; grid-template-columns: 1fr auto; gap: 10px; font-size: 15px">
+<span>Correctness</span><b>0 to 10</b><span>Clarity</span><b>0 to 10</b><span>Code quality</span><b>0 to 10</b><span>Edge cases</span><b>0 to 10</b>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6">Veda asks one question at a time, up to 2 follow-ups each, and gives no hints. Full feedback and ideal answers come in your report card.</p>
+</div>
+</div>
+</sc-if>
+
+<!-- LIVE -->
+<sc-if value="{{live}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+<h1 class="d" style="margin: 0; font-size: 36px">Mock interview · Unit I</h1>
+<div style="display: flex; gap: 12px"><button class="btn" onClick="{{leave}}">Leave interview</button><a href="Report.dc.html" class="btn" style="background: #12b3a4">Finish and see report</a></div>
+</div>
+<div class="split" style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: start">
+<div class="card" role="log" aria-live="polite" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; gap: 12px"><span class="av d">V</span><div style="background: #f5efe2; border: 3px solid #17140d; border-radius: 16px; padding: 12px 16px; line-height: 1.55">Hi Aarav, I'm Veda and I'll be your interviewer today. 5 questions on Unit I. Ready? Question 3.</div></div>
+<div style="display: flex; gap: 12px"><span class="av d">V</span><div style="background: #f5efe2; border: 3px solid #17140d; border-radius: 16px; padding: 12px 16px; line-height: 1.55"><b>Q3.</b> When would you use a tuple instead of a list?</div></div>
+<div style="align-self: flex-end; max-width: 80%; background: #ffc531; border: 3px solid #17140d; border-radius: 16px; padding: 12px 16px; line-height: 1.55">When the data shouldn't change, like coordinates. Tuples are also a bit faster.</div>
+<div style="display: flex; gap: 12px"><span class="av d">V</span><div style="background: #f5efe2; border: 3px solid #17140d; border-radius: 16px; padding: 12px 16px; line-height: 1.55"><b>Follow-up 1 of 2.</b> Can a tuple be a dictionary key? Why?</div></div>
+<div style="align-self: flex-end; max-width: 80%; background: #ffc531; border: 3px solid #17140d; border-radius: 16px; padding: 12px 16px; line-height: 1.55">Can you give me a hint?</div>
+<div style="display: flex; gap: 12px"><span class="av d">V</span><div style="background: #f5efe2; border: 3px solid #17140d; border-radius: 16px; padding: 12px 16px; line-height: 1.55">Let's move on. Give it your best attempt and I'll give full feedback at the end.</div></div>
+<sc-if value="{{answered}}" hint-placeholder-val="{{ false }}">
+<div style="align-self: flex-end; max-width: 80%; background: #ffc531; border: 3px solid #17140d; border-radius: 16px; padding: 12px 16px; line-height: 1.55">Yes, because tuples are immutable and hashable, if all their items are.</div>
+<span style="align-self: flex-start; padding: 6px 14px; border: 3px solid #17140d; border-radius: 999px; background: #12b3a4; font-weight: 700; box-shadow: 3px 3px 0 #17140d">Q3 scored · 8.1 / 10</span>
+</sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div class="card" style="padding: 22px; display: flex; align-items: center; gap: 18px">
+<svg width="84" height="84" viewBox="0 0 84 84" role="img" aria-label="1 minute 12 seconds left"><circle cx="42" cy="42" r="34" fill="#fff" stroke="#17140d" stroke-width="6"></circle><circle cx="42" cy="42" r="34" fill="none" stroke="#ff5b57" stroke-width="6" stroke-dasharray="128 214" transform="rotate(-90 42 42)"></circle><text x="42" y="48" text-anchor="middle" font-size="17" font-weight="800" font-family="Bricolage Grotesque">1:12</text></svg>
+<div><div class="lbl" style="color: #4a4438">Question</div><div class="d" style="font-size: 36px">3 / 5</div><div style="font-size: 14px; color: #4a4438">Tuples · Fresher</div></div>
+</div>
+<div class="card" style="padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<label for="ans" class="lbl">Your answer</label>
+<textarea id="ans" rows="5" placeholder="Type your answer. Think aloud if you like." style="resize: vertical; border: 3px solid #17140d; border-radius: 14px; padding: 12px 14px; font: 500 16px 'DM Sans',sans-serif"></textarea>
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 13px; color: #4a4438">0 / 3000</span><button class="btn" onClick="{{answer}}" style="background: #6b5be6; color: #fff">Submit answer</button></div>
+</div>
+</div>
+</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { screen: 'setup', scope: 'One unit', level: 'Fresher', n: '5', type: 'Mixed', timer: '2 min per question', answered: false }; }
+renderVals() {
+const s = this.state;
+const G = [['scope', 'Scope', ['One topic', 'One unit', 'Whole syllabus']], ['level', 'Level', ['Fresher', 'Intermediate', 'Advanced']],
+  ['n', 'Number of questions', ['5', '10', '15']], ['type', 'Type', ['Theory', 'Coding', 'Mixed']], ['timer', 'Timer', ['Off', '2 min per question']]];
+const groups = G.map(([k, title, opts]) => ({ title, opts: opts.map((label) => ({ label, on: s[k] === label ? 'true' : 'false',
+  bg: s[k] === label ? '#ffc531' : '#fff', sh: s[k] === label ? '4px 4px 0 #17140d' : 'none', pick: () => this.setState({ [k]: label }) })) }));
+const mins = Number(s.n) * (s.type === 'Theory' ? 2 : 3);
+return { groups, setup: s.screen === 'setup', live: s.screen === 'live', answered: s.answered,
+  summary: s.n + ' ' + s.type + ' questions · ' + s.scope + ' · ' + s.level + ' · about ' + mins + ' min',
+  start: () => this.setState({ screen: 'live' }), leave: () => this.setState({ screen: 'setup', answered: false }),
+  answer: () => this.setState({ answered: true }) };
+}
+}
+</script>
+</body>
+</html>

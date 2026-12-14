@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mock interview report card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=DM+Sans:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f5efe2;color:#17140d;font-family:'DM Sans',sans-serif;overflow-x:hidden}
+a{color:#17140d}a:hover{color:#b8322e}
+.d{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.03em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border:3px solid #17140d;border-radius:14px;font:700 15px 'DM Sans',sans-serif;text-decoration:none;color:#17140d;box-shadow:5px 5px 0 #17140d;transition:transform .15s,box-shadow .15s;cursor:pointer;background:#fff}
+.btn:hover{transform:translate(2px,2px);box-shadow:3px 3px 0 #17140d;color:#17140d}
+.card{background:#fff;border:3px solid #17140d;border-radius:22px;box-shadow:8px 8px 0 #17140d}
+.lbl{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.bar{height:22px;border:3px solid #17140d;border-radius:8px;background:#f5efe2;overflow:hidden;display:block}
+.nv{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border:3px solid transparent;border-radius:12px;text-decoration:none;font-weight:500}
+.nv:hover{border-color:#17140d;background:#fff;color:#17140d}.nv.on{background:#ffc531;border-color:#17140d;box-shadow:4px 4px 0 #17140d;font-weight:700}
+@media (max-width:900px){.side{flex:1 1 100%!important;border-right:0!important;border-bottom:3px solid #17140d}.main{padding:20px!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap">
+<aside class="side" style="flex: 0 0 248px; box-sizing: border-box; border-right: 3px solid #17140d; padding: 24px 18px; display: flex; flex-direction: column; gap: 6px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; margin-bottom: 20px"><span style="width: 38px; height: 38px; background: #ffc531; border: 3px solid #17140d; border-radius: 11px; box-shadow: 4px 4px 0 #17140d; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 14px">&gt;_</span><span class="d" style="font-size: 23px">PyLearn</span></a>
+<nav aria-label="App" style="display: flex; flex-direction: column; gap: 6px">
+<a class="nv" href="Dashboard.dc.html">Dashboard</a>
+<a class="nv" href="Learn.dc.html">Syllabus</a>
+<a class="nv" href="Veda.dc.html">Veda AI</a>
+<a class="nv on" href="Interview.dc.html" aria-current="page">Mock interview</a>
+<a class="nv" href="Bank.dc.html">Interview bank</a>
+<a class="nv" href="Playground.dc.html">Playground</a>
+<a class="nv" href="Profile.dc.html">Profile</a>
+</nav>
+</aside>
+
+<main class="main" style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 44px 64px; display: flex; flex-direction: column; gap: 28px; max-width: 1240px">
+<!-- hero -->
+<div class="card" style="padding: 30px; display: flex; gap: 32px; align-items: center; flex-wrap: wrap">
+<svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="Overall score 7.8 out of 10"><circle cx="75" cy="75" r="62" fill="#f5efe2" stroke="#17140d" stroke-width="10"></circle><circle cx="75" cy="75" r="62" fill="none" stroke="#12b3a4" stroke-width="10" stroke-dasharray="304 390" transform="rotate(-90 75 75)"></circle><circle cx="75" cy="75" r="50" fill="none" stroke="#17140d" stroke-width="3"></circle><text x="75" y="84" text-anchor="middle" font-size="36" font-weight="800" font-family="Bricolage Grotesque">7.8</text></svg>
+<div style="flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 10px">
+<span style="align-self: flex-start; padding: 6px 14px; border: 3px solid #17140d; border-radius: 999px; background: #12b3a4; font-weight: 700; font-size: 13px; letter-spacing: .06em; box-shadow: 4px 4px 0 #17140d">INTERVIEW READY</span>
+<h1 class="d" style="margin: 0; font-size: 48px; line-height: 1">Nice work, Aarav.</h1>
+<p style="margin: 0; font-size: 16px; color: #4a4438">13 Dec 2026 · Unit I · Fresher · 5 Mixed questions · 14 min 20 s</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<button class="btn" style="background: #ff5b57">Download PDF</button>
+<a href="Interview.dc.html" class="btn">Retake same settings</a>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 28px">
+<section class="card" style="padding: 26px; display: flex; flex-direction: column; gap: 12px; align-items: center">
+<h2 class="d" style="margin: 0; font-size: 24px; font-weight: 700; align-self: flex-start">Criteria</h2>
+<svg viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="Criteria averages: correctness 8.4, clarity 7.9, code quality 7.2, edge cases 6.1">
+<polygon points="150,40 260,150 150,260 40,150" fill="#f5efe2" stroke="#17140d" stroke-width="3"></polygon>
+<polygon points="150,95 205,150 150,205 95,150" fill="none" stroke="#17140d" stroke-width="2" stroke-dasharray="5 5"></polygon>
+<line x1="150" y1="40" x2="150" y2="260" stroke="#17140d" stroke-width="2"></line><line x1="40" y1="150" x2="260" y2="150" stroke="#17140d" stroke-width="2"></line>
+<polygon points="150,58 237,150 150,229 83,150" fill="#ffc531" fill-opacity=".85" stroke="#17140d" stroke-width="4" stroke-linejoin="round"></polygon>
+<text x="150" y="28" text-anchor="middle" font-size="14" font-weight="700" font-family="DM Sans">Correctness 8.4</text>
+<text x="296" y="140" text-anchor="end" font-size="14" font-weight="700" font-family="DM Sans">Clarity 7.9</text>
+<text x="150" y="284" text-anchor="middle" font-size="14" font-weight="700" font-family="DM Sans">Code quality 7.2</text>
+<text x="4" y="140" font-size="14" font-weight="700" font-family="DM Sans">Edge cases 6.1</text>
+</svg>
+</section>
+<section class="card" style="padding: 26px; display: flex; flex-direction: column; gap: 16px">
+<h2 class="d" style="margin: 0; font-size: 24px; font-weight: 700">Scores by topic</h2>
+<div style="display: grid; grid-template-columns: 110px 1fr 40px; gap: 14px 12px; align-items: center; font-size: 15px">
+<b>Tuples</b><span class="bar"><span style="display: block; height: 100%; width: 81%; background: #12b3a4"></span></span><b>8.1</b>
+<b>Looping</b><span class="bar"><span style="display: block; height: 100%; width: 90%; background: #12b3a4"></span></span><b>9.0</b>
+<b>Strings</b><span class="bar"><span style="display: block; height: 100%; width: 84%; background: #12b3a4"></span></span><b>8.4</b>
+<b>Functions</b><span class="bar"><span style="display: block; height: 100%; width: 72%; background: #ffc531"></span></span><b>7.2</b>
+<b>Dictionaries</b><span class="bar"><span style="display: block; height: 100%; width: 54%; background: #ff5b57"></span></span><b>5.4</b>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 700"><span class="lbl" style="width: 100%">Strong</span><span style="padding: 4px 12px; border: 2px solid #17140d; border-radius: 999px; background: #12b3a4">Looping</span><span style="padding: 4px 12px; border: 2px solid #17140d; border-radius: 999px; background: #12b3a4">Strings</span><span style="padding: 4px 12px; border: 2px solid #17140d; border-radius: 999px; background: #12b3a4">Tuples</span><span class="lbl" style="width: 100%; margin-top: 6px">Needs work</span><span style="padding: 4px 12px; border: 2px solid #17140d; border-radius: 999px; background: #ff5b57">Dictionaries</span></div>
+</section>
+</div>
+
+<section style="display: flex; flex-direction: column; gap: 16px">
+<h2 class="d" style="margin: 0; font-size: 30px">Question by question</h2>
+<sc-for list="{{qs}}" as="x" hint-placeholder-count="5">
+<div class="card" style="padding: 0; overflow: hidden; box-shadow: 5px 5px 0 #17140d">
+<button onClick="{{x.toggle}}" aria-expanded="{{x.open}}" style="width: 100%; display: flex; gap: 14px; align-items: center; padding: 18px 22px; border: 0; background: #fff; cursor: pointer; text-align: left; font: 700 17px 'DM Sans',sans-serif; color: #17140d"><span style="padding: 3px 12px; border: 2px solid #17140d; border-radius: 999px; background: {{x.c}}; flex: none">{{x.score}}</span><span style="flex: 1">{{x.q}}</span><span aria-hidden="true">{{x.sign}}</span></button>
+<sc-if value="{{x.open}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 0 22px 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; font-size: 15px; line-height: 1.6">
+<div><div class="lbl" style="margin-bottom: 6px">Your answer</div>{{x.mine}}</div>
+<div><div class="lbl" style="margin-bottom: 6px; color: #0b6b62">Strengths</div>{{x.good}}<div class="lbl" style="margin: 10px 0 6px; color: #a3201c">Gaps</div>{{x.gap}}</div>
+<div style="background: #f5efe2; border: 3px solid #17140d; border-radius: 14px; padding: 12px 14px"><div class="lbl" style="margin-bottom: 6px">Ideal answer</div>{{x.ideal}}<div style="margin-top: 10px"><a href="Topic.dc.html" style="font-weight: 700">Practise this topic →</a></div></div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</section>
+
+<section class="card" style="padding: 26px; background: #6b5be6; color: #fff; display: flex; flex-direction: column; gap: 16px">
+<h2 class="d" style="margin: 0; font-size: 28px">Practise these next</h2>
+<div style="display: flex; gap: 14px; flex-wrap: wrap">
+<a href="Topic.dc.html" class="btn" style="background: #ff5b57">Dictionaries →</a>
+<a href="Topic.dc.html" class="btn" style="background: #ffc531">Functions: *args and **kwargs →</a>
+<a href="Topic.dc.html" class="btn" style="background: #fff">Lists: copying →</a>
+</div>
+<div style="display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px"><a href="Interview.dc.html" class="btn" style="background: #12b3a4">New interview</a><a href="Dashboard.dc.html" class="btn">Back to dashboard</a></div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1800}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { open: 0 }; }
+renderVals() {
+const Q = [
+ ['9.0', 'What is the difference between for and while?', 'For goes over a sequence; while repeats until a condition is false.', 'Clear, correct, gave an example.', 'Could mention that for cannot loop forever.', 'for walks a known sequence; while repeats while a condition holds. Prefer for when the count is known.'],
+ ['8.4', 'How do you reverse a string?', 'Use slicing: s[::-1].', 'Correct and concise.', 'Did not mention reversed() with join.', 's[::-1] is the idiom. "".join(reversed(s)) also works and reads clearly.'],
+ ['8.1', 'When would you use a tuple instead of a list?', 'When data should not change; tuples can be dict keys.', 'Good follow-up answer on hashability.', 'Asked for a hint mid-answer.', 'Use a tuple for fixed records (coordinates, RGB). It is immutable, hashable if its items are, and slightly faster.'],
+ ['7.2', 'Write sum_even(nums) (coding).', 'Loop with if n % 2 == 0. Passed 4 of 5 tests.', 'Readable loop, good naming.', 'Failed the empty-list hidden test.', 'return sum(n for n in nums if n % 2 == 0) handles [] and negatives.'],
+ ['5.4', 'How do you safely read a missing dictionary key?', 'Use try and except.', 'Works.', 'Missed dict.get() and the default value.', 'Use d.get(key, default). It never raises KeyError and reads clearly.']];
+const col = (v) => Number(v) >= 7.5 ? '#12b3a4' : Number(v) >= 6 ? '#ffc531' : '#ff5b57';
+const s = this.state;
+return { qs: Q.map((x, i) => ({ score: x[0], q: x[1], mine: x[2], good: x[3], gap: x[4], ideal: x[5], c: col(x[0]),
+  open: s.open === i, sign: s.open === i ? '−' : '+', toggle: () => this.setState({ open: s.open === i ? -1 : i }) })) };
+}
+}
+</script>
+</body>
+</html>

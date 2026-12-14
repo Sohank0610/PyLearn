@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PyLearn topic: Looping</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=DM+Sans:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f5efe2;color:#17140d;font-family:'DM Sans',sans-serif;overflow-x:hidden}
+a{color:#17140d}a:hover{color:#b8322e}
+.d{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.03em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:3px solid #17140d;border-radius:14px;font:700 15px 'DM Sans',sans-serif;text-decoration:none;color:#17140d;box-shadow:5px 5px 0 #17140d;transition:transform .15s,box-shadow .15s;cursor:pointer;background:#fff}
+.btn:hover{transform:translate(2px,2px);box-shadow:3px 3px 0 #17140d;color:#17140d}
+.card{background:#fff;border:3px solid #17140d;border-radius:22px;box-shadow:8px 8px 0 #17140d}
+.code{background:#17140d;color:#f5efe2;border:3px solid #17140d;border-radius:14px;padding:16px 18px;font:400 14px/1.75 'JetBrains Mono',monospace;margin:0;white-space:pre;overflow-x:auto}
+.nv{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border:3px solid transparent;border-radius:12px;text-decoration:none;font-weight:500}
+.nv:hover{border-color:#17140d;background:#fff;color:#17140d}.nv.on{background:#ffc531;border-color:#17140d;box-shadow:4px 4px 0 #17140d;font-weight:700}
+.tab{min-height:46px;padding:0 18px;border:3px solid #17140d;border-radius:999px;font:700 15px 'DM Sans',sans-serif;cursor:pointer;background:#fff;color:#17140d;white-space:nowrap}
+.k{color:#ff8a87}.f{color:#7cc4ff}.s{color:#5fe0d3}.n{color:#ffc531}.c{color:#a49d8c}
+@media (max-width:900px){.side{flex:1 1 100%!important;border-right:0!important;border-bottom:3px solid #17140d}.main{padding:24px 20px!important}.split{grid-template-columns:1fr!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap">
+
+<aside class="side" style="flex: 0 0 248px; box-sizing: border-box; border-right: 3px solid #17140d; padding: 24px 18px; display: flex; flex-direction: column; gap: 6px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; margin-bottom: 20px"><span style="width: 38px; height: 38px; background: #ffc531; border: 3px solid #17140d; border-radius: 11px; box-shadow: 4px 4px 0 #17140d; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 14px">&gt;_</span><span class="d" style="font-size: 23px">PyLearn</span></a>
+<nav aria-label="App" style="display: flex; flex-direction: column; gap: 6px">
+<a class="nv" href="Dashboard.dc.html">Dashboard</a>
+<a class="nv on" href="Learn.dc.html" aria-current="page">Syllabus</a>
+<a class="nv" href="Veda.dc.html">Veda AI</a>
+<a class="nv" href="Interview.dc.html">Mock interview</a>
+<a class="nv" href="Bank.dc.html">Interview bank</a>
+<a class="nv" href="Playground.dc.html">Playground</a>
+<a class="nv" href="Profile.dc.html">Profile</a>
+</nav>
+</aside>
+
+<main class="main" style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 44px 120px; display: flex; flex-direction: column; gap: 26px; max-width: 1240px; position: relative">
+<nav aria-label="Breadcrumb" style="font-size: 14px; font-weight: 500; color: #4a4438"><a href="Learn.dc.html">Syllabus</a> / Unit I / <b style="color: #17140d">Looping</b></nav>
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px; font-weight: 700">
+<span style="padding: 4px 12px; border: 2px solid #17140d; border-radius: 999px; background: #6b5be6; color: #fff">UNIT I</span>
+<span style="padding: 4px 12px; border: 2px solid #17140d; border-radius: 999px; background: #fff">1 hr</span>
+<span style="padding: 4px 12px; border: 2px solid #17140d; border-radius: 999px; background: #12b3a4">Runs in browser</span>
+</div>
+<h1 class="d" style="margin: 0; font-size: 60px; line-height: 1">Looping</h1>
+<p style="margin: 0; font-size: 17px; color: #4a4438">for loop · while loop · nested loops · range()</p>
+</div>
+<div style="display: flex; gap: 12px; align-items: center">
+<span class="d" style="width: 72px; height: 72px; border-radius: 50%; border: 3px solid #17140d; background: #ffc531; display: flex; align-items: center; justify-content: center; font-size: 20px">35%</span>
+<a href="Topic.dc.html" class="btn" aria-label="Previous topic: Conditional statements">← Prev</a>
+<a href="Topic.dc.html" class="btn" aria-label="Next topic: Control statements">Next →</a>
+</div>
+</div>
+
+<div role="tablist" aria-label="Topic sections" style="display: flex; gap: 12px; overflow-x: auto; padding: 4px 8px 10px 2px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+<button class="tab" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="background: {{t.bg}}; box-shadow: {{t.sh}}">{{t.label}}</button>
+</sc-for>
+</div>
+
+<!-- THEORY -->
+<sc-if value="{{isTheory}}" hint-placeholder-val="{{ true }}">
+<div class="split" style="display: grid; grid-template-columns: 1.6fr 1fr; gap: 28px; align-items: start">
+<div class="card" style="padding: 30px; display: flex; flex-direction: column; gap: 18px">
+<p style="margin: 0; font-size: 18px; line-height: 1.65">A loop repeats a block of code. Use <b>for</b> when you know how many times, and <b>while</b> when you repeat until a condition changes, like saving until you reach your goal.</p>
+<h2 class="d" style="margin: 8px 0 0; font-size: 26px; font-weight: 700">1. The for loop</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.65; color: #4a4438">A for loop walks through every item of a sequence: a list, a string or a <code style="font-family: 'JetBrains Mono', monospace">range()</code>.</p>
+<pre class="code"><span class="c"># syntax</span>
+<span class="k">for</span> item <span class="k">in</span> sequence:
+    <span class="c"># runs once per item</span></pre>
+<h2 class="d" style="margin: 8px 0 0; font-size: 26px; font-weight: 700">2. The while loop</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.65; color: #4a4438">A while loop checks its condition before every round. Change something inside the loop, or it never stops.</p>
+<pre class="code"><span class="k">while</span> savings &lt; <span class="n">5000</span>:
+    savings += <span class="n">1200</span></pre>
+<button class="btn" style="background: #12b3a4; align-self: flex-start">Mark as read</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 10px; box-shadow: 6px 6px 0 #17140d">
+<h3 class="d" style="margin: 0; font-size: 21px; font-weight: 700">Key points</h3>
+<p style="margin: 0; line-height: 1.6">✓ range(1, 6) gives 1 to 5<br>✓ for loops never run forever<br>✓ while needs a changing condition<br>✓ Nested loops multiply the work</p>
+</div>
+<div class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 10px; background: #ffc531; box-shadow: 6px 6px 0 #17140d">
+<h3 class="d" style="margin: 0; font-size: 21px; font-weight: 700">Common mistakes</h3>
+<p style="margin: 0; line-height: 1.6">Forgetting to update the counter in a while loop.<br>Expecting range(5) to include 5.<br>Changing a list while looping over it.</p>
+</div>
+</div>
+</div>
+</sc-if>
+
+<!-- CODE -->
+<sc-if value="{{isCode}}" hint-placeholder-val="{{ false }}">
+<div class="card" style="padding: 26px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap"><h2 class="d" style="margin: 0; font-size: 24px; font-weight: 700">Example 2 · Sum of marks</h2><span style="font-size: 13px; font-weight: 700; padding: 4px 12px; border: 2px solid #17140d; border-radius: 999px; background: #f5efe2">{{status}}</span></div>
+<pre class="code">marks = [<span class="n">78</span>, <span class="n">85</span>, <span class="n">92</span>, <span class="n">66</span>, <span class="n">70</span>]
+total = <span class="n">0</span>
+<span class="k">for</span> m <span class="k">in</span> marks:
+    total += m
+<span class="f">print</span>(<span class="s">"Total:"</span>, total)
+<span class="f">print</span>(<span class="s">"Average:"</span>, total / <span class="f">len</span>(marks))</pre>
+<div style="display: flex; gap: 12px; flex-wrap: wrap">
+<button class="btn" onClick="{{run}}" style="background: #ff5b57">▶ Run <span style="font-weight: 500; font-size: 12px">Ctrl Enter</span></button>
+<button class="btn">Reset</button><button class="btn">Copy</button><button class="btn">Input</button>
+<a href="Veda.dc.html" class="btn" style="background: #6b5be6; color: #fff">Ask Veda</a>
+</div>
+<sc-if value="{{ran}}" hint-placeholder-val="{{ false }}">
+<div style="border: 3px solid #17140d; border-radius: 14px; padding: 14px 18px; background: #f5efe2; font: 400 14px/1.7 'JetBrains Mono',monospace">Total: 391<br>Average: 78.2</div>
+<span style="align-self: flex-start; padding: 4px 12px; border: 2px solid #17140d; border-radius: 999px; background: #12b3a4; font-weight: 700; font-size: 13px">✓ Matches expected output · 41 ms</span>
+</sc-if>
+<p style="margin: 0; font-size: 15px; color: #4a4438; line-height: 1.6"><b style="color: #17140d">What's happening:</b> total starts at 0 and the loop adds each mark to it. After the loop, len(marks) gives 5 for the average.</p>
+</div>
+</sc-if>
+
+<!-- PRACTICE -->
+<sc-if value="{{isPractice}}" hint-placeholder-val="{{ false }}">
+<div class="card" style="padding: 28px; display: flex; flex-direction: column; gap: 18px; max-width: 760px">
+<div style="display: flex; justify-content: space-between; align-items: center"><b style="font-size: 14px; letter-spacing: .08em">QUESTION 4 OF 10 · MCQ</b><span style="width: 180px; height: 14px; border: 3px solid #17140d; border-radius: 999px; overflow: hidden; display: block"><span style="display: block; width: 40%; height: 100%; background: #6b5be6"></span></span></div>
+<h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">What does range(2, 10, 3) produce?</h2>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{opts}}" as="o" hint-placeholder-count="4">
+<button onClick="{{o.pick}}" style="text-align: left; min-height: 52px; padding: 0 16px; border: 3px solid #17140d; border-radius: 14px; font: 500 16px 'JetBrains Mono',monospace; cursor: pointer; background: {{o.bg}}; box-shadow: {{o.sh}}; color: #17140d"><b style="font-family: 'DM Sans',sans-serif; margin-right: 10px">{{o.key}}</b>{{o.text}}</button>
+</sc-for>
+</div>
+<button class="btn" onClick="{{check}}" style="background: #17140d; color: #f5efe2; box-shadow: 5px 5px 0 #6b5be6; align-self: flex-start">Check answer</button>
+<sc-if value="{{checked}}" hint-placeholder-val="{{ false }}">
+<p role="status" style="margin: 0; padding: 14px 16px; border: 3px solid #17140d; border-radius: 14px; background: {{fbBg}}; line-height: 1.55"><b>{{fbTitle}}</b> range(start, stop, step) starts at 2 and adds 3 until it reaches 10, without including 10: [2, 5, 8].</p>
+</sc-if>
+</div>
+</sc-if>
+
+<!-- INTERVIEW -->
+<sc-if value="{{isInterview}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center">
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<sc-for list="{{levels}}" as="l" hint-placeholder-count="4"><button class="tab" onClick="{{l.pick}}" style="min-height: 40px; font-size: 14px; background: {{l.bg}}">{{l.label}}</button></sc-for>
+</div>
+<a href="Interview.dc.html" class="btn" style="background: #6b5be6; color: #fff">Mock interview on this topic</a>
+</div>
+<sc-for list="{{qa}}" as="x" hint-placeholder-count="4">
+<div class="card" style="padding: 0; box-shadow: 5px 5px 0 #17140d; overflow: hidden">
+<button onClick="{{x.toggle}}" aria-expanded="{{x.open}}" style="width: 100%; display: flex; gap: 14px; align-items: center; padding: 18px 22px; border: 0; background: #fff; cursor: pointer; text-align: left; font: 700 17px 'DM Sans',sans-serif; color: #17140d"><span style="font-size: 12px; padding: 3px 10px; border: 2px solid #17140d; border-radius: 999px; background: {{x.lc}}; flex: none">{{x.level}}</span><span style="flex: 1">{{x.q}}</span><span aria-hidden="true">{{x.sign}}</span></button>
+<sc-if value="{{x.open}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 0 22px 20px; font-size: 16px; line-height: 1.65; color: #4a4438">{{x.a}}</p></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<!-- CODING -->
+<sc-if value="{{isCoding}}" hint-placeholder-val="{{ false }}">
+<div class="split" style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 28px; align-items: start">
+<div class="card" style="padding: 26px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; gap: 10px"><span style="font-size: 12px; font-weight: 700; padding: 3px 10px; border: 2px solid #17140d; border-radius: 999px; background: #ffc531">MEDIUM</span><span style="font-size: 12px; font-weight: 700; padding: 3px 10px; border: 2px solid #17140d; border-radius: 999px">2 of 3</span></div>
+<h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Count the even marks</h2>
+<p style="margin: 0; line-height: 1.65; color: #4a4438">Write <code style="font-family: 'JetBrains Mono', monospace; color: #17140d">count_even(marks)</code> that returns how many numbers in the list are even. Use a loop, not <code style="font-family: 'JetBrains Mono', monospace">sum()</code> tricks.</p>
+<pre class="code" style="font-size: 13px">count_even([<span class="n">2</span>, <span class="n">7</span>, <span class="n">10</span>, <span class="n">3</span>])  <span class="c"># 2</span></pre>
+<div style="display: flex; gap: 10px; flex-wrap: wrap"><button class="btn">Hint 1 of 2</button><button class="btn">Reveal solution</button></div>
+</div>
+<div class="card" style="padding: 22px; display: flex; flex-direction: column; gap: 14px">
+<pre class="code"><span class="k">def</span> <span class="f">count_even</span>(marks):
+    count = <span class="n">0</span>
+    <span class="k">for</span> m <span class="k">in</span> marks:
+        <span class="k">if</span> m % <span class="n">2</span> == <span class="n">0</span>:
+            count += <span class="n">1</span>
+    <span class="k">return</span> count</pre>
+<button class="btn" style="background: #ff5b57; align-self: flex-start">Run tests</button>
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+<div style="display: flex; justify-content: space-between; padding: 10px 14px; border: 2px solid #17140d; border-radius: 10px; font-family: 'JetBrains Mono', monospace"><span>([2, 7, 10, 3],) → 2</span><b style="color: #0b6b62">PASS</b></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 14px; border: 2px solid #17140d; border-radius: 10px; font-family: 'JetBrains Mono', monospace"><span>([],) → 0</span><b style="color: #0b6b62">PASS</b></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 14px; border: 2px solid #17140d; border-radius: 10px"><span>Hidden test 3</span><b style="color: #0b6b62">PASS</b></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 14px; border: 2px solid #17140d; border-radius: 10px"><span>Hidden test 4</span><b style="color: #0b6b62">PASS</b></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 14px; border: 2px solid #17140d; border-radius: 10px; background: #ffd9d8"><span>Hidden test 5 (negative numbers)</span><b style="color: #a3201c">FAIL</b></div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<a href="Veda.dc.html" aria-label="Ask Veda about Looping" style="position: absolute; right: 44px; bottom: 32px; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 0 22px 0 10px; border: 3px solid #17140d; border-radius: 999px; background: #6b5be6; color: #fff; text-decoration: none; font-weight: 700; box-shadow: 6px 6px 0 #17140d"><span class="d" style="width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #17140d; border: 3px solid #17140d; display: flex; align-items: center; justify-content: center">V</span>Ask Veda</a>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { tab: 'theory', ran: false, pick: null, checked: false, lvl: 'All', open: 0 }; }
+renderVals() {
+const s = this.state;
+const T = [['theory', 'Theory'], ['code', 'Code'], ['practice', 'Practice'], ['interview', 'Interview Q&A'], ['coding', 'Coding questions']];
+const tabs = T.map(([id, label]) => ({ label, on: s.tab === id ? 'true' : 'false', bg: s.tab === id ? '#ffc531' : '#fff',
+  sh: s.tab === id ? '4px 4px 0 #17140d' : 'none', pick: () => this.setState({ tab: id }) }));
+const O = [['A', '[2, 5, 8]'], ['B', '[2, 5, 8, 11]'], ['C', '[3, 6, 9]'], ['D', '[2, 3, 4, 5, 6, 7, 8, 9]']];
+const right = s.pick === 0;
+const opts = O.map(([key, text], i) => {
+  let bg = s.pick === i ? '#ffc531' : '#fff';
+  if (s.checked && i === 0) bg = '#12b3a4';
+  if (s.checked && s.pick === i && i !== 0) bg = '#ffd9d8';
+  return { key, text, bg, sh: s.pick === i ? '4px 4px 0 #17140d' : 'none', pick: () => this.setState({ pick: i, checked: false }) };
+});
+const L = { Basic: '#12b3a4', Intermediate: '#ffc531', Advanced: '#ff5b57' };
+const Q = [
+ ['Basic', 'What is the difference between for and while?', 'Use for to go through a known sequence (a list, a string, a range). Use while to repeat until a condition becomes false. Interview tip: say a for loop cannot run forever over a finite sequence.'],
+ ['Basic', 'What does range(5) return?', 'A range object that yields 0, 1, 2, 3, 4. The stop value is never included. Wrap it in list() to see the values.'],
+ ['Intermediate', 'What is the else clause on a loop for?', 'The else block runs only when the loop finishes without hitting break. It is handy for search loops: break when found, else report not found.'],
+ ['Advanced', 'Why is modifying a list while iterating over it risky?', 'The loop keeps an index into the list. Removing items shifts later items left, so some get skipped. Iterate over a copy (items[:]) or build a new list with a comprehension.']];
+const qa = Q.filter((x) => s.lvl === 'All' || x[0] === s.lvl).map((x, i) => ({ level: x[0], q: x[1], a: x[2], lc: L[x[0]],
+  open: s.open === i, sign: s.open === i ? '−' : '+', toggle: () => this.setState({ open: s.open === i ? -1 : i }) }));
+const levels = ['All', 'Basic', 'Intermediate', 'Advanced'].map((l) => ({ label: l, bg: s.lvl === l ? '#ffc531' : '#fff', pick: () => this.setState({ lvl: l, open: -1 }) }));
+return { tabs, opts, qa, levels,
+  isTheory: s.tab === 'theory', isCode: s.tab === 'code', isPractice: s.tab === 'practice', isInterview: s.tab === 'interview', isCoding: s.tab === 'coding',
+  ran: s.ran, status: s.ran ? 'Done' : 'Python ready', run: () => this.setState({ ran: true }),
+  checked: s.checked && s.pick !== null, check: () => this.setState({ checked: true }),
+  fbBg: right ? '#c9f2ed' : '#ffd9d8', fbTitle: right ? 'Correct!' : 'Not quite. The answer is A.' };
+}
+}
+</script>
+</body>
+</html>

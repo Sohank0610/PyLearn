@@ -1,0 +1,46 @@
+// Tailwind color config - Auto-generated
+// Add to tailwind.config.ts theme.extend.colors
+
+module.exports = {
+  colors: {
+  'background': 'var(--color-background)',
+  'surface': 'var(--color-surface)',
+  'surface.sunken': 'var(--color-surface-sunken)',
+  'foreground': 'var(--color-foreground)',
+  'muted.foreground': 'var(--color-muted-foreground)',
+  'outline': 'var(--color-outline)',
+  'shadow': 'var(--color-shadow)',
+  'primary': 'var(--color-primary)',
+  'primary.foreground': 'var(--color-primary-foreground)',
+  'secondary': 'var(--color-secondary)',
+  'secondary.foreground': 'var(--color-secondary-foreground)',
+  'accent': 'var(--color-accent)',
+  'accent.foreground': 'var(--color-accent-foreground)',
+  'highlight': 'var(--color-highlight)',
+  'highlight.foreground': 'var(--color-highlight-foreground)',
+  'on.accent': 'var(--color-on-accent)',
+  'veda': 'var(--color-veda)',
+  'veda.foreground': 'var(--color-veda-foreground)',
+  'success': 'var(--color-success)',
+  'success.text': 'var(--color-success-text)',
+  'success.soft': 'var(--color-success-soft)',
+  'danger': 'var(--color-danger)',
+  'danger.text': 'var(--color-danger-text)',
+  'danger.soft': 'var(--color-danger-soft)',
+  'warning': 'var(--color-warning)',
+  'warning.soft': 'var(--color-warning-soft)',
+  'focus': 'var(--color-focus)',
+  'code.bg': 'var(--color-code-bg)',
+  'code.fg': 'var(--color-code-fg)',
+  'code.keyword': 'var(--color-code-keyword)',
+  'code.function': 'var(--color-code-function)',
+  'code.string': 'var(--color-code-string)',
+  'code.number': 'var(--color-code-number)',
+  'code.comment': 'var(--color-code-comment)',
+  'unit.1': 'var(--color-unit-1)',
+  'unit.2': 'var(--color-unit-2)',
+  'unit.3': 'var(--color-unit-3)',
+  'unit.4': 'var(--color-unit-4)',
+  'unit.5': 'var(--color-unit-5)'
+}
+};

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PyLearn demo login</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=DM+Sans:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f5efe2;color:#17140d;font-family:'DM Sans',sans-serif;overflow-x:hidden}
+a{color:#17140d}a:hover{color:#b8322e}
+.d{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.03em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:3px solid #17140d;border-radius:14px;font-weight:700;font-size:16px;text-decoration:none;color:#17140d;box-shadow:5px 5px 0 #17140d;transition:transform .15s,box-shadow .15s;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn:hover{transform:translate(2px,2px);box-shadow:3px 3px 0 #17140d;color:#17140d}
+.card{background:#fff;border:3px solid #17140d;border-radius:22px;box-shadow:8px 8px 0 #17140d}
+.pill{display:inline-flex;align-items:center;gap:8px;border:3px solid #17140d;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:4px 4px 0 #17140d}
+.in{width:100%;box-sizing:border-box;min-height:50px;border:3px solid #17140d;border-radius:12px;padding:0 14px;font:500 16px 'DM Sans',sans-serif;background:#fff}
+.in:focus{outline:none;box-shadow:4px 4px 0 #6b5be6}
+.cf{position:absolute;pointer-events:none}
+.drift{animation:drift 9s ease-in-out infinite}.spin{animation:spin 26s linear infinite}.bob{animation:bob 5s ease-in-out infinite}
+@keyframes drift{50%{transform:translateY(-14px) rotate(8deg)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes bob{50%{transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){.drift,.spin,.bob{animation:none}}
+@media (max-width:900px){.split{flex-direction:column!important}.brand{min-height:260px!important;flex:none!important}}
+</style>
+</helmet>
+<div class="split" style="min-height: 100vh; display: flex">
+
+<!-- brand panel -->
+<aside class="brand" style="flex: 0 0 45%; position: relative; overflow: hidden; background: #6b5be6; border-right: 3px solid #17140d; color: #fff; padding: 48px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 40px">
+<svg class="cf drift" aria-hidden="true" style="right: 12%; top: 18%" width="80" height="70" viewBox="0 0 70 62"><path d="M35 5 65 57H5Z" fill="#ff5b57" stroke="#17140d" stroke-width="4" stroke-linejoin="round"></path></svg>
+<svg class="cf spin" aria-hidden="true" style="right: 8%; bottom: 22%" width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="48" fill="none" stroke="#17140d" stroke-width="5" stroke-dasharray="4 10" stroke-linecap="round"></circle><circle cx="55" cy="55" r="22" fill="#ffc531" stroke="#17140d" stroke-width="4"></circle></svg>
+<svg class="cf bob" aria-hidden="true" style="left: 40%; bottom: 8%" width="130" height="36" viewBox="0 0 130 36"><polyline points="4,30 24,6 44,30 64,6 84,30 104,6 124,30" fill="none" stroke="#ffc531" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"></polyline></svg>
+<a href="Main.dc.html" style="position: relative; display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff">
+<span style="width: 42px; height: 42px; background: #ffc531; color: #17140d; border: 3px solid #17140d; border-radius: 12px; box-shadow: 5px 5px 0 #17140d; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-weight: 700">&gt;_</span>
+<span class="d" style="font-size: 26px">PyLearn</span>
+</a>
+<div style="position: relative; display: flex; flex-direction: column; gap: 20px">
+<h2 class="d" style="margin: 0; font-size: 64px; line-height: .98">Learn. Run.<br>Practise.<br>Ace it.</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; max-width: 420px">27 topics, live Python in your browser and an AI tutor who gives hints before answers.</p>
+</div>
+<div style="position: relative; background: #fff; color: #17140d; border: 3px solid #17140d; border-radius: 18px; box-shadow: 6px 6px 0 #17140d; padding: 18px 20px; max-width: 440px">
+<b style="font-size: 13px; letter-spacing: .08em; color: #6b5be6">TIP OF THE DAY</b>
+<p style="margin: 6px 0 0; font-size: 16px; line-height: 1.5">Stuck on a bug? Press <b style="font-family: 'JetBrains Mono', monospace">Ctrl + K</b> on any topic to ask Veda.</p>
+</div>
+</aside>
+
+<!-- form -->
+<main style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 48px 24px; box-sizing: border-box">
+<div style="width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span class="pill" style="background: #ffc531; align-self: flex-start">Demo login</span>
+<h1 class="d" style="margin: 0; font-size: 44px">Welcome back</h1>
+<p style="margin: 0; font-size: 16px; color: #4a4438; line-height: 1.5">This is a demo. Pick an account for a one-click login, or use the details shown.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<a href="Dashboard.dc.html" class="btn" style="background: #ff5b57; justify-content: flex-start; min-height: 68px; padding: 0 18px; gap: 14px; text-align: left">
+<span class="d" style="width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 3px solid #17140d; display: flex; align-items: center; justify-content: center; font-size: 18px; flex: none">S</span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span>Continue as Student</span><span style="font-weight: 500; font-size: 13px; font-family: 'JetBrains Mono', monospace">student@pylearn.demo</span></span>
+</a>
+<a href="Teacher.dc.html" class="btn" style="background: #12b3a4; justify-content: flex-start; min-height: 68px; padding: 0 18px; gap: 14px; text-align: left">
+<span class="d" style="width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 3px solid #17140d; display: flex; align-items: center; justify-content: center; font-size: 18px; flex: none">T</span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span>Continue as Teacher</span><span style="font-weight: 500; font-size: 13px; font-family: 'JetBrains Mono', monospace">teacher@pylearn.demo</span></span>
+</a>
+<a href="Teacher.dc.html" class="btn" style="background: #ffc531; justify-content: flex-start; min-height: 68px; padding: 0 18px; gap: 14px; text-align: left">
+<span class="d" style="width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 3px solid #17140d; display: flex; align-items: center; justify-content: center; font-size: 18px; flex: none">A</span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span>Continue as Admin</span><span style="font-weight: 500; font-size: 13px; font-family: 'JetBrains Mono', monospace">admin@pylearn.demo</span></span>
+</a>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; color: #4a4438; font-size: 14px; font-weight: 500"><span style="flex: 1; height: 3px; background: #17140d"></span>or sign in with email<span style="flex: 1; height: 3px; background: #17140d"></span></div>
+
+<form class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: 6px 6px 0 #17140d">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="em" style="font-weight: 700; font-size: 14px">Email</label>
+<input id="em" class="in" type="email" autocomplete="username" value="student@pylearn.demo">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="pw" style="font-weight: 700; font-size: 14px">Password</label>
+<div style="position: relative">
+<input id="pw" class="in" type="{{pwType}}" autocomplete="current-password" value="demo123" style="padding-right: 84px">
+<button type="button" onClick="{{togglePw}}" aria-label="{{pwLabel}}" style="position: absolute; right: 8px; top: 7px; height: 36px; padding: 0 12px; border: 2px solid #17140d; border-radius: 9px; background: #f5efe2; font: 700 13px 'DM Sans',sans-serif; cursor: pointer">{{pwBtn}}</button>
+</div>
+</div>
+<sc-if value="{{showError}}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: 0; padding: 12px 14px; border: 3px solid #17140d; border-radius: 12px; background: #ffd9d8; font-size: 14px; line-height: 1.5">Those details don't match a demo account. The password for every demo account is <b>demo123</b>.</p>
+</sc-if>
+<a href="Dashboard.dc.html" class="btn" style="background: #17140d; color: #f5efe2; box-shadow: 5px 5px 0 #6b5be6">Sign in</a>
+</form>
+
+<p style="margin: 0; padding: 14px 16px; border: 3px dashed #17140d; border-radius: 14px; font-size: 14px; line-height: 1.55; color: #4a4438">No sign-up needed. Nothing you do here leaves your browser except the messages you send to Veda.</p>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"showError":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { show: false }; }
+renderVals() {
+const show = this.state.show;
+return {
+showError: this.props.showError ?? false,
+pwType: show ? 'text' : 'password',
+pwBtn: show ? 'Hide' : 'Show',
+pwLabel: show ? 'Hide password' : 'Show password',
+togglePw: () => this.setState({ show: !show })
+};
+}
+}
+</script>
+</body>
+</html>

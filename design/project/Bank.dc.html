@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PyLearn interview bank</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=DM+Sans:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f5efe2;color:#17140d;font-family:'DM Sans',sans-serif;overflow-x:hidden}
+a{color:#17140d}a:hover{color:#b8322e}
+.d{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.03em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:3px solid #17140d;border-radius:14px;font:700 15px 'DM Sans',sans-serif;text-decoration:none;color:#17140d;box-shadow:5px 5px 0 #17140d;transition:transform .15s,box-shadow .15s;cursor:pointer;background:#fff}
+.btn:hover{transform:translate(2px,2px);box-shadow:3px 3px 0 #17140d;color:#17140d}
+.card{background:#fff;border:3px solid #17140d;border-radius:22px;box-shadow:6px 6px 0 #17140d}
+.chipb{min-height:40px;padding:0 14px;border:3px solid #17140d;border-radius:999px;font:700 14px 'DM Sans',sans-serif;cursor:pointer;color:#17140d}
+.nv{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border:3px solid transparent;border-radius:12px;text-decoration:none;font-weight:500}
+.nv:hover{border-color:#17140d;background:#fff;color:#17140d}.nv.on{background:#ffc531;border-color:#17140d;box-shadow:4px 4px 0 #17140d;font-weight:700}
+@media (max-width:900px){.side{flex:1 1 100%!important;border-right:0!important;border-bottom:3px solid #17140d}.main{padding:24px 20px!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap">
+<aside class="side" style="flex: 0 0 248px; box-sizing: border-box; border-right: 3px solid #17140d; padding: 24px 18px; display: flex; flex-direction: column; gap: 6px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; margin-bottom: 20px"><span style="width: 38px; height: 38px; background: #ffc531; border: 3px solid #17140d; border-radius: 11px; box-shadow: 4px 4px 0 #17140d; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 14px">&gt;_</span><span class="d" style="font-size: 23px">PyLearn</span></a>
+<nav aria-label="App" style="display: flex; flex-direction: column; gap: 6px">
+<a class="nv" href="Dashboard.dc.html">Dashboard</a>
+<a class="nv" href="Learn.dc.html">Syllabus</a>
+<a class="nv" href="Veda.dc.html">Veda AI</a>
+<a class="nv" href="Interview.dc.html">Mock interview</a>
+<a class="nv on" href="Bank.dc.html" aria-current="page">Interview bank</a>
+<a class="nv" href="Playground.dc.html">Playground</a>
+<a class="nv" href="Profile.dc.html">Profile</a>
+</nav>
+</aside>
+
+<main class="main" style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 44px 64px; display: flex; flex-direction: column; gap: 22px; max-width: 1180px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap">
+<div><h1 class="d" style="margin: 0; font-size: 52px">Interview bank</h1><p style="margin: 6px 0 0; font-size: 17px; color: #4a4438">270 questions from all 27 topics, basic to advanced.</p></div>
+<div style="display: flex; gap: 12px; flex-wrap: wrap"><button class="btn" style="background: #ffc531">Random 10 flash cards</button><button class="btn">Export PDF</button><button class="btn">Export Markdown</button></div>
+</div>
+
+<div class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center">
+<label for="bq" style="position: absolute; left: -9999px">Search questions</label>
+<input id="bq" type="search" placeholder="Search questions" onChange="{{onSearch}}" style="flex: 1 1 320px; min-height: 48px; box-sizing: border-box; border: 3px solid #17140d; border-radius: 12px; padding: 0 14px; font: 500 16px 'DM Sans',sans-serif">
+<button onClick="{{toggleHide}}" class="chipb" style="background: {{hideBg}}">Hide ones I knew</button>
+</div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center"><b style="font-size: 13px; letter-spacing: .08em; width: 56px">UNIT</b>
+<sc-for list="{{units}}" as="u" hint-placeholder-count="6"><button class="chipb" onClick="{{u.pick}}" aria-pressed="{{u.on}}" style="background: {{u.bg}}">{{u.label}}</button></sc-for>
+</div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center"><b style="font-size: 13px; letter-spacing: .08em; width: 56px">LEVEL</b>
+<sc-for list="{{levels}}" as="l" hint-placeholder-count="4"><button class="chipb" onClick="{{l.pick}}" aria-pressed="{{l.on}}" style="background: {{l.bg}}">{{l.label}}</button></sc-for>
+</div>
+</div>
+
+<p style="margin: 0; font-size: 15px; color: #4a4438">Showing <b style="color: #17140d">{{count}}</b> sample questions</p>
+
+<sc-for list="{{items}}" as="x" hint-placeholder-count="6">
+<div class="card" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; font-weight: 700">
+<span style="padding: 3px 10px; border: 2px solid #17140d; border-radius: 999px; background: {{x.uc}}; color: {{x.ui}}">{{x.unit}}</span>
+<span style="padding: 3px 10px; border: 2px solid #17140d; border-radius: 999px; background: #fff">{{x.topic}}</span>
+<span style="padding: 3px 10px; border: 2px solid #17140d; border-radius: 999px; background: {{x.lc}}">{{x.level}}</span>
+</div>
+<button onClick="{{x.toggle}}" aria-expanded="{{x.open}}" style="display: flex; justify-content: space-between; gap: 16px; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; font: 700 18px 'DM Sans',sans-serif; color: #17140d"><span>{{x.q}}</span><span aria-hidden="true">{{x.sign}}</span></button>
+<sc-if value="{{x.open}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 16px; line-height: 1.65; color: #4a4438">{{x.a}}</p>
+<div style="display: flex; gap: 10px; flex-wrap: wrap"><button class="btn" onClick="{{x.know}}" style="background: #12b3a4; min-height: 40px">I knew this</button><button class="btn" style="min-height: 40px">Copy</button><a href="Interview.dc.html" class="btn" style="background: #6b5be6; color: #fff; min-height: 40px">Practise with Veda</a></div>
+</sc-if>
+</div>
+</sc-for>
+<sc-if value="{{none}}" hint-placeholder-val="{{ false }}"><div class="card" style="padding: 28px; text-align: center">No questions match. Clear a filter or try another word.</div></sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { u: 'All', l: 'All', q: '', hide: false, open: 0, known: {} }; }
+renderVals() {
+const s = this.state;
+const UC = { 'Unit I': ['#6b5be6', '#fff'], 'Unit II': ['#12b3a4', '#17140d'], 'Unit III': ['#ff5b57', '#17140d'], 'Unit IV': ['#ffc531', '#17140d'], 'Unit V': ['#3aa0ff', '#17140d'] };
+const LC = { Basic: '#12b3a4', Intermediate: '#ffc531', Advanced: '#ff5b57' };
+const D = [
+ ['Unit I', 'Lists', 'Basic', 'What is the difference between a list and a tuple?', 'A list is mutable, so you can add, remove and change items. A tuple is immutable. Tuples are slightly faster and can be dictionary keys. Interview tip: mention that tuples signal data that should not change.'],
+ ['Unit I', 'Variables', 'Intermediate', 'What is the difference between is and ==?', '== compares values. is compares identity, meaning whether both names point to the same object in memory. Use is only for None checks.'],
+ ['Unit I', 'Functions', 'Intermediate', 'What are *args and **kwargs?', '*args collects extra positional arguments into a tuple. **kwargs collects extra keyword arguments into a dictionary. They let a function accept a flexible number of inputs.'],
+ ['Unit II', 'Objects', 'Basic', 'What is self in a Python class?', 'self is the instance the method was called on. Python passes it automatically as the first argument, so methods can read and change that object's attributes.'],
+ ['Unit II', 'Multilevel inheritance', 'Advanced', 'What is the MRO and how do you see it?', 'The Method Resolution Order is the order Python searches classes for a method. It follows the C3 linearisation. See it with ClassName.__mro__ or ClassName.mro().'],
+ ['Unit III', 'Exception handling', 'Intermediate', 'When does the finally block run?', 'Always: after try succeeds, after an except handles an error, and even when try or except returns. Use it to close files or connections.'],
+ ['Unit III', 'Modules', 'Basic', 'What does if __name__ == "__main__" do?', 'It runs the code below it only when the file is executed directly, not when it is imported as a module. It keeps test code out of imports.'],
+ ['Unit IV', 'Tkinter', 'Basic', 'What does mainloop() do?', 'It starts the event loop. The window waits for events such as clicks and key presses and calls the matching handlers until the window closes.'],
+ ['Unit V', 'Statistical analysis', 'Intermediate', 'What is the difference between loc and iloc?', 'loc selects by label (row index names and column names). iloc selects by integer position. loc slices include the end label; iloc slices do not.'],
+ ['Unit V', 'ML modelling', 'Advanced', 'What is overfitting and how do you spot it?', 'The model learns noise in the training data, so training accuracy is high but test accuracy is low. Fix it with more data, simpler models, regularisation or cross-validation.']];
+const q = s.q.trim().toLowerCase();
+const list = D.map((d, i) => ({ d, i })).filter(({ d, i }) => (s.u === 'All' || d[0] === s.u) && (s.l === 'All' || d[2] === s.l)
+  && (!q || (d[3] + d[4]).toLowerCase().includes(q)) && !(s.hide && s.known[i]));
+const items = list.map(({ d, i }) => ({ unit: d[0], topic: d[1], level: d[2], q: d[3], a: d[4], uc: UC[d[0]][0], ui: UC[d[0]][1], lc: LC[d[2]],
+  open: s.open === i, sign: s.open === i ? '−' : '+', toggle: () => this.setState({ open: s.open === i ? -1 : i }),
+  know: () => this.setState({ known: { ...s.known, [i]: true } }) }));
+const chip = (key, val, label) => ({ label, on: s[key] === val ? 'true' : 'false', bg: s[key] === val ? '#ffc531' : '#fff', pick: () => this.setState({ [key]: val }) });
+return { items, count: items.length, none: items.length === 0,
+  units: ['All', 'Unit I', 'Unit II', 'Unit III', 'Unit IV', 'Unit V'].map((u) => chip('u', u, u)),
+  levels: ['All', 'Basic', 'Intermediate', 'Advanced'].map((l) => chip('l', l, l)),
+  hideBg: s.hide ? '#12b3a4' : '#fff', toggleHide: () => this.setState({ hide: !s.hide }),
+  onSearch: (e) => this.setState({ q: e.target.value }) };
+}
+}
+</script>
+</body>
+</html>

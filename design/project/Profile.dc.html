@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PyLearn profile and settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=DM+Sans:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f5efe2;color:#17140d;font-family:'DM Sans',sans-serif;overflow-x:hidden}
+a{color:#17140d}a:hover{color:#b8322e}
+.d{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.03em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border:3px solid #17140d;border-radius:14px;font:700 15px 'DM Sans',sans-serif;text-decoration:none;color:#17140d;box-shadow:5px 5px 0 #17140d;cursor:pointer;background:#fff}
+.btn:hover{transform:translate(2px,2px);box-shadow:3px 3px 0 #17140d;color:#17140d}
+.card{background:#fff;border:3px solid #17140d;border-radius:22px;box-shadow:8px 8px 0 #17140d}
+.lbl{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.seg{min-height:44px;padding:0 16px;border:3px solid #17140d;border-radius:12px;font:700 15px 'DM Sans',sans-serif;cursor:pointer;color:#17140d}
+.nv{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border:3px solid transparent;border-radius:12px;text-decoration:none;font-weight:500}
+.nv:hover{border-color:#17140d;background:#fff;color:#17140d}.nv.on{background:#ffc531;border-color:#17140d;box-shadow:4px 4px 0 #17140d;font-weight:700}
+@media (max-width:900px){.side{flex:1 1 100%!important;border-right:0!important;border-bottom:3px solid #17140d}.main{padding:20px!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap">
+<aside class="side" style="flex: 0 0 248px; box-sizing: border-box; border-right: 3px solid #17140d; padding: 24px 18px; display: flex; flex-direction: column; gap: 6px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; margin-bottom: 20px"><span style="width: 38px; height: 38px; background: #ffc531; border: 3px solid #17140d; border-radius: 11px; box-shadow: 4px 4px 0 #17140d; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 14px">&gt;_</span><span class="d" style="font-size: 23px">PyLearn</span></a>
+<nav aria-label="App" style="display: flex; flex-direction: column; gap: 6px">
+<a class="nv" href="Dashboard.dc.html">Dashboard</a>
+<a class="nv" href="Learn.dc.html">Syllabus</a>
+<a class="nv" href="Veda.dc.html">Veda AI</a>
+<a class="nv" href="Interview.dc.html">Mock interview</a>
+<a class="nv" href="Bank.dc.html">Interview bank</a>
+<a class="nv" href="Playground.dc.html">Playground</a>
+<a class="nv on" href="Profile.dc.html" aria-current="page">Profile</a>
+</nav>
+</aside>
+
+<main class="main" style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 44px 64px; display: flex; flex-direction: column; gap: 26px; max-width: 900px">
+<h1 class="d" style="margin: 0; font-size: 52px">Profile</h1>
+
+<section class="card" style="padding: 28px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap">
+<span class="d" style="width: 96px; height: 96px; border-radius: 50%; background: #ff5b57; border: 3px solid #17140d; box-shadow: 5px 5px 0 #17140d; display: flex; align-items: center; justify-content: center; font-size: 36px">AS</span>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span class="d" style="font-size: 30px">Aarav Sharma</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 15px">student@pylearn.demo</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 700"><span style="padding: 3px 12px; border: 2px solid #17140d; border-radius: 999px; background: #ffc531">Student</span><span style="padding: 3px 12px; border: 2px solid #17140d; border-radius: 999px; background: #fff">Beginner</span><span style="padding: 3px 12px; border: 2px solid #17140d; border-radius: 999px; background: #fff">Demo account · read only</span></div>
+</div>
+</section>
+
+<section class="card" style="padding: 28px; display: flex; flex-direction: column; gap: 22px">
+<h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Settings</h2>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+<fieldset style="border: 0; margin: 0; padding: 0">
+<legend class="lbl" style="margin-bottom: 10px">{{g.title}}</legend>
+<div style="display: flex; gap: 10px; flex-wrap: wrap"><sc-for list="{{g.opts}}" as="o" hint-placeholder-count="3"><button class="seg" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="background: {{o.bg}}; box-shadow: {{o.sh}}">{{o.label}}</button></sc-for></div>
+</fieldset>
+</sc-for>
+<p style="margin: 0; font-size: 14px; color: #4a4438">Saved in this browser for this demo account only.</p>
+</section>
+
+<section class="card" style="padding: 28px; display: flex; flex-direction: column; gap: 16px; border-color: #17140d; background: #ffe3e2">
+<h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Danger zone</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.6">Resetting clears your progress, XP, streak and saved code on this browser. Interview history is cleared separately.</p>
+<div style="display: flex; gap: 14px; flex-wrap: wrap">
+<button class="btn" onClick="{{askReset}}" style="background: #ff5b57">Reset my progress</button>
+<button class="btn">Clear interview history</button>
+<a href="Main.dc.html" class="btn" style="background: #17140d; color: #f5efe2; box-shadow: 5px 5px 0 #6b5be6">Log out</a>
+</div>
+<sc-if value="{{confirm}}" hint-placeholder-val="{{ false }}">
+<div role="alertdialog" aria-label="Confirm reset" style="background: #fff; border: 3px solid #17140d; border-radius: 16px; padding: 18px; box-shadow: 5px 5px 0 #17140d; display: flex; flex-direction: column; gap: 12px">
+<b style="font-size: 17px">Reset all progress for Aarav Sharma?</b>
+<span style="font-size: 15px; color: #4a4438">This can't be undone.</span>
+<div style="display: flex; gap: 12px"><button class="btn" onClick="{{cancel}}">Cancel</button><button class="btn" onClick="{{cancel}}" style="background: #ff5b57">Yes, reset</button></div>
+</div>
+</sc-if>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { theme: 'System', font: '14 px', style: 'Short', confirm: false }; }
+renderVals() {
+const s = this.state;
+const G = [['theme', 'Theme', ['Light', 'Dark', 'System']], ['font', 'Code font size', ['13 px', '14 px', '16 px']], ['style', 'Veda answer style', ['Short', 'Detailed']]];
+return { groups: G.map(([k, title, opts]) => ({ title, opts: opts.map((label) => ({ label, on: s[k] === label ? 'true' : 'false',
+  bg: s[k] === label ? '#ffc531' : '#fff', sh: s[k] === label ? '4px 4px 0 #17140d' : 'none', pick: () => this.setState({ [k]: label }) })) })),
+  confirm: s.confirm, askReset: () => this.setState({ confirm: true }), cancel: () => this.setState({ confirm: false }) };
+}
+}
+</script>
+</body>
+</html>
