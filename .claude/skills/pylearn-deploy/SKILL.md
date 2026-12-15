@@ -109,3 +109,9 @@ What PyLearn is, a screenshot, the live URL, the demo accounts table, the tech s
 - **Lighthouse locally is unreliable on this laptop** (benchmarkIndex 300–1,200 while busy). Calibrated (`--throttling.cpuSlowdownMultiplier=1`) /learn and /login score 90, / about 87; A11y, Best Practices and SEO 100. Measure the live URL with PageSpeed Insights.
 - **Perf changes:** `experimental.inlineCss`, Bricolage `display: "optional"`, JetBrains Mono `preload: false`, 64 px favicon.
 - **`.vercelignore`** keeps `.env.local`, `.venv`, prompts and dev folders out of CLI uploads; `design-system/*.css` must stay (imported by globals.css).
+
+### Deploy notes (December 2026)
+- `pylearn.vercel.app` was taken: the project is `pylearn`, served at **https://pylearn-demo.vercel.app** (`vercel domains add pylearn-demo.vercel.app pylearn`). AUTH_URL / NEXT_PUBLIC_SITE_URL point there.
+- `vercel link` appends `.vercel` and `.env*` to `.gitignore`; remove the extra `.env*` line or it hides `.env.example`.
+- Smoke-test the live site with the e2e suite: `E2E_BASE_URL=https://pylearn-demo.vercel.app PW_CHANNEL=msedge npx playwright test --grep-invert @local` (69 pass; the 429 test is `@local` because it needs the limit of 12).
+- The keyless PageSpeed Insights API often hits its daily quota; local Lighthouse on the live URL gave Perf 77-81 (TBT on a slow CPU), A11y/BP/SEO 100, LCP 1.1-1.5 s, CLS 0.
