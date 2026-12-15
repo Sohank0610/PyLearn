@@ -30,7 +30,7 @@ test.describe("Veda tutor (demo mode)", () => {
 test.describe("Veda rate limit", () => {
   test.use({ storageState: ADMIN });
 
-  test("the message after the hourly limit gets 429 and the chat shows the card", async ({ page }) => {
+  test("the message after the hourly limit gets 429 and the chat shows the card @local", async ({ page }) => {
     await page.goto("/veda");
     // the e2e server runs with VEDA_RATE_LIMIT_PER_HOUR=12
     for (let i = 0; i < 12; i++) {

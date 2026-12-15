@@ -37,7 +37,8 @@ test.describe("logged out", () => {
   test("open redirect guard: //evil.com goes to the dashboard", async ({ page }) => {
     await page.goto("/login?next=//evil.com");
     await page.getByRole("button", { name: /Continue as Student/ }).click();
-    await expect(page).toHaveURL(/localhost:\d+\/dashboard/);
+    await expect(page).toHaveURL(/\/dashboard$/);
+    expect(new URL(page.url()).host).not.toContain("evil.com");
   });
 });
 
