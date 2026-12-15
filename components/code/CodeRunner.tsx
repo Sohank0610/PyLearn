@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils";
 import { colabUrl } from "@/lib/config";
 import { runPython, useRunnerState, type RunResult, type RunStatus } from "@/lib/pyodide/runner";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { askVeda } from "@/lib/veda/client";
+import { MAX_CODE_CHARS, MAX_ERROR_CHARS } from "@/lib/veda/types";
 import { CodeEditor } from "./CodeEditor";
 
 /** Trailing whitespace on each line and trailing blank lines are ignored when comparing output. */
@@ -53,20 +54,34 @@ export function StatusPill({ status, packages }: { status: RunStatus; packages?:
   );
 }
 
-/** Disabled until phase 6 wires Veda. A span keeps the tooltip working on a disabled button. */
-export function AskVedaButton({ size = "xs", label = "Ask Veda" }: { size?: "xs" | "sm"; label?: string }) {
+/** Opens the Veda sheet (components/veda/VedaFab) with a request. */
+export function AskVedaButton({ size = "xs", label = "Ask Veda", onClick }: { size?: "xs" | "sm"; label?: string; onClick: () => void }) {
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span tabIndex={0} className="inline-flex rounded-md">
-          <Button type="button" variant="veda" size={size} disabled aria-disabled="true">
-            <Sparkles aria-hidden="true" /> {label}
-          </Button>
-        </span>
-      </TooltipTrigger>
-      <TooltipContent>Coming in phase 6</TooltipContent>
-    </Tooltip>
+    <Button type="button" variant="veda" size={size} onClick={onClick} aria-haspopup="dialog">
+      <Sparkles aria-hidden="true" /> {label}
+    </Button>
   );
+}
+
+/** One line for Veda: "NameError: name 'x' is not defined (line 1)" plus the traceback, capped at 2,000 chars. */
+export function formatRunError(err: NonNullable<RunResult["error"]>): string {
+  const head = `${err.type === "Timeout" ? "" : `${err.type}: `}${err.message}${err.line ? ` (line ${err.line})` : ""}`;
+  return (err.traceback ? `${head}\n${err.traceback}` : head).slice(0, MAX_ERROR_CHARS);
+}
+
+/** Debug when the last run failed, otherwise "Explain this code". */
+export function askVedaAboutRun(code: string, result: RunResult | null) {
+  const err = result?.error;
+  if (err && err.type !== "RuntimeLoadError" && err.type !== "InputNeeded") {
+    askVeda({
+      action: "debug",
+      text: err.type === "Timeout" ? "My code was stopped. Why does it never finish?" : `I got a ${err.type}. Help me fix it.`,
+      code: code.slice(0, MAX_CODE_CHARS),
+      error: formatRunError(err),
+    });
+  } else {
+    askVeda({ action: "chat", text: "Explain this code", code: code.slice(0, MAX_CODE_CHARS) });
+  }
 }
 
 function OutputDiff({ expected, got }: { expected: string; got: string }) {
@@ -98,7 +113,7 @@ function OutputDiff({ expected, got }: { expected: string; got: string }) {
   );
 }
 
-export function RunOutput({ result, expectedOutput }: { result: RunResult; expectedOutput?: string }) {
+export function RunOutput({ result, expectedOutput, onAskVedaWhy }: { result: RunResult; expectedOutput?: string; onAskVedaWhy?: () => void }) {
   const err = result.error;
   const out = normalizeOutput(result.stdout);
   const showCompare = expectedOutput !== undefined && !err;
@@ -126,6 +141,11 @@ export function RunOutput({ result, expectedOutput }: { result: RunResult; expec
             {err.line ? <span className="font-normal"> (line {err.line})</span> : null}
           </p>
           {err.traceback ? <pre className="mt-2 overflow-x-auto font-mono text-xs whitespace-pre-wrap">{err.traceback}</pre> : null}
+          {err.type === "Timeout" && onAskVedaWhy ? (
+            <Button type="button" variant="link" size="xs" className="mt-1 h-auto text-danger-text" onClick={onAskVedaWhy}>
+              <Sparkles aria-hidden="true" /> Ask Veda why
+            </Button>
+          ) : null}
         </div>
       ) : null}
       {result.images.map((b64, i) => (
@@ -238,7 +258,7 @@ export function CodeRunner({ code, title, expectedOutput, runnable = true, colab
         </Button>
         <span className="ml-auto flex items-center gap-2">
           <StatusPill status={status} packages={runner.packages} />
-          <AskVedaButton />
+          <AskVedaButton onClick={() => askVedaAboutRun(value, result)} />
         </span>
       </div>
       {showInput ? (
@@ -264,7 +284,9 @@ export function CodeRunner({ code, title, expectedOutput, runnable = true, colab
         ariaLabel={`${title} code editor`}
         fontSize={fontSize}
       />
-      {result ? <RunOutput result={result} expectedOutput={runtimeDown ? undefined : expectedOutput} /> : null}
+      {result ? (
+        <RunOutput result={result} expectedOutput={runtimeDown ? undefined : expectedOutput} onAskVedaWhy={() => askVedaAboutRun(value, result)} />
+      ) : null}
       {runtimeDown && expectedOutput ? (
         <div className="border-t-3 border-outline p-3">
           <p className="text-sm font-bold">Here&apos;s the output this code produces:</p>

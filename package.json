@@ -10,9 +10,11 @@
     "typecheck": "next typegen && tsc --noEmit",
     "validate:content": "tsx scripts/validate-content.ts",
     "prebuild": "node scripts/copy-programs.mjs",
-    "predev": "node scripts/copy-programs.mjs"
+    "predev": "node scripts/copy-programs.mjs",
+    "test:bundle": "node scripts/check-bundle-secrets.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
     "@monaco-editor/react": "^4.7.0",
     "@shikijs/rehype": "^4.6.1",
     "class-variance-authority": "^0.7.1",

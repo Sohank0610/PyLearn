@@ -107,3 +107,15 @@ The key is read only on the server. Add a test that greps `.next/static` to conf
 - [ ] Build, lint and typecheck pass, and there is no API key in client bundles.
 
 **Stop here** and wait for prompt 7.
+
+---
+
+## Notes from building phase 6 (read before changing Veda)
+- **No `temperature` and no thinking budget:** `claude-sonnet-5-5` and `claude-haiku-5-5` return 400 for any `temperature`. The route sends `output_config.effort: "low"` and turns thinking off (`between_tools` on Sonnet 5.5, `disabled` on Haiku 5.5) so the 700/1,400 `max_tokens` go to the answer. Sonnet 5.5 also sends `fallbacks: "default"` (beta `server-side-fallback-2026-07-01`). See `modelFields()` in `app/api/veda/route.ts`.
+- **No `export const runtime`** in route handlers: Cache Components rejects it (Node is the default).
+- **Key name stays out of client JS:** the demo banner text ("…Add ANTHROPIC_API_KEY…") comes from the `x-veda-notice` response header, so `npm run test:bundle` (scripts/check-bundle-secrets.mjs) finds no `ANTHROPIC` in `.next/static`.
+- **Streaming headers:** `cache-control: no-store, no-transform` stops gzip from buffering the stream.
+- **Opening Veda from anywhere:** `askVeda({ action, text, code?, error?, problemId? })` from `lib/veda/client.ts` dispatches an event that `components/veda/VedaFab.tsx` (topic pages) picks up. Coding hints send `problemId`; the server looks up the statement itself and never the solution.
+- **Demo mode** (`lib/veda/demoReplies.ts`) names the real error type and line for debug, builds quizzes from the topic's own practice MCQs, and refuses prompt-injection text.
+- **History:** `pylearn:{email}:veda:{unit/slug|general}` in localStorage, last 50 messages. `/veda` lists every topic chat from those keys.
+- Rate limit is in memory (`lib/veda/rateLimit.ts`): restart the server between test runs, or the 60/hour per-IP window carries over.

@@ -23,7 +23,7 @@ import { CodeBlock, Markdown } from "@/components/topic/Markdown";
 import { Mermaid } from "@/components/topic/Mermaid";
 import { TopicProgressRing } from "@/components/topic/ProgressRing";
 import { TopicView, TopicViewSkeleton } from "@/components/topic/TopicView";
-import { VedaFab } from "@/components/topic/VedaFab";
+import { VedaFab } from "@/components/veda/VedaFab";
 
 /**
  * All 27 topics are prerendered. Every content JSON is validated here, outside Suspense, so an invalid
@@ -247,7 +247,7 @@ async function TopicBody({ params }: { params: PageProps<"/learn/[unit]/[topic]"
         ) : null}
       </div>
 
-      <VedaFab topicTitle={t.title} />
+      <VedaFab topic={{ unit: t.unit, slug: t.slug, title: t.title }} />
     </div>
   );
 }

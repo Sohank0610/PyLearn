@@ -109,3 +109,11 @@ Rules:
 - [ ] Build, lint and typecheck pass. The report page works at 375px, and the PDF opens with correct text.
 
 **Stop here** and wait for prompt 8.
+
+---
+
+## Reuse from phase 6 (don't rebuild these)
+- `lib/veda/types.ts` (Zod request schema, quiz parser, `ChatMessage`), `lib/veda/rateLimit.ts` (`takeVedaMessage`), `lib/veda/prompts.ts` (add the interviewer prompt next to `buildTutorPrompt`), and `components/veda/VedaMarkdown.tsx` (client markdown with Shiki code blocks).
+- Copy the streaming pattern in `app/api/veda/route.ts`: auth -> 32 KB body check -> Zod -> rate limit -> demo stream (word by word, `x-veda-mode: demo`, `x-veda-notice`) or `client.beta.messages.stream` with `modelFields(model)`. No `temperature` on Sonnet/Haiku 5.5, and no `export const runtime`.
+- `/veda` already has the Tutor | Interviewer toggle linking to `/veda/interview`.
+- Run `npm run test:bundle` after `npm run build`: client JS must not contain `ANTHROPIC`.

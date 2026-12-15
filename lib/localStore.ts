@@ -11,7 +11,7 @@ import { useCallback, useSyncExternalStore } from "react";
 const EVENT = "pylearn:store";
 const cache = new Map<string, { raw: string | null; value: unknown }>();
 
-function subscribe(onChange: () => void) {
+export function subscribeStore(onChange: () => void) {
   window.addEventListener("storage", onChange);
   window.addEventListener(EVENT, onChange);
   return () => {
@@ -63,7 +63,7 @@ export function removeStore(key: string) {
 /** Returns `null` until the client has hydrated, then the stored value. */
 export function useStore<T>(key: string | null, fallback: () => T, validate: (v: unknown) => v is T): T | null {
   const getSnapshot = useCallback(() => (key ? readStore(key, fallback, validate) : null), [key, fallback, validate]);
-  return useSyncExternalStore(subscribe, getSnapshot, () => null);
+  return useSyncExternalStore(subscribeStore, getSnapshot, () => null);
 }
 
 export const storeKey = (email: string, name: "progress" | "settings" | "interviews") => `pylearn:${email}:${name}`;

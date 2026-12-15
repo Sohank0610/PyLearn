@@ -14,9 +14,9 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]          # .claude/skills/<name>/ -> project root
-PATHS = ['app/api/veda/route.ts', 'lib/veda/prompts.ts', 'lib/veda/demoReplies.ts', 'components/veda/VedaChat.tsx', 'components/veda/VedaFab.tsx', 'app/(app)/veda/page.tsx', '.env.example']
-GREPS = [('lib/veda/prompts.ts', 'You are Veda'), ('.env.example', 'ANTHROPIC_API_KEY')]                                    # (file, text that must appear)
-COMMANDS = ['npm run build', 'npm run typecheck']
+PATHS = ['app/api/veda/route.ts', 'lib/veda/prompts.ts', 'lib/veda/demoReplies.ts', 'lib/veda/types.ts', 'lib/veda/client.ts', 'lib/veda/rateLimit.ts', 'components/veda/VedaChat.tsx', 'components/veda/VedaFab.tsx', 'components/veda/VedaMarkdown.tsx', 'app/(app)/veda/page.tsx', '.env.example', 'scripts/check-bundle-secrets.mjs']
+GREPS = [('lib/veda/prompts.ts', 'You are Veda'), ('.env.example', 'ANTHROPIC_API_KEY'), ('app/api/veda/route.ts', 'x-veda-mode'), ('lib/veda/rateLimit.ts', 'Upstash')]                                    # (file, text that must appear)
+COMMANDS = ['npm run build', 'npm run lint', 'npm run typecheck', 'npm run test:bundle']
 NO_STATIC = 'ANTHROPIC_API_KEY'                             # text that must NOT appear in .next/static
 LIVE_PAGES = ["/", "/learn", "/login"]
 

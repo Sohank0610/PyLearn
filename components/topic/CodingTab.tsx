@@ -20,7 +20,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { CodeEditor } from "@/components/code/CodeEditor";
-import { AskVedaButton, RunOutput, StatusPill } from "@/components/code/CodeRunner";
+import { AskVedaButton, RunOutput, StatusPill, askVedaAboutRun } from "@/components/code/CodeRunner";
+import { askVeda } from "@/lib/veda/client";
+import { MAX_CODE_CHARS } from "@/lib/veda/types";
 import { extraKey, useTopic } from "./TopicContext";
 import { InlineText } from "./InlineText";
 
@@ -169,6 +171,17 @@ function ProblemView({
                   <Lightbulb aria-hidden="true" /> {hintsShown ? "Next hint" : "Show a hint"} ({hintsShown}/{problem.hints.length})
                 </Button>
               ) : null}
+              <AskVedaButton
+                label="Stuck? Ask Veda for a hint"
+                onClick={() =>
+                  askVeda({
+                    action: "hint",
+                    text: `Give me a hint for "${problem.title}"`,
+                    problemId: problem.id,
+                    code: code.slice(0, MAX_CODE_CHARS),
+                  })
+                }
+              />
               {showSolution ? null : (
                 <Dialog>
                   <DialogTrigger asChild>
@@ -228,7 +241,7 @@ function ProblemView({
               </Button>
               <span className="ml-auto flex items-center gap-2">
                 <StatusPill status={busy ? runner.status : result ? (result.error ? "error" : "done") : "idle"} packages={runner.packages} />
-                <AskVedaButton />
+                <AskVedaButton onClick={() => askVedaAboutRun(code, result)} />
               </span>
             </div>
             <CodeEditor
@@ -240,7 +253,7 @@ function ProblemView({
               fontSize={fontSize}
               minHeight={240}
             />
-            {result && (result.error || result.stdout || result.stderr) ? <RunOutput result={result} /> : null}
+            {result && (result.error || result.stdout || result.stderr) ? <RunOutput result={result} onAskVedaWhy={() => askVedaAboutRun(code, result)} /> : null}
           </div>
 
           <div ref={resultsRef} aria-live="polite" className="space-y-2">

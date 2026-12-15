@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AskVedaButton } from "@/components/code/CodeRunner";
+import { askVeda } from "@/lib/veda/client";
 import { useTopic } from "./TopicContext";
 import { InlineText } from "./InlineText";
 
@@ -187,7 +188,7 @@ function QuestionCard({
 }
 
 export function PracticeTab({ questions, codeNodes }: { questions: PracticeQuestion[]; codeNodes: (ReactNode | null)[] }) {
-  const { unit, slug, actions } = useTopic();
+  const { unit, slug, title, actions } = useTopic();
   const [round, setRound] = useState<number[]>(() => questions.map((_, i) => i));
   const [pos, setPos] = useState(0);
   const [roundAnswers, setRoundAnswers] = useState<Record<number, Answer>>({});
@@ -255,7 +256,7 @@ export function PracticeTab({ questions, codeNodes }: { questions: PracticeQuest
                 <RotateCcw aria-hidden="true" /> Practise again
               </Button>
             )}
-            <AskVedaButton size="sm" label="Ask Veda to quiz me" />
+            <AskVedaButton size="sm" label="Ask Veda to quiz me" onClick={() => askVeda({ action: "quiz", text: `Quiz me on ${title}` })} />
           </div>
         </div>
       ) : (
