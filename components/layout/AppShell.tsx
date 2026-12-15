@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { APP_NAV } from "@/lib/design";
 import { cn } from "@/lib/utils";
-import { Logo, LogoMark } from "@/components/brand/Logo";
+import { LogoFull, LogoMark, LogoWordmark } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -191,12 +191,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh">
       <aside
         className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 flex-col gap-2 border-r-3 border-outline bg-sidebar p-3 transition-[width] duration-250 md:flex",
+          "sticky top-0 hidden h-dvh shrink-0 flex-col gap-2 overflow-y-auto border-r-3 border-outline bg-sidebar p-3 transition-[width] duration-250 md:flex",
           collapsed ? "w-16" : "w-60"
         )}
       >
-        <div className="mb-4 flex h-12 items-center px-1">
-          {collapsed ? <LogoMark className="size-9" /> : <Logo href="/dashboard" />}
+        <div className={cn("mb-3 flex items-center", collapsed ? "h-12 px-1" : "justify-center pt-1")}>
+          {collapsed ? <LogoMark className="size-9" /> : <LogoFull className="w-44" />}
         </div>
         <nav aria-label="App" className="flex flex-col gap-1.5">
           {APP_NAV.map((item) => {
@@ -241,8 +241,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b-3 border-outline bg-background/85 px-4 backdrop-blur-md sm:px-8">
           <span className="flex items-center gap-3">
-            <LogoMark className="size-9 md:hidden" />
-            <span className="font-display text-xl font-extrabold">{title}</span>
+            <LogoWordmark className="md:hidden" />
+            <span className="hidden font-display text-xl font-extrabold sm:inline md:inline">{title}</span>
           </span>
           <div className="flex items-center gap-3">
             <ThemeToggle />

@@ -26,3 +26,33 @@ export function Logo({ className, href = "/" }: { className?: string; href?: str
     </Link>
   );
 }
+
+/** The full PyLearn artwork (mark, wordmark and tagline), used at the top of the logged-in sidebar. */
+export function LogoFull({ className, href = "/dashboard" }: { className?: string; href?: string }) {
+  return (
+    <Link
+      href={href}
+      aria-label="PyLearn: Master Python, step by step. Go to dashboard"
+      className={cn("ink block overflow-hidden rounded-2xl bg-surface shadow-hard-sm", className)}
+    >
+      <Image
+        src="/brand/pylearn-logo-full.png"
+        alt="PyLearn: Master Python, step by step"
+        width={480}
+        height={518}
+        sizes="176px"
+        priority
+        className="h-auto w-full"
+      />
+    </Link>
+  );
+}
+
+/** The "PyLearn" wordmark from the artwork, for narrow headers on mobile. */
+export function LogoWordmark({ className, href = "/dashboard" }: { className?: string; href?: string }) {
+  return (
+    <Link href={href} aria-label="PyLearn dashboard" className={cn("block shrink-0", className)}>
+      <Image src="/brand/pylearn-wordmark.png" alt="PyLearn" width={440} height={116} sizes="128px" className="h-8 w-auto" />
+    </Link>
+  );
+}
