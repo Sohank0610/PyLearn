@@ -90,3 +90,11 @@ What PyLearn is, a screenshot, the live URL, the demo accounts table, the tech s
 - [ ] The README is complete, and `.env.example` lists every variable.
 
 **Done.** Report the live URL and a summary of all 8 phases.
+
+---
+
+## Reuse from phases 6-7
+- The Veda routes (`/api/veda`, `/api/veda/interview`) keep state in memory: on Vercel, move `lib/veda/rateLimit.ts` and the interview sessions to Upstash Redis (see the comments there) before relying on limits across instances.
+- Interview history and reports are in localStorage (`pylearn:{email}:interviews`, `InterviewRecord` in `lib/settings.ts`): the teacher view's demo data can reuse that shape.
+- `AppShell` reads the pathname via `<PathAware>` (Suspense): keep that pattern for any new dynamic route without `generateStaticParams`.
+- `/playground` currently only opens `?code=` links from Veda (`components/playground/PlaygroundFromLink.tsx`): phase 8 builds the full Playground there.

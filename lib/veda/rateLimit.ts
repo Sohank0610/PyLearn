@@ -40,3 +40,23 @@ export function takeVedaMessage(email: string, ip: string, now = Date.now()): { 
   }
   return { allowed: true, retryAfterSec: 0, limit };
 }
+
+const DAY_MS = 24 * HOUR_MS;
+const INTERVIEWS_PER_DAY = 10;
+
+/**
+ * Starting a mock interview counts as 1 Veda message toward the hourly limit, plus a separate cap of
+ * 10 interviews per user per day. (Upstash: a second Ratelimit.slidingWindow(10, "1 d") with prefix "veda:iv".)
+ */
+export function takeInterviewStart(email: string, ip: string, now = Date.now()): { allowed: boolean; retryAfterSec: number; reason?: "daily" | "hourly"; limit: number } {
+  const dayKey = `iv:${email.toLowerCase()}`;
+  const recent = (hits.get(dayKey) ?? []).filter((t) => now - t < DAY_MS);
+  hits.set(dayKey, recent);
+  if (recent.length >= INTERVIEWS_PER_DAY) {
+    return { allowed: false, retryAfterSec: Math.ceil((DAY_MS - (now - recent[0])) / 1000), reason: "daily", limit: INTERVIEWS_PER_DAY };
+  }
+  const hourly = takeVedaMessage(email, ip, now);
+  if (!hourly.allowed) return { ...hourly, reason: "hourly" };
+  recent.push(now);
+  return { allowed: true, retryAfterSec: 0, limit: INTERVIEWS_PER_DAY };
+}

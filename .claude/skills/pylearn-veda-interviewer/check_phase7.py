@@ -14,9 +14,9 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]          # .claude/skills/<name>/ -> project root
-PATHS = ['app/(app)/veda/interview/page.tsx', 'app/api/veda/interview/route.ts', 'lib/veda/interviewPool.ts', 'lib/veda/demoInterview.ts']
-GREPS = [('lib/veda/prompts.ts', 'technical interviewer'), ('lib/veda/prompts.ts', "Let's move on")]                                    # (file, text that must appear)
-COMMANDS = ['npm run build', 'npm run typecheck']
+PATHS = ['app/(app)/veda/interview/page.tsx', 'app/(app)/veda/interview/[id]/page.tsx', 'app/(app)/veda/interview/[id]/report/page.tsx', 'app/(app)/veda/interview/history/page.tsx', 'app/api/veda/interview/route.ts', 'lib/veda/interviewPool.ts', 'lib/veda/demoInterview.ts', 'lib/veda/interviewEngine.ts', 'lib/veda/interviewTypes.ts', 'lib/veda/reportPdf.ts', 'components/interview/InterviewRoom.tsx', 'components/interview/InterviewReportView.tsx', 'components/interview/InterviewTrend.tsx']
+GREPS = [('lib/veda/prompts.ts', 'technical interviewer'), ('lib/veda/prompts.ts', "Let's move on"), ('lib/veda/interviewEngine.ts', 'Attempted to influence the score'), ('lib/veda/interviewEngine.ts', 'lockedHash'), ('lib/veda/rateLimit.ts', 'INTERVIEWS_PER_DAY')]                                    # (file, text that must appear)
+COMMANDS = ['npm run build', 'npm run lint', 'npm run typecheck', 'npm run test:bundle']
 NO_STATIC = ''                             # text that must NOT appear in .next/static
 LIVE_PAGES = ["/", "/learn", "/login"]
 

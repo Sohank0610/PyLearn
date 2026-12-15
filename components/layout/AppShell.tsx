@@ -160,8 +160,19 @@ const TABS: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/profile", label: "Profile", icon: UserRound },
 ];
 
-function BottomTabs() {
-  const pathname = usePathname();
+/**
+ * Reads the pathname inside Suspense. With Cache Components, a route whose dynamic param isn't known at
+ * build time (e.g. /veda/interview/[id]) can't resolve usePathname() while prerendering; the fallback
+ * renders the same markup with no active link, so the rest of the shell stays static.
+ */
+function PathAware({ children }: { children: (pathname: string) => ReactNode }) {
+  return <Suspense fallback={children("")}>{<WithPathname>{children}</WithPathname>}</Suspense>;
+}
+function WithPathname({ children }: { children: (pathname: string) => ReactNode }) {
+  return <>{children(usePathname())}</>;
+}
+
+function BottomTabs({ pathname }: { pathname: string }) {
   return (
     <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t-3 border-outline bg-background md:hidden">
       {TABS.map(({ href, label, icon: Icon }) => {
@@ -182,10 +193,10 @@ function BottomTabs() {
   );
 }
 
+const titleOf = (pathname: string) => (pathname ? (TITLES.find(([p]) => pathname === p || pathname.startsWith(`${p}/`))?.[1] ?? "") : "");
+
 export function AppShell({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
-  const title = TITLES.find(([p]) => pathname === p || pathname.startsWith(`${p}/`))?.[1] ?? "";
 
   return (
     <div className="flex min-h-dvh">
@@ -199,7 +210,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           {collapsed ? <LogoMark className="size-9" /> : <LogoFull className="w-44" />}
         </div>
         <nav aria-label="App" className="flex flex-col gap-1.5">
-          {APP_NAV.map((item) => {
+          <PathAware>
+            {(pathname) =>
+              APP_NAV.map((item) => {
             const Icon = ICONS[item.icon];
             const active = isActive(pathname, item.href);
             return (
@@ -217,7 +230,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 ) : null}
               </Link>
             );
-          })}
+              })
+            }
+          </PathAware>
           <Suspense fallback={null}>
             <TeacherLink collapsed={collapsed} />
           </Suspense>
@@ -242,7 +257,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b-3 border-outline bg-background/85 px-4 backdrop-blur-md sm:px-8">
           <span className="flex items-center gap-3">
             <LogoWordmark className="md:hidden" />
-            <span className="hidden font-display text-xl font-extrabold sm:inline md:inline">{title}</span>
+            <span className="hidden font-display text-xl font-extrabold sm:inline md:inline">
+              <PathAware>{(pathname) => titleOf(pathname)}</PathAware>
+            </span>
           </span>
           <div className="flex items-center gap-3">
             <ThemeToggle />
@@ -255,7 +272,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {children}
         </main>
       </div>
-      <BottomTabs />
+      <PathAware>{(pathname) => <BottomTabs pathname={pathname} />}</PathAware>
     </div>
   );
 }

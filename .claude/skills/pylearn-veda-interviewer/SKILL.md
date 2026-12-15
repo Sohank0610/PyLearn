@@ -117,3 +117,14 @@ Rules:
 - Copy the streaming pattern in `app/api/veda/route.ts`: auth -> 32 KB body check -> Zod -> rate limit -> demo stream (word by word, `x-veda-mode: demo`, `x-veda-notice`) or `client.beta.messages.stream` with `modelFields(model)`. No `temperature` on Sonnet/Haiku 5.5, and no `export const runtime`.
 - `/veda` already has the Tutor | Interviewer toggle linking to `/veda/interview`.
 - Run `npm run test:bundle` after `npm run build`: client JS must not contain `ANTHROPIC`.
+
+---
+
+## Notes from building phase 7 (read before changing the interviewer)
+- **Hidden tests vs privacy:** Pyodide runs in the browser, so hidden tests must reach it, but not before scoring. On Submit the client calls `tests`; the server stores the code's SHA-256 (`lockedHash`) and only then returns all tests. `answer` is rejected (`needs_tests`) unless the submitted code matches the lock. Pass counts come from the browser (demo-level trust).
+- **Sessions** live in an in-memory map (`lib/veda/interviewEngine.ts`), keyed by interview id, 24 h TTL: a reload resumes, a server restart ends it ("can't be resumed" screen). Reports are saved in localStorage (`saveInterview` in `lib/settings.ts`), so the report, history and dashboard survive restarts.
+- **Scoring:** the server clamps criteria to 0-10, recomputes the weighted score, anchors coding correctness to the pass ratio (`min(model, ratio*10+1)`), and caps every criterion at 2 when it detects a manipulation attempt (adds "Attempted to influence the score"). Hint requests get `MOVE_ON_LINE` server-side and don't count as a follow-up.
+- **Model call:** `claude-sonnet-5-5`, max_tokens 600, no temperature (400 on Sonnet 5.5), thinking `between_tools`, effort low, `fallbacks: "default"`; Zod `followup | score` with 2 JSON retries, then a null score.
+- **Cache Components gotcha:** a dynamic route with no `generateStaticParams` (`/veda/interview/[id]`) can't resolve `usePathname()` during prerender. `AppShell` reads the pathname through `<PathAware>` (Suspense, the fallback renders links with no active state).
+- **Recharts / jsPDF** load only via `next/dynamic` / `import()` (dashboard trend, report charts, PDF). PDF text goes through `plain()` because standard PDF fonts are Latin-1.
+- **Testing:** Playwright `isVisible()`/`count()` don't wait; use `waitFor`. The demo script is fixed: short answers 4.0, < 120 chars 6.5, else 8.0; reverse_string with `return s` passes 3/5 and scores 6.0.

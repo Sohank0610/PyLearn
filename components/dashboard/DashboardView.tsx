@@ -22,6 +22,12 @@ import { useInterviews } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import dynamic from "next/dynamic";
+
+const InterviewTrend = dynamic(() => import("@/components/interview/InterviewTrend"), {
+  ssr: false,
+  loading: () => <div className="h-52 w-full animate-pulse rounded-xl bg-surface" />,
+});
 
 const NOTICES: Record<string, string> = {
   "teachers-only": "Teachers only. That page is for teacher and admin accounts.",
@@ -189,11 +195,29 @@ export function DashboardView({ user }: { user: ClientUser }) {
           </ul>
         </Card>
 
-        {/* Mock interview history (chart arrives in phase 7) */}
+        {/* Mock interview history */}
         <Card className="flex flex-col gap-4 lg:col-span-5">
-          <h2 className="text-2xl">Mock interviews</h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-2xl">Mock interviews</h2>
+            {interviews.length ? (
+              <Link href="/veda/interview/history" className="text-sm font-bold underline underline-offset-4">
+                History
+              </Link>
+            ) : null}
+          </div>
           {completed.length ? (
-            <p className="text-muted-foreground">{completed.length} completed. Your score chart arrives with the interviewer.</p>
+            <>
+              <div className="flex flex-wrap gap-2 text-sm font-bold">
+                <span className="ink-2 rounded-full bg-success-soft px-3 py-1">
+                  Best: {Math.max(...completed.map((x) => x.overall ?? 0)).toFixed(1)} / 10
+                </span>
+                <span className="ink-2 rounded-full bg-surface px-3 py-1">{completed.length} taken</span>
+              </div>
+              <InterviewTrend records={interviews} />
+              <Button asChild variant="veda" className="self-start">
+                <Link href="/veda/interview">Start new</Link>
+              </Button>
+            </>
           ) : (
             <div className="flex flex-1 flex-col items-start justify-center gap-4 rounded-xl border-3 border-dashed border-outline p-6">
               <Trophy className="size-8" aria-hidden="true" />
