@@ -98,3 +98,14 @@ What PyLearn is, a screenshot, the live URL, the demo accounts table, the tech s
 - Interview history and reports are in localStorage (`pylearn:{email}:interviews`, `InterviewRecord` in `lib/settings.ts`): the teacher view's demo data can reuse that shape.
 - `AppShell` reads the pathname via `<PathAware>` (Suspense): keep that pattern for any new dynamic route without `generateStaticParams`.
 - `/playground` currently only opens `?code=` links from Veda (`components/playground/PlaygroundFromLink.tsx`): phase 8 builds the full Playground there.
+
+---
+
+## Notes from building phase 8 (read before re-running or deploying)
+- **E2E:** `npm run build` then `npm run test:e2e` (Windows without Playwright's Chromium: `PW_CHANNEL=msedge`). `tests/e2e/global-setup.ts` logs in each role once (the login limiter allows 10/min), and the web server runs with `VEDA_RATE_LIMIT_PER_HOUR=12` in demo mode. Each test starts with fresh localStorage, so check progress in the same test that makes it. Press Ctrl+K only after the FAB is visible and the page has focus.
+- **CSP** (`next.config.ts`): `'unsafe-inline'` scripts (prerendered pages can't use nonces), `'wasm-unsafe-eval'` for Pyodide, cdn.jsdelivr.net for Monaco/Pyodide, blob: workers; `'unsafe-eval'` only in dev. `pages.spec.ts` checks for no CSP violations while running Python.
+- **Vercel file tracing:** `/api/veda/**` and `/interview` read `content/**/*.json` at request time, so they're in `outputFileTracingIncludes`.
+- **Env:** `NEXT_PUBLIC_SITE_URL` drives `metadataBase`, the sitemap and robots; `GITHUB_REPO` (inlined via `next.config` `env`) drives the Colab links.
+- **Lighthouse locally is unreliable on this laptop** (benchmarkIndex 300–1,200 while busy). Calibrated (`--throttling.cpuSlowdownMultiplier=1`) /learn and /login score 90, / about 87; A11y, Best Practices and SEO 100. Measure the live URL with PageSpeed Insights.
+- **Perf changes:** `experimental.inlineCss`, Bricolage `display: "optional"`, JetBrains Mono `preload: false`, 64 px favicon.
+- **`.vercelignore`** keeps `.env.local`, `.venv`, prompts and dev folders out of CLI uploads; `design-system/*.css` must stay (imported by globals.css).
