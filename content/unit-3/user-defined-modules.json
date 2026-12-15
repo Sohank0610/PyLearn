@@ -1,0 +1,355 @@
+{
+  "id": "user-defined-modules",
+  "unit": 3,
+  "title": "User-defined functions and module structure",
+  "hours": 1.5,
+  "subPoints": [
+    "Writing a module",
+    "Importing your module",
+    "__name__ == \\\"__main__\\\""
+  ],
+  "theory": {
+    "intro": "As programs grow, one giant file becomes impossible to manage. A **user-defined module** is simply your own `.py` file of functions, classes and constants that other files can `import`, exactly like `math`. Splitting code into modules keeps each file focused, lets you reuse code across projects and makes teamwork easier.",
+    "sections": [
+      {
+        "heading": "Writing your own module",
+        "body": "Any `.py` file is a module. Save this as `mymath.py`:\n\n```python\nPI = 3.14159\n\ndef area_circle(r):\n    return PI * r * r\n```\n\nIn another file **in the same folder**, write `import mymath` and use `mymath.area_circle(2)`. The module's name is the file name without `.py`, so it must be a valid identifier: `my_math.py` is fine, but `my-math.py` or `2math.py` can't be imported.\n\n**In PyLearn's browser editor** there is no folder on your computer, so the examples write the module file into Python's **virtual file system** first (using `tempfile`), add that folder to `sys.path`, and then import it. On your PC you'd simply save the file next to your script.",
+        "code": "# mymath.py\nPI = 3.14159\n\ndef area_circle(r):\n    return PI * r * r\n\n# main.py (same folder)\nimport mymath\nprint(mymath.area_circle(2))"
+      },
+      {
+        "heading": "Importing your module",
+        "body": "Every import style from built-in modules works for your own:\n\n- `import mymath` → `mymath.area_circle(2)`\n- `from mymath import area_circle, PI` → `area_circle(2)`\n- `import mymath as mm` → `mm.area_circle(2)`\n\nWhen you import a module, Python **runs the whole file once**, top to bottom, creating its functions and variables. A `print()` at the top level of the module therefore prints during the import, which is usually unwanted. Later imports reuse the cached module from `sys.modules` and don't run the file again.\n\nPython finds your module through `sys.path`, whose first entry is the folder of the script you're running. That's why the two files must be in the same folder, or the module's folder must be added to `sys.path`.",
+        "code": "import mymath\nfrom mymath import area_circle, PI\nimport mymath as mm\n\nmymath.PI == PI == mm.PI      # True: the same module object"
+      },
+      {
+        "heading": "if __name__ == \"__main__\":",
+        "body": "Every module has a built-in variable `__name__`:\n\n- when the file is **run directly** (`python mymath.py`), `__name__` is `\"__main__\"`\n- when the file is **imported**, `__name__` is the module's name, `\"mymath\"`\n\nSo code placed under `if __name__ == \"__main__\":` runs only when the file is executed as a program, not when it's imported. Use this **main guard** for quick tests, demos or a command-line interface:\n\n```python\nif __name__ == \"__main__\":\n    print(area_circle(1))   # runs only with: python mymath.py\n```\n\nWithout the guard, everyone who imports your module would see those test prints run.",
+        "code": "def area_circle(r):\n    return 3.14159 * r * r\n\nif __name__ == \"__main__\":       # only when run directly\n    print(\"Self-test:\", area_circle(1))",
+        "diagram": "flowchart TD\n    A[Python loads mymath.py] --> B{How was it started?}\n    B -- python mymath.py --> C[__name__ is __main__]\n    C --> D[Main guard block runs]\n    B -- import mymath --> E[__name__ is mymath]\n    E --> F[Main guard block skipped]"
+      },
+      {
+        "heading": "A well-structured module",
+        "body": "Professional modules follow a standard layout, top to bottom:\n\n1. **Module docstring**: one line (or a few) explaining what the module is for. It becomes `module.__doc__`.\n2. **Imports**: standard library first, then third-party, then your own modules.\n3. **Constants** in `UPPER_CASE`: `GST_RATE = 18`.\n4. **Functions and classes**, each with its own docstring.\n5. **The main guard** with any demo or test code.\n\nKeep one clear responsibility per module (`billing.py`, `validators.py`), and prefix internal helpers with `_` to signal \"not part of the public API\". You can also list the public names in `__all__`, which controls what `from module import *` brings in.",
+        "code": "\"\"\"GST helpers for Indian invoices.\"\"\"\nimport math\n\nGST_RATE = 18\n\ndef gst(amount):\n    \"\"\"Return GST on amount.\"\"\"\n    return round(amount * GST_RATE / 100, 2)\n\nif __name__ == \"__main__\":\n    print(gst(1000))"
+      }
+    ],
+    "keyPoints": [
+      "Any `.py` file is a module; its name is the file name without `.py`.",
+      "Import your module like a built-in one: `import mymath`, `from mymath import f`, `import mymath as mm`.",
+      "Importing runs the module's top-level code once; later imports reuse the cached module.",
+      "Python finds your module through `sys.path`, which starts with the script's folder.",
+      "`__name__` is `\"__main__\"` when a file is run directly and the module name when it's imported.",
+      "Put demo and test code under `if __name__ == \"__main__\":`.",
+      "Structure: docstring, imports, constants, functions/classes, main guard."
+    ],
+    "commonMistakes": [
+      "Naming the module with a hyphen or a starting digit (`my-math.py`), so it can't be imported.",
+      "Putting `print()` calls at the module's top level, so they run whenever someone imports it.",
+      "Saving the module in a different folder from the script, which raises `ModuleNotFoundError`.",
+      "Naming your module after a standard one (`math.py`), which hides the real module.",
+      "Expecting changes in the module to appear in an already-running program without restarting or `importlib.reload()`."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Create and import your own module",
+      "code": "import os, sys, tempfile\n\n# In the browser there's no project folder, so we write mymath.py\n# into Python's virtual file system and add that folder to sys.path.\nsource = \"\"\"PI = 3.14159\n\ndef area_circle(r):\n    return round(PI * r * r, 2)\n\ndef perimeter_circle(r):\n    return round(2 * PI * r, 2)\n\"\"\"\nfolder = tempfile.mkdtemp()\nwith open(os.path.join(folder, \"mymath.py\"), \"w\") as f:\n    f.write(source)\nsys.path.insert(0, folder)\nsys.modules.pop(\"mymath\", None)    # forget any older copy\n\nimport mymath\nprint(\"Area of r=7:\", mymath.area_circle(7))\nprint(\"Perimeter of r=7:\", mymath.perimeter_circle(7))\nprint(\"Module name:\", mymath.__name__, \"| file:\", os.path.basename(mymath.__file__))",
+      "explain": "The first part only exists because the browser has no project folder: it writes `mymath.py` to a temporary folder and puts that folder on `sys.path`. From `import mymath` onwards it's exactly what you'd write on your PC with `mymath.py` saved next to your script. The module's functions are then used with the `mymath.` prefix.",
+      "runnable": true,
+      "expectedOutput": "Area of r=7: 153.94\nPerimeter of r=7: 43.98\nModule name: mymath | file: mymath.py"
+    },
+    {
+      "title": "Three ways to import your module",
+      "code": "import os, sys, tempfile\n\nsource = \"\"\"\n\\\"\\\"\\\"Converters for Indian units.\\\"\\\"\\\"\nPAISE_PER_RUPEE = 100\n\ndef to_paise(rupees):\n    return int(round(rupees * PAISE_PER_RUPEE))\n\ndef lakh_to_number(lakhs):\n    return int(lakhs * 100_000)\n\"\"\"\nfolder = tempfile.mkdtemp()\nwith open(os.path.join(folder, \"units.py\"), \"w\") as f:\n    f.write(source)\nsys.path.insert(0, folder)\nsys.modules.pop(\"units\", None)\n\nimport units\nfrom units import to_paise\nimport units as u\nprint(\"Docstring:\", units.__doc__)\nprint(\"Rs 49.99 in paise:\", to_paise(49.99))\nprint(\"2.5 lakh =\", u.lakh_to_number(2.5))\nprint(\"Public names:\", [n for n in dir(units) if not n.startswith(\"_\")])",
+      "explain": "The module starts with a docstring (stored in `units.__doc__`), a constant and two functions. We import it three ways: the whole module, a single function, and with the alias `u`; all three refer to the same module object. `dir(units)` lists the names it defines.",
+      "runnable": true,
+      "expectedOutput": "Docstring: Converters for Indian units.\nRs 49.99 in paise: 4999\n2.5 lakh = 250000\nPublic names: ['PAISE_PER_RUPEE', 'lakh_to_number', 'to_paise']"
+    },
+    {
+      "title": "The main guard: imported vs run directly",
+      "code": "import os, runpy, sys, tempfile\n\nsource = \"\"\"def greet(name):\n    return f\"Namaste, {name}!\"\n\nprint(\"Top-level code runs, __name__ =\", __name__)\n\nif __name__ == \"__main__\":\n    print(\"Main guard: running a self-test ->\", greet(\"Tester\"))\n\"\"\"\nfolder = tempfile.mkdtemp()\npath = os.path.join(folder, \"greeter.py\")\nwith open(path, \"w\") as f:\n    f.write(source)\nsys.path.insert(0, folder)\nsys.modules.pop(\"greeter\", None)\n\nprint(\"1) Importing the module:\")\nimport greeter\nprint(\"   greet() still works:\", greeter.greet(\"Asha\"))\nprint(\"2) Running it like 'python greeter.py':\")\nrunpy.run_path(path, run_name=\"__main__\")",
+      "explain": "When imported, `__name__` is `\"greeter\"`, so the top-level print runs but the main-guard block is skipped. `runpy.run_path(..., run_name=\"__main__\")` runs the file the way `python greeter.py` would, so now `__name__` is `\"__main__\"` and the self-test runs too.",
+      "runnable": true,
+      "expectedOutput": "1) Importing the module:\nTop-level code runs, __name__ = greeter\n   greet() still works: Namaste, Asha!\n2) Running it like 'python greeter.py':\nTop-level code runs, __name__ = __main__\nMain guard: running a self-test -> Namaste, Tester!"
+    },
+    {
+      "title": "A well-structured module",
+      "code": "import os, sys, tempfile\n\nsource = \"\"\"\n\\\"\\\"\\\"Billing helpers: GST on invoices.\\\"\\\"\\\"\nimport math\n\nGST_RATE = 18          # percent (a constant)\n\ndef gst(amount):\n    \\\"\\\"\\\"Return the GST on an amount, rounded up to the rupee.\\\"\\\"\\\"\n    return math.ceil(amount * GST_RATE / 100)\n\nif __name__ == \"__main__\":\n    print(\"demo:\", gst(1000))\n\"\"\"\nfolder = tempfile.mkdtemp()\nwith open(os.path.join(folder, \"billing.py\"), \"w\") as f:\n    f.write(source)\nsys.path.insert(0, folder)\nsys.modules.pop(\"billing\", None)\n\nimport billing\nprint(billing.__doc__)\nprint(\"GST on 2499:\", billing.gst(2499), \"| rate:\", billing.GST_RATE)\nprint(\"gst() docs:\", billing.gst.__doc__)",
+      "explain": "`billing` follows the standard layout: module docstring, imports, a constant (`GST_RATE`), a documented function and a main guard. Because we import it, the main-guard demo doesn't run. Each docstring is available as `__doc__`, which is what `help()` shows.",
+      "runnable": true,
+      "expectedOutput": "Billing helpers: GST on invoices.\nGST on 2499: 450 | rate: 18\ngst() docs: Return the GST on an amount, rounded up to the rupee."
+    }
+  ],
+  "practice": [
+    {
+      "type": "mcq",
+      "q": "You saved `calc.py` with a function `add`. In `main.py` (same folder), which line uses it correctly after `import calc`?",
+      "options": [
+        "calc.add(2, 3)",
+        "add(2, 3)",
+        "calc->add(2, 3)",
+        "import.add(2, 3)"
+      ],
+      "answer": "calc.add(2, 3)",
+      "explain": "After `import calc`, the module's names are reached through the `calc.` prefix. Plain `add(2, 3)` needs `from calc import add`."
+    },
+    {
+      "type": "mcq",
+      "q": "What is `__name__` inside a module when it is imported?",
+      "options": [
+        "The module's own name",
+        "\"__main__\"",
+        "None",
+        "The name of the importing file"
+      ],
+      "answer": "The module's own name",
+      "explain": "Imported modules get their file name (without `.py`) as `__name__`. Only the file you run directly gets `\"__main__\"`."
+    },
+    {
+      "type": "mcq",
+      "q": "Which file name can **not** be imported with a plain `import` statement?",
+      "options": [
+        "my-utils.py",
+        "my_utils.py",
+        "utils2.py",
+        "_helpers.py"
+      ],
+      "answer": "my-utils.py",
+      "explain": "Module names must be valid identifiers. A hyphen isn't allowed, so `import my-utils` is a syntax error."
+    },
+    {
+      "type": "mcq",
+      "q": "Why put test code under `if __name__ == \"__main__\":`?",
+      "options": [
+        "So it runs only when the file is executed directly, not when imported",
+        "To make the module run faster",
+        "Because Python requires it in every file",
+        "To hide the code from other programmers"
+      ],
+      "answer": "So it runs only when the file is executed directly, not when imported",
+      "explain": "The guard is False on import, so people who import your module don't see your demo or test output."
+    },
+    {
+      "type": "output",
+      "q": "What is printed when this file is run directly?",
+      "code": "def double(n):\n    return n * 2\n\nif __name__ == \"__main__\":\n    print(\"direct\", double(21))\nelse:\n    print(\"imported\")",
+      "explain": "Running a file directly sets `__name__` to `\"__main__\"`, so the first branch runs.",
+      "answer": "direct 42"
+    },
+    {
+      "type": "output",
+      "q": "What is the output?",
+      "code": "import sys\nimport math\nimport math as m\nprint(m is math, \"math\" in sys.modules)",
+      "explain": "Both names refer to the single cached module object, and the module is stored in `sys.modules` after the first import.",
+      "answer": "True True"
+    },
+    {
+      "type": "output",
+      "q": "What does this print?",
+      "code": "import types\nmod = types.ModuleType(\"shop\", \"Shop helpers.\")\nexec(\"TAX = 5\\ndef price(p):\\n    return p + p * TAX // 100\", mod.__dict__)\nprint(mod.__name__, mod.__doc__, mod.price(200))",
+      "explain": "`ModuleType` builds a module object in memory, the same kind of object `import` creates. Its code defines `price`, and `200 + 200 * 5 // 100` is 210.",
+      "answer": "shop Shop helpers. 210"
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the value `__name__` has when a file is run directly.",
+      "code": "if __name__ == ____:\n    print(\"Running as a program\")",
+      "answer": "\"__main__\"",
+      "explain": "A file executed directly (for example `python app.py`) has `__name__` set to the string `\"__main__\"`."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the keyword so `area` can be called without the module prefix.",
+      "code": "import math\n____ math import sqrt\nprint(sqrt(49))",
+      "answer": "from",
+      "explain": "`from module import name` copies the name into your program, so `sqrt` works directly."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the list that tells Python where to search for modules.",
+      "code": "import sys\nprint(isinstance(sys.____, list))",
+      "answer": "path",
+      "explain": "`sys.path` is the list of folders Python searches, in order, when you import a module."
+    }
+  ],
+  "interview": [
+    {
+      "level": "basic",
+      "q": "How do you create and use your own module?",
+      "a": "1. Write functions, classes or constants in a `.py` file, such as `mymath.py`.\n2. In another file in the **same folder**, `import mymath` (no `.py`).\n3. Use its contents: `mymath.area_circle(2)`, or `from mymath import area_circle`.\n\nThe file name must be a valid identifier and shouldn't clash with standard modules. Python finds it through `sys.path`, which starts with the running script's folder.\n\n💡 Interview tip: mention the naming rules and the shadowing risk; they're the usual follow-up questions."
+    },
+    {
+      "level": "basic",
+      "q": "What does `if __name__ == \"__main__\":` do?",
+      "a": "Each module has a `__name__` variable. It's `\"__main__\"` when the file is **run directly** and the module's name when it's **imported**. The guard therefore runs a block only when the file is executed as a program:\n\n```python\ndef add(a, b):\n    return a + b\n\nif __name__ == \"__main__\":\n    print(add(2, 3))   # not run on import\n```\n\nIt lets one file work both as a reusable module and as a runnable script with a demo or tests.\n\n💡 Interview tip: describe it as \"a file that's both a module and a script\"; it's a clear, memorable framing."
+    },
+    {
+      "level": "basic",
+      "q": "What is the difference between a module and a script?",
+      "a": "Technically they're both `.py` files; the difference is **how they're used**:\n\n- A **script** is run directly (`python report.py`) to do a job. Its `__name__` is `\"__main__\"`.\n- A **module** is imported by other code to reuse its functions and classes.\n\nOne file can be both, thanks to the main guard. Good modules avoid doing work at import time (no top-level prints, network calls or file writes).\n\n💡 Interview tip: \"avoid side effects at import time\" is a principle senior engineers care about."
+    },
+    {
+      "level": "basic",
+      "q": "What is a module docstring?",
+      "a": "A module docstring is a string literal written as the **first statement** in a `.py` file. It describes the module's purpose and is stored in `module.__doc__`, so `help(module)` and IDEs can display it:\n\n```python\n\"\"\"Billing helpers: GST and invoice totals.\"\"\"\nGST_RATE = 18\n```\n\nFunctions and classes have their own docstrings in the same way. Good docstrings explain what the module provides and how to use it, not every implementation detail.\n\n💡 Interview tip: mention that docstrings power `help()` and tools like Sphinx; it links style to tooling."
+    },
+    {
+      "level": "intermediate",
+      "q": "Why doesn't a module's code run again on a second import?",
+      "a": "Python caches imported modules in **`sys.modules`**. The first `import` runs the file and stores the module object; later imports, from anywhere in the program, just return the cached object. This makes imports fast and ensures module-level state (such as constants and singletons) is shared.\n\nDuring development, `importlib.reload(module)` re-executes the file, but objects created from the old version keep their old classes and functions.\n\n💡 Interview tip: explain the `reload` caveat; it shows real debugging experience."
+    },
+    {
+      "level": "intermediate",
+      "q": "How do you hide internal functions in a module?",
+      "a": "Python has no truly private module members, but there are conventions:\n\n- Prefix internal names with an **underscore**: `_helper()`. `from module import *` skips them, and readers know they're not public.\n- Define **`__all__`** listing the public names.\n- Keep internals in a separate submodule such as `_internal.py`.\n\nAnyone can still import `_helper` explicitly; the underscore is a signal, not a lock.\n\n💡 Interview tip: say \"Python trusts developers; the underscore communicates intent\"; that's the idiomatic answer."
+    },
+    {
+      "level": "intermediate",
+      "q": "Why do you get `ModuleNotFoundError` for your own module, and how do you fix it?",
+      "a": "Python couldn't find the file in any folder on `sys.path`. Common causes:\n\n- the module isn't in the same folder as the script you're running\n- you're running Python from a different working directory or with a different interpreter (virtual environment)\n- a typo in the name, or a hyphen in the file name\n\nFixes: move the file next to the script, run the script from its own folder, turn your code into a package and install it in editable mode (`pip install -e .`), or (as a last resort) append the folder to `sys.path`.\n\n💡 Interview tip: suggesting `pip install -e .` instead of hacking `sys.path` shows professional habits."
+    },
+    {
+      "level": "intermediate",
+      "q": "What is the recommended order of sections in a Python module?",
+      "a": "Following PEP 8 and common practice:\n\n1. Shebang and encoding line (only for executable scripts)\n2. Module docstring\n3. `from __future__` imports\n4. Imports: standard library, third-party, then local (each group separated by a blank line)\n5. `__all__` and module-level constants (`UPPER_CASE`)\n6. Classes and functions\n7. `if __name__ == \"__main__\":` block\n\nTools like `isort` and `ruff` arrange the imports automatically.\n\n💡 Interview tip: mentioning `isort` or `ruff` shows you use tooling rather than formatting by hand."
+    },
+    {
+      "level": "advanced",
+      "q": "What actually is a module object?",
+      "a": "Importing a file creates an object of type **`types.ModuleType`**. Its attributes are simply the global variables of the module's code, stored in `module.__dict__`. Special attributes include `__name__`, `__doc__`, `__file__`, `__package__` and `__spec__` (how it was found and loaded).\n\n```python\nimport types\nm = types.ModuleType(\"demo\")\nexec(\"x = 42\", m.__dict__)\nm.x   # 42\n```\n\nThis is essentially what the import system does after locating the file: create a module, execute the code in its namespace and store it in `sys.modules`.\n\n💡 Interview tip: showing that a module is \"just an object with a namespace\" demystifies imports."
+    },
+    {
+      "level": "advanced",
+      "q": "How can a module define behaviour for missing attributes?",
+      "a": "Since Python 3.7 (PEP 562), a module can define a module-level **`__getattr__(name)`** function, called when an attribute isn't found, and `__dir__()` to customise `dir()`:\n\n```python\n# config.py\ndef __getattr__(name):\n    if name == \"OLD_RATE\":\n        import warnings\n        warnings.warn(\"OLD_RATE is deprecated\", DeprecationWarning)\n        return 18\n    raise AttributeError(name)\n```\n\nIt's used for deprecation warnings and for **lazy loading** heavy submodules only when they're first accessed.\n\n💡 Interview tip: the deprecation use case shows you think about maintaining libraries for other users."
+    }
+  ],
+  "coding": [
+    {
+      "id": "mod-make-module",
+      "title": "Build a module in memory",
+      "difficulty": "easy",
+      "statement": "Write `module_area(r)` that creates a module object named `\"shapes\"` using `types.ModuleType`, runs this code inside it with `exec(code, module.__dict__)`:\n\n```python\nPI = 3.14159\ndef area(r):\n    return round(PI * r * r, 2)\n```\n\nand returns `module.area(r)`.\n\n**Example:** `module_area(2)` returns `12.57`.",
+      "functionName": "module_area",
+      "starter": "import types\n\nCODE = \"PI = 3.14159\\ndef area(r):\\n    return round(PI * r * r, 2)\\n\"\n\n\ndef module_area(r):\n    \"\"\"Create a 'shapes' module from CODE and return shapes.area(r).\"\"\"\n    return 0\n",
+      "tests": [
+        {
+          "input": "(2,)",
+          "output": "12.57",
+          "hidden": false
+        },
+        {
+          "input": "(1,)",
+          "output": "3.14",
+          "hidden": false
+        },
+        {
+          "input": "(0,)",
+          "output": "0.0",
+          "hidden": true
+        },
+        {
+          "input": "(10,)",
+          "output": "314.16",
+          "hidden": true
+        },
+        {
+          "input": "(0.5,)",
+          "output": "0.79",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "`module = types.ModuleType(\"shapes\")` creates an empty module object.",
+        "`exec(CODE, module.__dict__)` runs the code with the module's namespace as its globals; then call `module.area(r)`."
+      ],
+      "solution": "import types\n\nCODE = \"PI = 3.14159\\ndef area(r):\\n    return round(PI * r * r, 2)\\n\"\n\n\ndef module_area(r):\n    \"\"\"Create a 'shapes' module from CODE and return shapes.area(r).\"\"\"\n    module = types.ModuleType(\"shapes\")     # what import creates for a file\n    exec(CODE, module.__dict__)             # run the module's code in its namespace\n    return module.area(r)\n"
+    },
+    {
+      "id": "mod-public-names",
+      "title": "List a module's public names",
+      "difficulty": "medium",
+      "statement": "Write `public_names(code)` that builds a module named `\"m\"` from the source `code` and returns a **sorted** list of its public names: names that don't start with `_` (this also removes `__builtins__`, `__name__` and so on).\n\n**Example:** for `\"x = 1\\n_secret = 2\\ndef f(): pass\"`, return `[\"f\", \"x\"]`.",
+      "functionName": "public_names",
+      "starter": "import types\n\n\ndef public_names(code):\n    \"\"\"Return the sorted public names defined by the module source code.\"\"\"\n    return []\n",
+      "tests": [
+        {
+          "input": "(\"x = 1\\n_secret = 2\\ndef f(): pass\",)",
+          "output": "['f', 'x']",
+          "hidden": false
+        },
+        {
+          "input": "(\"RATE = 18\\nclass Bill: pass\",)",
+          "output": "['Bill', 'RATE']",
+          "hidden": false
+        },
+        {
+          "input": "(\"\",)",
+          "output": "[]",
+          "hidden": true
+        },
+        {
+          "input": "(\"_a = 1\\n_b = 2\",)",
+          "output": "[]",
+          "hidden": true
+        },
+        {
+          "input": "(\"import math\\nz = math.pi\",)",
+          "output": "['math', 'z']",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Create the module with `types.ModuleType(\"m\")` and run the code with `exec(code, module.__dict__)`.",
+        "Filter `vars(module)` (or `dir(module)`) to names where `not name.startswith(\"_\")`, then sort."
+      ],
+      "solution": "import types\n\n\ndef public_names(code):\n    \"\"\"Return the sorted public names defined by the module source code.\"\"\"\n    module = types.ModuleType(\"m\")\n    exec(code, module.__dict__)\n    return sorted(name for name in vars(module) if not name.startswith(\"_\"))\n"
+    },
+    {
+      "id": "mod-main-guard",
+      "title": "Imported or run directly?",
+      "difficulty": "hard",
+      "statement": "Write `run_module(code, as_main)` that executes the module source `code` in a fresh namespace whose `__name__` is `\"__main__\"` if `as_main` is `True`, or `\"tool\"` otherwise. Capture everything the code prints and return it as a list of lines.\n\nUse `exec` with a dictionary such as `{\"__name__\": ...}` and `contextlib.redirect_stdout` with an `io.StringIO` buffer.\n\n**Example:** for code `'print(\"load\")\\nif __name__ == \"__main__\":\\n    print(\"demo\")'`, `run_module(code, True)` returns `[\"load\", \"demo\"]`, and `run_module(code, False)` returns `[\"load\"]`.",
+      "functionName": "run_module",
+      "starter": "import contextlib\nimport io\n\n\ndef run_module(code, as_main):\n    \"\"\"Run code with __name__ set as if run directly or imported; return printed lines.\"\"\"\n    return []\n",
+      "tests": [
+        {
+          "input": "('print(\"load\")\\nif __name__ == \"__main__\":\\n    print(\"demo\")', True)",
+          "output": "['load', 'demo']",
+          "hidden": false
+        },
+        {
+          "input": "('print(\"load\")\\nif __name__ == \"__main__\":\\n    print(\"demo\")', False)",
+          "output": "['load']",
+          "hidden": false
+        },
+        {
+          "input": "('', True)",
+          "output": "[]",
+          "hidden": true
+        },
+        {
+          "input": "('print(__name__)', False)",
+          "output": "['tool']",
+          "hidden": true
+        },
+        {
+          "input": "('def f():\\n    return 7\\nif __name__ == \"__main__\":\\n    print(f() * 6)\\nprint(\"end\")', True)",
+          "output": "['42', 'end']",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Build the namespace: `{\"__name__\": \"__main__\" if as_main else \"tool\"}` and pass it to `exec`.",
+        "Wrap the `exec` in `with contextlib.redirect_stdout(buffer):`, then return `buffer.getvalue().splitlines()`."
+      ],
+      "solution": "import contextlib\nimport io\n\n\ndef run_module(code, as_main):\n    \"\"\"Run code with __name__ set as if run directly or imported; return printed lines.\"\"\"\n    namespace = {\"__name__\": \"__main__\" if as_main else \"tool\"}\n    buffer = io.StringIO()\n    with contextlib.redirect_stdout(buffer):     # capture print() output\n        exec(code, namespace)\n    return buffer.getvalue().splitlines()\n"
+    }
+  ],
+  "vedaHints": [
+    "Getting ModuleNotFoundError for your own file? Ask me to check its folder and name.",
+    "Test prints appearing on import? Ask me how the main guard fixes that.",
+    "Not sure how to split your code into modules? Describe your program and I'll suggest a layout.",
+    "Ask me what `__name__` will be in a given situation; I'll help you reason it out."
+  ]
+}

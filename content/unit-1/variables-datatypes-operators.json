@@ -1,0 +1,365 @@
+{
+  "id": "variables-datatypes-operators",
+  "unit": 1,
+  "title": "Variables, data types, operators",
+  "hours": 1,
+  "subPoints": [
+    "Variables",
+    "Data types",
+    "Type casting",
+    "Operators"
+  ],
+  "theory": {
+    "intro": "A **variable** is a name that points to a value stored in memory, such as a price, a roll number or a student's name. Every value has a **data type** that decides what you can do with it, and **operators** like `+`, `//` and `==` let you calculate and compare. Together they are the alphabet of every Python program.",
+    "sections": [
+      {
+        "heading": "Variables and naming",
+        "body": "You create a variable simply by assigning a value with `=`. There's no `int x;` declaration as in C. The name on the left now **refers to** the value on the right, and you can reassign it any time.\n\n- Python reads `=` as \"store\", not \"equals\". `count = count + 1` means \"take the old count, add 1, store it back\".\n- You can assign several names at once: `a, b = 10, 20`, or give one value to many: `x = y = 0`.\n- Swapping needs no temporary variable: `a, b = b, a`.\n\nPick names that describe the value: `ticket_price`, `total_runs`, `is_logged_in`. Use `snake_case`, avoid single letters except for short loop counters, and never reuse built-in names like `list`, `str` or `sum` as variables, because that hides the built-in function.",
+        "code": "ticket_price = 450          # create\nticket_price = 500          # reassign\na, b = 10, 20               # multiple assignment\na, b = b, a                 # swap -> a = 20, b = 10"
+      },
+      {
+        "heading": "Built-in data types",
+        "body": "| Type | Example | Use |\n|---|---|---|\n| `int` | `42`, `-7`, `1_00_000` | whole numbers, any size |\n| `float` | `3.14`, `99.5`, `2e3` | decimals |\n| `complex` | `3 + 4j` | engineering and maths |\n| `str` | `\"Ravi\"`, `'₹499'` | text |\n| `bool` | `True`, `False` | yes/no answers |\n| `NoneType` | `None` | \"no value yet\" |\n\n`type(x)` tells you the type of a value. Integers in Python never overflow: `2 ** 100` works fine. Underscores in numbers are only for readability, so `1_00_000` is one lakh. Floats are stored in binary, which is why `0.1 + 0.2` prints `0.30000000000000004`; use `round()` when displaying money.",
+        "code": "type(42)        # <class 'int'>\ntype(42.0)      # <class 'float'>\ntype(2 + 3j)    # <class 'complex'>\ntype(\"42\")      # <class 'str'>\ntype(None)      # <class 'NoneType'>"
+      },
+      {
+        "heading": "Type casting (conversion)",
+        "body": "Values from `input()` or a file always arrive as **text**. To do maths you must convert them. This is called **type casting**:\n\n- `int(\"25\")` → `25`, and `int(9.99)` → `9` (it cuts off the decimals, it doesn't round).\n- `float(\"99.5\")` → `99.5`, `float(7)` → `7.0`.\n- `str(450)` → `\"450\"`, needed when joining numbers to text with `+`.\n- `bool(0)`, `bool(\"\")` and `bool(None)` are `False`; almost everything else is `True`.\n\nConverting text that isn't a number, such as `int(\"abc\")` or `int(\"9.5\")`, raises a `ValueError`. Python also converts automatically in mixed arithmetic: `3 + 2.5` gives the float `5.5`, because a float can hold both.",
+        "code": "age = int(\"19\")          # str -> int\nprice = float(\"249.50\")  # str -> float\nlabel = \"Total: \" + str(500)\nint(9.99)                # 9 (truncates)"
+      },
+      {
+        "heading": "Arithmetic and assignment operators",
+        "body": "| Operator | Meaning | `17 ? 5` |\n|---|---|---|\n| `+` `-` `*` | add, subtract, multiply | 22, 12, 85 |\n| `/` | true division (always a float) | 3.4 |\n| `//` | floor division (whole part) | 3 |\n| `%` | modulus (remainder) | 2 |\n| `**` | power | 1419857 |\n\n`//` and `%` are a team: `17 // 5` is how many full groups, and `17 % 5` is what's left over. Use them to split 130 minutes into hours and minutes, or to check whether a number is even (`n % 2 == 0`).\n\n**Assignment operators** are shortcuts: `x += 5` means `x = x + 5`, and the same works for `-=`, `*=`, `/=`, `//=`, `%=` and `**=`.",
+        "code": "minutes = 130\nhours = minutes // 60     # 2\nleft = minutes % 60       # 10\nscore = 10\nscore += 4                # 14"
+      },
+      {
+        "heading": "Comparison, logical, membership and identity",
+        "body": "- **Comparison** operators `==`, `!=`, `<`, `>`, `<=` and `>=` return `True` or `False`. Python allows chains: `18 <= age < 60`.\n- **Logical** operators combine conditions: `and` (both true), `or` (at least one), `not` (flip). They short-circuit: in `a and b`, `b` isn't checked if `a` is already false.\n- **Membership**: `in` and `not in` test whether a value is inside a string, list or dictionary: `\"a\" in \"chai\"`.\n- **Identity**: `is` checks whether two names point to the **same object**, while `==` checks whether the **values** are equal. Use `is` only with `None`: `if result is None:`.\n\n**Bitwise** operators (`&`, `|`, `^`, `~`, `<<`, `>>`) work on the binary digits of integers: `6 & 3` is `2`, because `110 & 011 = 010`.",
+        "code": "age = 21\nprint(18 <= age < 60 and age != 30)   # True\nprint(\"ai\" in \"chai\")                 # True\na = [1, 2]; b = [1, 2]\nprint(a == b, a is b)                 # True False"
+      },
+      {
+        "heading": "Operator precedence",
+        "body": "When an expression has several operators, Python follows an order of precedence, much like BODMAS in maths. From highest to lowest:\n\n1. `()` parentheses\n2. `**` power (it groups right to left: `2 ** 3 ** 2` is `2 ** 9`)\n3. unary `-x`, `+x`, `~x`\n4. `*`, `/`, `//`, `%`\n5. `+`, `-`\n6. comparisons `<`, `==`, `in`, `is`, ...\n7. `not`, then `and`, then `or`\n\nSo `2 + 3 * 4` is `14`, not `20`, and `-2 ** 2` is `-4`, because the power happens before the minus. When in doubt, **add parentheses**. They cost nothing and make your intent obvious to the next reader.",
+        "code": "2 + 3 * 4          # 14\n(2 + 3) * 4        # 20\n-2 ** 2            # -4\n2 ** 3 ** 2        # 512"
+      }
+    ],
+    "keyPoints": [
+      "A variable is a name bound to a value with `=`; no type declaration is needed.",
+      "Core types: `int`, `float`, `complex`, `str`, `bool` and `None`; check with `type()`.",
+      "`input()` gives text: cast it with `int()` or `float()` before doing maths.",
+      "`/` always gives a float; `//` gives the floor and `%` the remainder.",
+      "`==` compares values; `is` compares identity. Use `is` only for `None`.",
+      "`and`/`or` short-circuit, and comparisons can be chained: `0 < x < 10`.",
+      "Precedence follows BODMAS-like rules; parentheses make intent clear."
+    ],
+    "commonMistakes": [
+      "Using `=` (assignment) where you meant `==` (comparison) in a condition.",
+      "Adding text and a number: `\"Total: \" + 500` raises a `TypeError`. Use `str(500)` or an f-string.",
+      "Expecting `int(9.99)` to round to 10; it truncates to 9.",
+      "Using `is` to compare numbers or strings instead of `==`.",
+      "Naming a variable `list`, `sum` or `str`, which hides the built-in function."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Shopping bill with variables",
+      "code": "item = \"Cricket bat\"\nprice = 1299.0          # float: rupees\nquantity = 2            # int\nin_stock = True         # bool\ncoupon = None           # no coupon yet\n\nsubtotal = price * quantity\nprint(\"Item:\", item)\nprint(\"Subtotal:\", subtotal)\nprint(\"Types:\", type(price).__name__, type(quantity).__name__, type(in_stock).__name__)\nprint(\"Coupon applied?\", coupon is not None)",
+      "explain": "Each variable holds a different type: text (`str`), a decimal price (`float`), a whole-number quantity (`int`), a yes/no flag (`bool`) and `None` for \"nothing yet\". Multiplying a float by an int gives a float, `2598.0`. `coupon is not None` is the correct way to check whether something has been set.",
+      "runnable": true,
+      "expectedOutput": "Item: Cricket bat\nSubtotal: 2598.0\nTypes: float int bool\nCoupon applied? False"
+    },
+    {
+      "title": "Type casting text to numbers",
+      "code": "marks_text = \"87\"          # input() would give text like this\nfees_text = \"15499.50\"\n\nmarks = int(marks_text)\nfees = float(fees_text)\nprint(marks + 10)                  # maths works now\nprint(fees * 2)\nprint(int(9.99), round(9.99))      # truncate vs round\nprint(str(marks) + \" out of 100\")  # back to text to join\nprint(bool(0), bool(\"\"), bool(\"0\"), bool(42))",
+      "explain": "`\"87\" + 10` would crash, so we convert first with `int()` and `float()`. `int(9.99)` chops the decimals (9) while `round()` rounds (10). To join a number with text using `+`, convert it with `str()`. The last line shows truthiness: `0` and the empty string are `False`, but the text `\"0\"` is not empty, so it's `True`.",
+      "runnable": true,
+      "expectedOutput": "97\n30999.0\n9 10\n87 out of 100\nFalse False True True"
+    },
+    {
+      "title": "Floor division and modulus: splitting things up",
+      "code": "total_minutes = 135\nhours = total_minutes // 60\nminutes = total_minutes % 60\nprint(f\"{total_minutes} minutes = {hours} h {minutes} min\")\n\namount = 2870\nnotes_500 = amount // 500\nremaining = amount % 500\nprint(f\"Rs {amount} = {notes_500} notes of 500 + Rs {remaining}\")\n\nfor n in [14, 7]:\n    print(n, \"is even?\", n % 2 == 0)\nprint(\"2 to the power 10 =\", 2 ** 10)",
+      "explain": "`//` answers \"how many full groups?\" and `%` answers \"what's left over?\". 135 minutes is 2 full hours with 15 minutes left. The same idea splits ₹2870 into 5 notes of ₹500 and ₹370. `n % 2 == 0` is the standard even-number test, and `**` raises to a power.",
+      "runnable": true,
+      "expectedOutput": "135 minutes = 2 h 15 min\nRs 2870 = 5 notes of 500 + Rs 370\n14 is even? True\n7 is even? False\n2 to the power 10 = 1024"
+    },
+    {
+      "title": "Comparison, logic, membership and identity",
+      "code": "age = 20\nhas_ticket = True\nprint(\"Can enter:\", age >= 18 and has_ticket)\nprint(\"Teen:\", 13 <= age <= 19)\n\nsnack = \"samosa\"\nprint(\"'sam' in snack:\", \"sam\" in snack)\nprint(\"pizza not in menu:\", \"pizza\" not in [\"idli\", \"dosa\", \"vada\"])\n\nlist_a = [1, 2, 3]\nlist_b = [1, 2, 3]\nlist_c = list_a\nprint(\"a == b:\", list_a == list_b, \"| a is b:\", list_a is list_b)\nprint(\"a is c:\", list_a is list_c)\nprint(\"6 & 3 =\", 6 & 3, \"| 2 + 3 * 4 =\", 2 + 3 * 4)",
+      "explain": "`and` needs both conditions to be true. The chain `13 <= age <= 19` is a neat Python feature. `in` checks membership in strings and lists. `list_a` and `list_b` have **equal values** (`==` is True) but are **different objects** (`is` is False), while `list_c` is just another name for `list_a`. Finally, `6 & 3` works bit by bit, and `*` is done before `+`.",
+      "runnable": true,
+      "expectedOutput": "Can enter: True\nTeen: False\n'sam' in snack: True\npizza not in menu: True\na == b: True | a is b: False\na is c: True\n6 & 3 = 2 | 2 + 3 * 4 = 14"
+    }
+  ],
+  "practice": [
+    {
+      "type": "mcq",
+      "q": "What is the result of `7 / 2` in Python 3?",
+      "options": [
+        "3.5",
+        "3",
+        "4",
+        "3.0"
+      ],
+      "answer": "3.5",
+      "explain": "The `/` operator always performs true division and returns a float. Use `//` if you want the whole-number part, 3."
+    },
+    {
+      "type": "mcq",
+      "q": "Which operator checks whether two variables refer to the very same object in memory?",
+      "options": [
+        "is",
+        "==",
+        "in",
+        "="
+      ],
+      "answer": "is",
+      "explain": "`is` compares identity (the same object), `==` compares values, `in` tests membership and `=` assigns."
+    },
+    {
+      "type": "mcq",
+      "q": "What does `int(\"12.5\")` do?",
+      "options": [
+        "Raises a ValueError",
+        "Returns 12",
+        "Returns 13",
+        "Returns 12.5"
+      ],
+      "answer": "Raises a ValueError",
+      "explain": "`int()` can't read a decimal string directly. Use `int(float(\"12.5\"))` to get 12."
+    },
+    {
+      "type": "mcq",
+      "q": "What is the value of `2 + 3 * 2 ** 2`?",
+      "options": [
+        "14",
+        "100",
+        "20",
+        "50"
+      ],
+      "answer": "14",
+      "explain": "Power first (`2 ** 2 = 4`), then multiplication (`3 * 4 = 12`), then addition (`2 + 12 = 14`)."
+    },
+    {
+      "type": "output",
+      "q": "What is printed?",
+      "code": "a, b = 17, 5\nprint(a // b, a % b)",
+      "explain": "17 contains 5 three full times (`17 // 5 = 3`) with 2 left over (`17 % 5 = 2`).",
+      "answer": "3 2"
+    },
+    {
+      "type": "output",
+      "q": "What is the output?",
+      "code": "x = 10\nx += 5\nx *= 2\nprint(x)",
+      "explain": "`x += 5` makes it 15, then `x *= 2` doubles it to 30. Assignment operators update the variable in place.",
+      "answer": "30"
+    },
+    {
+      "type": "output",
+      "q": "What does this print?",
+      "code": "print(bool(\"\"), bool(\" \"), bool(0.0), bool([0]))",
+      "explain": "Empty things and zero are falsy. A string with a space isn't empty, and a list containing `0` still has one item, so both are truthy.",
+      "answer": "False True False True"
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the operator that gives the remainder, so the code checks for an odd number.",
+      "code": "n = 9\nprint(n ____ 2 == 1)",
+      "answer": "%",
+      "explain": "`%` returns the remainder of division. An odd number leaves remainder 1 when divided by 2."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the function that converts the text to a decimal number.",
+      "code": "price_text = \"349.99\"\nprice = ____(price_text)\nprint(price + 0.01)",
+      "answer": "float",
+      "explain": "`float()` converts a numeric string with a decimal point into a float, so arithmetic works."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the keyword so the line prints `True` when `result` has not been set.",
+      "code": "result = None\nprint(result ____ None)",
+      "answer": "is",
+      "explain": "`None` is a single object, so the idiomatic check is `result is None` rather than `result == None`."
+    }
+  ],
+  "interview": [
+    {
+      "level": "basic",
+      "q": "What are the basic data types in Python?",
+      "a": "- **Numeric**: `int` (unlimited size), `float` (64-bit decimal), `complex` (`3+4j`).\n- **Text**: `str`.\n- **Boolean**: `bool` (`True`/`False`, a subclass of `int`).\n- **None**: `NoneType`, the single value `None`.\n- **Collections**: `list`, `tuple`, `range`, `dict`, `set` and `frozenset`.\n\nUse `type()` or `isinstance()` to check a value's type.\n\n💡 Interview tip: add that `bool` is a subclass of `int`, so `True + True == 2`; it surprises many interviewers."
+    },
+    {
+      "level": "basic",
+      "q": "What is the difference between `/` and `//`?",
+      "a": "`/` is **true division** and always returns a float: `7 / 2 == 3.5` and `6 / 2 == 3.0`. `//` is **floor division**: it divides and rounds **down** to the nearest whole number. With ints it returns an int: `7 // 2 == 3`. Because it floors rather than truncates, `-7 // 2` is `-4`, not `-3`.\n\n💡 Interview tip: the negative-number case (`-7 // 2 == -4`) is a favourite follow-up, so mention it before they ask."
+    },
+    {
+      "level": "basic",
+      "q": "What is type casting? Give examples.",
+      "a": "Type casting converts a value from one type to another with constructor functions:\n\n```python\nint(\"42\")     # 42\nfloat(\"3.5\")  # 3.5\nstr(99)       # \"99\"\nint(7.9)      # 7  (truncates)\nlist(\"abc\")   # ['a', 'b', 'c']\n```\n\n**Implicit** conversion happens automatically in safe cases (`3 + 2.0` → `5.0`). **Explicit** conversion is when you call the function yourself. Invalid conversions raise `ValueError`.\n\n💡 Interview tip: mention that `input()` always returns a string, which is why casting matters in real programs."
+    },
+    {
+      "level": "basic",
+      "q": "What is the difference between `=` and `==`?",
+      "a": "`=` is the **assignment operator**: it binds a name to a value (`x = 5`). `==` is the **equality operator**: it compares two values and returns `True` or `False` (`x == 5`). Using `=` inside an `if` condition is a `SyntaxError` in Python, which prevents a classic C bug. The walrus operator `:=` (Python 3.8+) is the only way to assign inside an expression.\n\n💡 Interview tip: mentioning that Python blocks `if x = 5:` at compile time shows you know a real language design decision."
+    },
+    {
+      "level": "intermediate",
+      "q": "What is the difference between `is` and `==`?",
+      "a": "`==` checks **value equality** (it calls `__eq__`). `is` checks **identity**: are both names bound to the same object (`id(a) == id(b)`)?\n\n```python\na = [1, 2]; b = [1, 2]\na == b   # True\na is b   # False\n```\n\nSmall integers (-5 to 256) and some strings are cached by CPython, so `is` may *seem* to work for them; that is an implementation detail. Use `is` only for singletons such as `None`, `True` and `False`.\n\n💡 Interview tip: bring up the small-integer cache yourself; it's the trap behind most `is` questions."
+    },
+    {
+      "level": "intermediate",
+      "q": "Explain truthy and falsy values in Python.",
+      "a": "Every object has a boolean value, used by `if`, `while`, `and`, `or` and `bool()`.\n\n**Falsy**: `False`, `None`, `0`, `0.0`, `0j`, `\"\"`, `[]`, `()`, `{}`, `set()` and `range(0)`.\n**Truthy**: everything else, including `\"0\"`, `\" \"` and `[0]`.\n\nThat's why `if items:` is the Pythonic way to test \"is the list non-empty\". Your own classes can control this with `__bool__` or `__len__`.\n\n💡 Interview tip: give the `\"0\"` example; candidates who know it is truthy clearly understand the rule."
+    },
+    {
+      "level": "intermediate",
+      "q": "How do `and` and `or` short-circuit, and what do they return?",
+      "a": "`a and b` returns `a` if `a` is falsy, without evaluating `b`; otherwise it returns `b`. `a or b` returns `a` if `a` is truthy; otherwise it returns `b`. They return one of the **operands**, not necessarily `True` or `False`:\n\n```python\nname = \"\" or \"Guest\"    # \"Guest\"\n0 and 1/0               # 0, no ZeroDivisionError\n```\n\nThis is used for default values and to guard risky checks like `if user and user.is_admin:`.\n\n💡 Interview tip: the `\"\" or \"Guest\"` default-value trick is a practical example interviewers love."
+    },
+    {
+      "level": "intermediate",
+      "q": "Why does `0.1 + 0.2 == 0.3` return False?",
+      "a": "Floats are stored in **binary (IEEE 754)**, and decimals like 0.1 have no exact binary form, just as 1/3 has no exact decimal form. The tiny errors add up: `0.1 + 0.2` is `0.30000000000000004`.\n\nFixes:\n- compare with a tolerance: `math.isclose(0.1 + 0.2, 0.3)`\n- round for display: `round(x, 2)`\n- for money, use `decimal.Decimal(\"0.10\")` or store paise as integers.\n\n💡 Interview tip: saying \"store money as integer paise or use Decimal\" shows you think about real billing systems."
+    },
+    {
+      "level": "advanced",
+      "q": "Are Python variables boxes that hold values?",
+      "a": "No. A Python variable is a **name bound to an object**, more like a label than a box. `a = [1, 2]; b = a` creates one list with two names, so `b.append(3)` also changes what `a` shows. Assignment never copies; it only binds a name.\n\nEvery object has an identity (`id()`), a type and a value. **Immutable** objects (`int`, `str`, `tuple`) can't change, so \"changing\" them rebinds the name to a new object. **Mutable** objects (`list`, `dict`) change in place.\n\n💡 Interview tip: the `b = a` list example explains aliasing, mutability and copying in one go; draw it."
+    },
+    {
+      "level": "advanced",
+      "q": "What is the walrus operator `:=` and when would you use it?",
+      "a": "The **assignment expression** `:=` (Python 3.8+) assigns a value *and* returns it, so you can assign inside an expression:\n\n```python\ndata = [3, 8, 1, 9]\nif (n := len(data)) > 3:\n    print(f\"{n} items is too many\")\n```\n\nIt avoids computing something twice, for example in `while (line := f.readline()):` loops or comprehensions that filter on a computed value. Overusing it hurts readability, so keep it for cases where it removes repetition.\n\n💡 Interview tip: give the `while (line := ...)` example; it's the use case the feature was designed for."
+    }
+  ],
+  "coding": [
+    {
+      "id": "vars-split-minutes",
+      "title": "Hours and minutes",
+      "difficulty": "easy",
+      "statement": "Write a function `split_minutes(total)` that converts a number of minutes into a tuple `(hours, minutes)`.\n\n**Example:** `split_minutes(135)` returns `(2, 15)`.",
+      "functionName": "split_minutes",
+      "starter": "def split_minutes(total):\n    \"\"\"Return (hours, minutes) for a number of minutes.\"\"\"\n    return (0, 0)\n",
+      "tests": [
+        {
+          "input": "(135,)",
+          "output": "(2, 15)",
+          "hidden": false
+        },
+        {
+          "input": "(59,)",
+          "output": "(0, 59)",
+          "hidden": false
+        },
+        {
+          "input": "(0,)",
+          "output": "(0, 0)",
+          "hidden": true
+        },
+        {
+          "input": "(60,)",
+          "output": "(1, 0)",
+          "hidden": true
+        },
+        {
+          "input": "(1441,)",
+          "output": "(24, 1)",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Floor division `//` by 60 gives the full hours.",
+        "The modulus `%` by 60 gives the minutes left over."
+      ],
+      "solution": "def split_minutes(total):\n    \"\"\"Return (hours, minutes) for a number of minutes.\"\"\"\n    hours = total // 60      # full hours\n    minutes = total % 60     # what's left over\n    return (hours, minutes)\n"
+    },
+    {
+      "id": "vars-bill-with-gst",
+      "title": "Bill with GST",
+      "difficulty": "medium",
+      "statement": "Write a function `bill_total(price, quantity, gst_percent)` that returns the final bill **rounded to 2 decimal places**:\n\n`total = price × quantity`, plus `gst_percent`% of that.\n\n**Example:** `bill_total(100, 3, 18)` returns `354.0` (300 + 18% GST = 354).",
+      "functionName": "bill_total",
+      "starter": "def bill_total(price, quantity, gst_percent):\n    \"\"\"Return price * quantity plus GST, rounded to 2 decimals.\"\"\"\n    return price * quantity\n",
+      "tests": [
+        {
+          "input": "(100, 3, 18)",
+          "output": "354.0",
+          "hidden": false
+        },
+        {
+          "input": "(499.99, 2, 5)",
+          "output": "1049.98",
+          "hidden": false
+        },
+        {
+          "input": "(250, 0, 18)",
+          "output": "0.0",
+          "hidden": true
+        },
+        {
+          "input": "(999, 1, 0)",
+          "output": "999.0",
+          "hidden": true
+        },
+        {
+          "input": "(12.5, 4, 12)",
+          "output": "56.0",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "First compute `subtotal = price * quantity`, then add `subtotal * gst_percent / 100`.",
+        "Use `round(value, 2)` on the final answer, not on the parts."
+      ],
+      "solution": "def bill_total(price, quantity, gst_percent):\n    \"\"\"Return price * quantity plus GST, rounded to 2 decimals.\"\"\"\n    subtotal = price * quantity\n    gst = subtotal * gst_percent / 100   # percent -> fraction\n    return round(subtotal + gst, 2)\n"
+    },
+    {
+      "id": "vars-digit-sum",
+      "title": "Sum of digits",
+      "difficulty": "hard",
+      "statement": "Write a function `digit_sum(n)` that returns the sum of the digits of the integer `n`, **using only arithmetic operators** (`//` and `%`), not strings. Negative numbers use their absolute value.\n\n**Examples:** `digit_sum(4729)` returns `22` (4 + 7 + 2 + 9); `digit_sum(-305)` returns `8`.",
+      "functionName": "digit_sum",
+      "starter": "def digit_sum(n):\n    \"\"\"Return the sum of the digits of n (sign ignored).\"\"\"\n    total = 0\n    return total\n",
+      "tests": [
+        {
+          "input": "(4729,)",
+          "output": "22",
+          "hidden": false
+        },
+        {
+          "input": "(-305,)",
+          "output": "8",
+          "hidden": false
+        },
+        {
+          "input": "(0,)",
+          "output": "0",
+          "hidden": true
+        },
+        {
+          "input": "(7,)",
+          "output": "7",
+          "hidden": true
+        },
+        {
+          "input": "(10000000001,)",
+          "output": "2",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "`n % 10` gives the last digit and `n // 10` removes it.",
+        "Start with `n = abs(n)` and repeat in a `while n > 0:` loop."
+      ],
+      "solution": "def digit_sum(n):\n    \"\"\"Return the sum of the digits of n (sign ignored).\"\"\"\n    n = abs(n)          # ignore the minus sign\n    total = 0\n    while n > 0:\n        total += n % 10   # take the last digit\n        n //= 10          # drop the last digit\n    return total\n"
+    }
+  ],
+  "vedaHints": [
+    "Got a TypeError when adding text and a number? Ask me which conversion fits.",
+    "Confused by `//` and `%`? Give me two numbers and I'll help you reason through both, step by step.",
+    "Ask me why `0.1 + 0.2` isn't exactly 0.3; I'll explain without heavy maths.",
+    "Not sure whether to use `is` or `==`? Show me the line and I'll give you a hint."
+  ]
+}

@@ -1,0 +1,360 @@
+{
+  "id": "dictionaries",
+  "unit": 1,
+  "title": "Dictionaries",
+  "hours": 1,
+  "subPoints": [
+    "Accessing values",
+    "Working with dictionaries",
+    "Dictionary methods"
+  ],
+  "theory": {
+    "intro": "A **dictionary** (`dict`) stores data as **key: value** pairs, like a real dictionary maps a word to its meaning, or a phone book maps a name to a number. Instead of remembering positions, you look values up by a meaningful key: `prices[\"samosa\"]`. Dictionaries power configuration, JSON data, counters and caches in nearly every Python program.",
+    "sections": [
+      {
+        "heading": "Creating dictionaries and accessing values",
+        "body": "Write a dictionary with **curly braces**, a colon between each key and value, and commas between pairs:\n\n`student = {\"name\": \"Asha\", \"roll\": 101, \"marks\": 88}`\n\n- Keys must be **unique** and **hashable** (strings, numbers or tuples). Values can be anything, including lists and other dictionaries.\n- Read a value with square brackets: `student[\"name\"]`. A missing key raises a `KeyError`.\n- `.get(key)` returns `None` instead of crashing, and `.get(key, default)` returns your default: `student.get(\"phone\", \"not given\")`.\n\n`{}` is an empty dictionary, and `dict(name=\"Asha\", roll=101)` is another way to build one. Since Python 3.7, dictionaries remember the **order** in which keys were inserted.",
+        "code": "prices = {\"samosa\": 15, \"chai\": 10, \"vada pav\": 20}\nprices[\"chai\"]              # 10\nprices.get(\"dosa\")          # None\nprices.get(\"dosa\", 0)       # 0\n# prices[\"dosa\"]            -> KeyError"
+      },
+      {
+        "heading": "Adding, updating and deleting",
+        "body": "Dictionaries are **mutable**:\n\n- **Add or update** with assignment: `prices[\"dosa\"] = 40` adds the key if it's new, or replaces the value if it exists.\n- **Merge** another dictionary with `prices.update({\"idli\": 30, \"chai\": 12})`, or with the `|` operator (Python 3.9+), which returns a new dictionary.\n- **Delete** with `del prices[\"chai\"]` (KeyError if missing) or `prices.pop(\"chai\")`, which also **returns** the removed value. `pop(key, default)` avoids the error.\n- `setdefault(key, value)` inserts the key only if it's missing, then returns its value.\n- `clear()` empties the dictionary.\n\nNever add or remove keys **while looping** over a dictionary; Python raises `RuntimeError: dictionary changed size during iteration`. Loop over `list(d)` instead.",
+        "code": "menu = {\"idli\": 30}\nmenu[\"dosa\"] = 40            # add\nmenu[\"idli\"] = 35            # update\nmenu.update({\"vada\": 25})\nprice = menu.pop(\"dosa\")     # 40, and removed\ndel menu[\"vada\"]"
+      },
+      {
+        "heading": "keys(), values(), items() and looping",
+        "body": "Three methods give **views** of a dictionary:\n\n- `d.keys()`: all the keys\n- `d.values()`: all the values\n- `d.items()`: `(key, value)` pairs\n\nLooping over a dictionary directly gives its **keys**. The most useful pattern unpacks each pair:\n\n`for item, price in menu.items():`\n\nViews update automatically when the dictionary changes, and you can convert them with `list()`. Built-ins work on them too: `sum(menu.values())` totals the prices and `max(menu, key=menu.get)` finds the key with the biggest value.\n\nThe `in` operator checks **keys**, not values: `\"idli\" in menu`. To search values, use `30 in menu.values()`. Key lookup is very fast (O(1) on average), even for millions of keys.",
+        "code": "menu = {\"idli\": 30, \"dosa\": 40, \"vada\": 25}\nfor item, price in menu.items():\n    print(item, price)\nsum(menu.values())        # 95\n\"idli\" in menu            # True (checks keys)\nmax(menu, key=menu.get)   # 'dosa'"
+      },
+      {
+        "heading": "Dictionary comprehensions and nested dictionaries",
+        "body": "A **dict comprehension** builds a dictionary in one line:\n\n`{key_expr: value_expr for item in iterable if condition}`\n\nFor example `{n: n * n for n in range(1, 6)}` maps numbers to their squares, and `{name: m for name, m in marks.items() if m >= 35}` keeps only passing students. To swap keys and values, write `{v: k for k, v in d.items()}`.\n\nValues can themselves be dictionaries, which models real records:\n\n`students = {\"101\": {\"name\": \"Asha\", \"marks\": {\"maths\": 92}}}`\n\nRead deep values by chaining keys, as in `students[\"101\"][\"marks\"][\"maths\"]`. This shape is exactly how **JSON** data from websites and APIs looks once Python loads it.",
+        "code": "squares = {n: n * n for n in range(1, 4)}   # {1: 1, 2: 4, 3: 9}\nstudents = {\n    \"101\": {\"name\": \"Asha\", \"city\": \"Pune\"},\n    \"102\": {\"name\": \"Ravi\", \"city\": \"Delhi\"},\n}\nstudents[\"102\"][\"city\"]                     # 'Delhi'"
+      },
+      {
+        "heading": "Counting with a dictionary",
+        "body": "One of the most common jobs for a dictionary is **counting**: how many times each word appears in a sentence, how many students got each grade, or how many orders came from each city.\n\nThe pattern is: loop over the items, and for each one add 1 to its count, starting from 0 if it's new:\n\n`counts[word] = counts.get(word, 0) + 1`\n\n`.get(word, 0)` returns the current count, or 0 the first time a word is seen, so there's no `KeyError`. Once you're comfortable with this, the standard library offers shortcuts: `collections.Counter(words)` does the whole job in one call and has a handy `.most_common(n)` method, and `collections.defaultdict(int)` creates missing counts automatically.",
+        "code": "words = \"chai or coffee or chai\".split()\ncounts = {}\nfor w in words:\n    counts[w] = counts.get(w, 0) + 1\n# {'chai': 2, 'or': 2, 'coffee': 1}"
+      }
+    ],
+    "keyPoints": [
+      "A dictionary maps unique, hashable keys to values: `{\"chai\": 10}`.",
+      "`d[key]` raises `KeyError` for a missing key; `d.get(key, default)` doesn't.",
+      "Assigning `d[key] = value` adds a new key or updates an existing one.",
+      "`pop(key)` removes a key and returns its value; `del d[key]` just removes it.",
+      "Loop with `for key, value in d.items():`; `in` checks keys.",
+      "Dict comprehensions `{k: v for ...}` build dictionaries concisely.",
+      "Dictionaries keep insertion order (Python 3.7+) and look up keys in O(1) on average.",
+      "`counts[x] = counts.get(x, 0) + 1` is the classic counting pattern."
+    ],
+    "commonMistakes": [
+      "Reading a missing key with `d[key]` and getting a `KeyError`; use `.get()` when the key may be absent.",
+      "Using a list as a key; keys must be hashable, so use a tuple instead.",
+      "Expecting `in` to search values; it checks keys only.",
+      "Adding or deleting keys while looping over the dictionary, which raises `RuntimeError`.",
+      "Assuming a repeated key keeps both values; the later value overwrites the earlier one."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Canteen menu: create, read and get",
+      "code": "menu = {\"samosa\": 15, \"chai\": 10, \"vada pav\": 20}\n\nprint(\"Menu:\", menu)\nprint(\"Price of chai:\", menu[\"chai\"])\nprint(\"Price of dosa:\", menu.get(\"dosa\"))\nprint(\"Price of dosa (default):\", menu.get(\"dosa\", \"not available\"))\nprint(\"Number of items:\", len(menu))\nprint(\"Is samosa on the menu?\", \"samosa\" in menu)\nprint(\"Is 20 a key?\", 20 in menu, \"| Is 20 a value?\", 20 in menu.values())",
+      "explain": "Square brackets read the value for a key. `get()` is the safe version: it returns `None` (or your default) for a missing key instead of raising a `KeyError`. `len()` counts the pairs, and `in` checks **keys**, which is why `20 in menu` is False until we look in `menu.values()`.",
+      "runnable": true,
+      "expectedOutput": "Menu: {'samosa': 15, 'chai': 10, 'vada pav': 20}\nPrice of chai: 10\nPrice of dosa: None\nPrice of dosa (default): not available\nNumber of items: 3\nIs samosa on the menu? True\nIs 20 a key? False | Is 20 a value? True"
+    },
+    {
+      "title": "Updating a student record",
+      "code": "student = {\"name\": \"Ravi\", \"roll\": 104, \"city\": \"Nagpur\"}\n\nstudent[\"marks\"] = 81              # add a new key\nstudent[\"city\"] = \"Pune\"           # update an existing key\nstudent.update({\"course\": \"BCA\", \"marks\": 86})\nprint(\"Updated:\", student)\n\nold_roll = student.pop(\"roll\")\nprint(\"Removed roll:\", old_roll)\ndel student[\"course\"]\nprint(\"Final:\", student)\nprint(\"Phone:\", student.setdefault(\"phone\", \"not given\"))\nprint(\"Keys now:\", list(student.keys()))",
+      "explain": "Assigning to a new key adds it, and assigning to an existing key replaces the value. `update()` does several at once (note that `marks` is overwritten to 86). `pop()` removes a key and hands back its value, while `del` just removes it. `setdefault()` adds `phone` only because it was missing.",
+      "runnable": true,
+      "expectedOutput": "Updated: {'name': 'Ravi', 'roll': 104, 'city': 'Pune', 'marks': 86, 'course': 'BCA'}\nRemoved roll: 104\nFinal: {'name': 'Ravi', 'city': 'Pune', 'marks': 86}\nPhone: not given\nKeys now: ['name', 'city', 'marks', 'phone']"
+    },
+    {
+      "title": "Looping with items() and a dict comprehension",
+      "code": "marks = {\"Asha\": 92, \"Ravi\": 34, \"Meena\": 78, \"Kabir\": 29, \"Zoya\": 85}\n\nfor name, m in marks.items():\n    status = \"Pass\" if m >= 35 else \"Fail\"\n    print(f\"{name:<6} {m:>3}  {status}\")\n\npassed = {name: m for name, m in marks.items() if m >= 35}\nprint(\"Passed:\", passed)\nprint(\"Class average:\", sum(marks.values()) / len(marks))\nprint(\"Topper:\", max(marks, key=marks.get))\nprint(\"Sorted by marks:\", sorted(marks, key=marks.get, reverse=True))",
+      "explain": "`items()` gives each `(name, mark)` pair, which we unpack in the `for` line. The dict comprehension keeps only students with 35 or more. `sum(marks.values())` adds all the marks. `max(marks, key=marks.get)` compares the keys by their values, so it returns the topper's name; `sorted` with the same key ranks everyone.",
+      "runnable": true,
+      "expectedOutput": "Asha    92  Pass\nRavi    34  Fail\nMeena   78  Pass\nKabir   29  Fail\nZoya    85  Pass\nPassed: {'Asha': 92, 'Meena': 78, 'Zoya': 85}\nClass average: 63.6\nTopper: Asha\nSorted by marks: ['Asha', 'Zoya', 'Meena', 'Ravi', 'Kabir']"
+    },
+    {
+      "title": "Word frequency counter",
+      "code": "text = \"the cat sat on the mat and the cat slept\"\n\ncounts = {}\nfor word in text.split():\n    counts[word] = counts.get(word, 0) + 1\n\nprint(\"Counts:\", counts)\nprint(\"Unique words:\", len(counts))\nmost = max(counts, key=counts.get)\nprint(f\"Most common: '{most}' ({counts[most]} times)\")\n\nfrom collections import Counter\nprint(\"Top 2 with Counter:\", Counter(text.split()).most_common(2))",
+      "explain": "For each word, `counts.get(word, 0)` returns its count so far (0 the first time), and we store that plus one. The dictionary keeps words in the order they first appeared. `max` with `key=counts.get` finds the most frequent word. `Counter` from the standard library does the same counting in one line.",
+      "runnable": true,
+      "expectedOutput": "Counts: {'the': 3, 'cat': 2, 'sat': 1, 'on': 1, 'mat': 1, 'and': 1, 'slept': 1}\nUnique words: 7\nMost common: 'the' (3 times)\nTop 2 with Counter: [('the', 3), ('cat', 2)]"
+    }
+  ],
+  "practice": [
+    {
+      "type": "mcq",
+      "q": "What does `prices.get(\"dosa\", 0)` return if `\"dosa\"` isn't a key?",
+      "options": [
+        "0",
+        "None",
+        "KeyError",
+        "\"dosa\""
+      ],
+      "answer": "0",
+      "explain": "`get()` returns the default you pass (here 0) when the key is missing. Without a default it would return `None`."
+    },
+    {
+      "type": "mcq",
+      "q": "Which of these can **not** be a dictionary key?",
+      "options": [
+        "[1, 2]",
+        "(1, 2)",
+        "\"roll\"",
+        "42"
+      ],
+      "answer": "[1, 2]",
+      "explain": "Keys must be hashable. Lists can change, so they aren't hashable. Tuples, strings and numbers are fine."
+    },
+    {
+      "type": "mcq",
+      "q": "What is `len({\"a\": 1, \"b\": 2, \"a\": 3})`?",
+      "options": [
+        "2",
+        "3",
+        "1",
+        "Error"
+      ],
+      "answer": "2",
+      "explain": "Keys are unique. The second `\"a\"` overwrites the first, so the dictionary is `{'a': 3, 'b': 2}` with 2 keys."
+    },
+    {
+      "type": "mcq",
+      "q": "Looping `for x in d:` over a dictionary gives you...",
+      "options": [
+        "the keys",
+        "the values",
+        "(key, value) pairs",
+        "the indices"
+      ],
+      "answer": "the keys",
+      "explain": "Iterating over a dictionary yields its keys. Use `.values()` for values and `.items()` for pairs."
+    },
+    {
+      "type": "output",
+      "q": "What is printed?",
+      "code": "stock = {\"pens\": 10, \"books\": 4}\nstock[\"pens\"] -= 3\nstock[\"bags\"] = 2\nprint(stock)",
+      "explain": "`pens` drops from 10 to 7, and assigning a new key adds `bags` at the end, because dictionaries keep insertion order.",
+      "answer": "{'pens': 7, 'books': 4, 'bags': 2}"
+    },
+    {
+      "type": "output",
+      "q": "What is the output?",
+      "code": "scores = {\"A\": 5, \"B\": 9, \"C\": 7}\ntotal = 0\nfor k, v in scores.items():\n    if v > 6:\n        total += v\nprint(total)",
+      "explain": "Only B (9) and C (7) are greater than 6, so the total is 16.",
+      "answer": "16"
+    },
+    {
+      "type": "output",
+      "q": "What does this print?",
+      "code": "colors = {\"red\": 1, \"green\": 2}\nflipped = {v: k for k, v in colors.items()}\nprint(flipped[2])",
+      "explain": "The comprehension swaps keys and values, giving `{1: 'red', 2: 'green'}`, so key 2 maps to `green`.",
+      "answer": "green"
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the method that returns the value or a default without raising KeyError.",
+      "code": "ages = {\"Asha\": 20}\nprint(ages.____(\"Ravi\", 0))",
+      "answer": "get",
+      "explain": "`get(key, default)` safely returns the default when the key isn't present."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the method that gives (key, value) pairs for the loop.",
+      "code": "capitals = {\"Maharashtra\": \"Mumbai\", \"Karnataka\": \"Bengaluru\"}\nfor state, city in capitals.____():\n    print(state, city)",
+      "answer": "items",
+      "explain": "`items()` yields `(key, value)` pairs, which the `for` line unpacks into two variables."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the blank to count each fruit.",
+      "code": "counts = {}\nfor f in [\"apple\", \"mango\", \"apple\"]:\n    counts[f] = counts.get(f, ____) + 1\nprint(counts)",
+      "answer": "0",
+      "explain": "Starting from 0 for an unseen key means the first occurrence makes the count 1."
+    }
+  ],
+  "interview": [
+    {
+      "level": "basic",
+      "q": "What is a dictionary and what are its properties?",
+      "a": "A dictionary stores **key-value pairs**. Its properties:\n\n- keys are **unique** and must be **hashable** (str, int, tuple, ...)\n- values can be any type\n- **mutable**: you can add, update and delete pairs\n- **ordered** by insertion since Python 3.7\n- lookup, insertion and deletion by key are **O(1) on average**, because it's a hash table\n\n```python\nemp = {\"id\": 7, \"name\": \"Asha\"}\n```\n\n💡 Interview tip: say \"hash table\" and \"O(1) average lookup\"; that's the core of a strong answer."
+    },
+    {
+      "level": "basic",
+      "q": "What is the difference between `d[key]` and `d.get(key)`?",
+      "a": "Both return the value for an existing key. For a **missing** key:\n\n- `d[key]` raises a `KeyError`\n- `d.get(key)` returns `None`, or the default you supply: `d.get(key, 0)`\n\nUse `[]` when the key must exist (a missing key would be a bug you want to see), and `.get()` when absence is normal, such as optional fields or counters.\n\n💡 Interview tip: mention `setdefault` and `defaultdict` as related tools for \"missing key\" situations."
+    },
+    {
+      "level": "basic",
+      "q": "How do you iterate over a dictionary?",
+      "a": "```python\nfor key in d:              # keys\nfor value in d.values():   # values\nfor key, value in d.items():   # both\n```\n\n`items()` is the most common because you usually need both. The loop follows **insertion order**. To loop in sorted order, use `for k in sorted(d):`. Don't add or remove keys during the loop; iterate over `list(d.items())` if you must.\n\n💡 Interview tip: mention the \"dictionary changed size during iteration\" error; it shows practical experience."
+    },
+    {
+      "level": "basic",
+      "q": "How do you merge two dictionaries?",
+      "a": "```python\na = {\"x\": 1, \"y\": 2}\nb = {\"y\": 3, \"z\": 4}\n\na.update(b)        # in place\nmerged = a | b     # new dict (Python 3.9+)\nmerged = {**a, **b}  # new dict (3.5+)\n```\n\nIn every method, when both dictionaries have the same key, the value from the **right-hand** dictionary wins, so `y` becomes 3.\n\n💡 Interview tip: knowing the `|` operator (3.9+) signals you keep up with recent Python versions."
+    },
+    {
+      "level": "intermediate",
+      "q": "Why must dictionary keys be hashable?",
+      "a": "A dictionary is a **hash table**: it computes `hash(key)` to decide where to store the value, then uses `==` to confirm the match. If a key could change after insertion, its hash would change and the value could never be found again. That's why mutable types such as lists, dicts and sets can't be keys, while strings, numbers, frozensets and tuples of hashable items can.\n\n```python\nd = {(19.07, 72.87): \"Mumbai\"}   # tuple key: fine\n```\n\n💡 Interview tip: mention that objects equal under `==` must have equal hashes; it's the rule behind `__hash__`."
+    },
+    {
+      "level": "intermediate",
+      "q": "What are `defaultdict` and `Counter`?",
+      "a": "Both live in `collections`:\n\n- **`defaultdict(factory)`** creates a missing key automatically by calling the factory: `defaultdict(list)` for grouping, `defaultdict(int)` for counting.\n- **`Counter(iterable)`** counts items in one call and offers `most_common(n)` and arithmetic between counters.\n\n```python\nfrom collections import Counter, defaultdict\nCounter(\"banana\").most_common(1)   # [('a', 3)]\ngroups = defaultdict(list)\ngroups[\"A\"].append(\"Asha\")\n```\n\n💡 Interview tip: write the manual `get(x, 0) + 1` version first, then show `Counter`; interviewers like both."
+    },
+    {
+      "level": "intermediate",
+      "q": "Are dictionaries ordered in Python?",
+      "a": "Yes, since Python 3.7 the language **guarantees** that dictionaries keep **insertion order** (CPython 3.6 already did it as an implementation detail). Updating an existing key keeps its position; deleting and re-adding moves it to the end.\n\nOrder is about insertion, not sorting. To get sorted output: `dict(sorted(d.items()))`. `collections.OrderedDict` is still useful for its `move_to_end()` method and order-sensitive equality.\n\n💡 Interview tip: mention both versions (3.6 implementation detail, 3.7 guarantee); precision impresses."
+    },
+    {
+      "level": "intermediate",
+      "q": "How do you sort a dictionary by its values?",
+      "a": "Dictionaries can't be sorted in place, but `sorted()` with a `key` returns an ordered list, which you can turn back into a dictionary:\n\n```python\nmarks = {\"Asha\": 92, \"Ravi\": 78, \"Zoya\": 85}\nranked = dict(sorted(marks.items(), key=lambda kv: kv[1], reverse=True))\n# {'Asha': 92, 'Zoya': 85, 'Ravi': 78}\n```\n\nFor just the top keys, `sorted(marks, key=marks.get, reverse=True)[:3]` is shorter.\n\n💡 Interview tip: mention `heapq.nlargest(3, marks, key=marks.get)` for the top few out of many; it's more efficient."
+    },
+    {
+      "level": "advanced",
+      "q": "How does a Python dictionary work internally?",
+      "a": "CPython's dict is an **open-addressing hash table**. Since Python 3.6 it uses a compact layout: a small **index array** stores positions into a dense **entries array** of `(hash, key, value)`, which saves memory and preserves insertion order.\n\nLookup: compute `hash(key)`, probe the index array, then compare the stored hash and key. Collisions are resolved by **probing** other slots. When the table is about two-thirds full, it **resizes** and re-inserts everything, so insertion is amortised O(1). The worst case, with many colliding hashes, is O(n).\n\n💡 Interview tip: mention the resize threshold and the compact layout; it shows you've read beyond the basics."
+    },
+    {
+      "level": "advanced",
+      "q": "What happens if you mutate an object used as a dictionary key?",
+      "a": "Built-in mutable types can't be keys at all, but **your own classes** are hashable by default (by identity). If you define `__hash__` based on fields and then change those fields, the object's hash changes and the dictionary can no longer find it, even though it's still inside:\n\n```python\n# key stored under the old hash; lookups with the new hash miss it\n```\n\nRules: objects that are equal must have equal hashes, and a key's hash must not change while it's in a dict. Use immutable keys, such as tuples or `@dataclass(frozen=True)` objects.\n\n💡 Interview tip: suggesting `dataclass(frozen=True)` as the fix is a strong, modern answer."
+    }
+  ],
+  "coding": [
+    {
+      "id": "dict-invert",
+      "title": "Invert a dictionary",
+      "difficulty": "easy",
+      "statement": "Write `invert(d)` that returns a new dictionary with keys and values swapped. Assume all values are unique.\n\n**Example:** `invert({\"MH\": \"Mumbai\", \"KA\": \"Bengaluru\"})` returns `{\"Mumbai\": \"MH\", \"Bengaluru\": \"KA\"}`.",
+      "functionName": "invert",
+      "starter": "def invert(d):\n    \"\"\"Return a new dict with keys and values swapped.\"\"\"\n    return d\n",
+      "tests": [
+        {
+          "input": "({\"MH\": \"Mumbai\", \"KA\": \"Bengaluru\"},)",
+          "output": "{'Mumbai': 'MH', 'Bengaluru': 'KA'}",
+          "hidden": false
+        },
+        {
+          "input": "({1: 'one', 2: 'two'},)",
+          "output": "{'one': 1, 'two': 2}",
+          "hidden": false
+        },
+        {
+          "input": "({},)",
+          "output": "{}",
+          "hidden": true
+        },
+        {
+          "input": "({'a': 1},)",
+          "output": "{1: 'a'}",
+          "hidden": true
+        },
+        {
+          "input": "({'x': (1, 2), 'y': (3, 4)},)",
+          "output": "{(1, 2): 'x', (3, 4): 'y'}",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Loop over `d.items()` to get each key and value.",
+        "A dict comprehension does it in one line: `{v: k for k, v in d.items()}`."
+      ],
+      "solution": "def invert(d):\n    \"\"\"Return a new dict with keys and values swapped.\"\"\"\n    return {value: key for key, value in d.items()}\n"
+    },
+    {
+      "id": "dict-word-frequency",
+      "title": "Word frequency",
+      "difficulty": "medium",
+      "statement": "Write `word_frequency(text)` that returns a dictionary mapping each word to how many times it appears. Treat words case-insensitively (convert to lowercase) and split on whitespace.\n\n**Example:** `word_frequency(\"Chai or chai\")` returns `{\"chai\": 2, \"or\": 1}`.",
+      "functionName": "word_frequency",
+      "starter": "def word_frequency(text):\n    \"\"\"Return {word: count} for the lowercase words in text.\"\"\"\n    return {}\n",
+      "tests": [
+        {
+          "input": "(\"Chai or chai\",)",
+          "output": "{'chai': 2, 'or': 1}",
+          "hidden": false
+        },
+        {
+          "input": "(\"the cat and the hat\",)",
+          "output": "{'the': 2, 'cat': 1, 'and': 1, 'hat': 1}",
+          "hidden": false
+        },
+        {
+          "input": "(\"\",)",
+          "output": "{}",
+          "hidden": true
+        },
+        {
+          "input": "(\"Go GO go\",)",
+          "output": "{'go': 3}",
+          "hidden": true
+        },
+        {
+          "input": "(\"  spaced   out  words \",)",
+          "output": "{'spaced': 1, 'out': 1, 'words': 1}",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "`text.lower().split()` gives a clean list of words (extra spaces are ignored).",
+        "Use `counts[w] = counts.get(w, 0) + 1` inside the loop."
+      ],
+      "solution": "def word_frequency(text):\n    \"\"\"Return {word: count} for the lowercase words in text.\"\"\"\n    counts = {}\n    for word in text.lower().split():     # split() ignores extra spaces\n        counts[word] = counts.get(word, 0) + 1\n    return counts\n"
+    },
+    {
+      "id": "dict-group-by-city",
+      "title": "Group students by city",
+      "difficulty": "hard",
+      "statement": "Write `group_by_city(students)` that takes a list of `(name, city)` tuples and returns a dictionary mapping each city to a **sorted** list of names. The cities should appear in the order they are first seen.\n\n**Example:** `group_by_city([(\"Ravi\", \"Pune\"), (\"Asha\", \"Delhi\"), (\"Kabir\", \"Pune\")])` returns `{\"Pune\": [\"Kabir\", \"Ravi\"], \"Delhi\": [\"Asha\"]}`.",
+      "functionName": "group_by_city",
+      "starter": "def group_by_city(students):\n    \"\"\"Return {city: sorted list of names}.\"\"\"\n    return {}\n",
+      "tests": [
+        {
+          "input": "([('Ravi', 'Pune'), ('Asha', 'Delhi'), ('Kabir', 'Pune')],)",
+          "output": "{'Pune': ['Kabir', 'Ravi'], 'Delhi': ['Asha']}",
+          "hidden": false
+        },
+        {
+          "input": "([('Zoya', 'Goa')],)",
+          "output": "{'Goa': ['Zoya']}",
+          "hidden": false
+        },
+        {
+          "input": "([],)",
+          "output": "{}",
+          "hidden": true
+        },
+        {
+          "input": "([('B', 'X'), ('A', 'X'), ('C', 'X')],)",
+          "output": "{'X': ['A', 'B', 'C']}",
+          "hidden": true
+        },
+        {
+          "input": "([('Meena', 'Chennai'), ('Arjun', 'Kochi'), ('Lata', 'Chennai'), ('Dev', 'Kochi')],)",
+          "output": "{'Chennai': ['Lata', 'Meena'], 'Kochi': ['Arjun', 'Dev']}",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Use `groups.setdefault(city, []).append(name)` to create the list the first time a city appears.",
+        "After the loop, sort each list: `for city in groups: groups[city].sort()`."
+      ],
+      "solution": "def group_by_city(students):\n    \"\"\"Return {city: sorted list of names}.\"\"\"\n    groups = {}\n    for name, city in students:\n        groups.setdefault(city, []).append(name)   # new list on first sight\n    for city in groups:\n        groups[city].sort()                        # alphabetical names\n    return groups\n"
+    }
+  ],
+  "vedaHints": [
+    "Got a KeyError? Ask me whether `get()` or a check with `in` fits your case.",
+    "Counting things? I can hint at the `get(x, 0) + 1` pattern without writing it all for you.",
+    "Ask me how to loop over keys, values or both at once.",
+    "Working with nested dictionaries? Paste the data and I'll help you reach the value step by step."
+  ]
+}

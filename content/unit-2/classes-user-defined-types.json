@@ -1,0 +1,360 @@
+{
+  "id": "classes-user-defined-types",
+  "unit": 2,
+  "title": "Classes as user-defined data types",
+  "hours": 2.5,
+  "subPoints": [
+    "class syntax",
+    "Attributes and methods",
+    "__init__",
+    "Class vs instance attributes"
+  ],
+  "theory": {
+    "intro": "Python gives you `int`, `str` and `list`, but real programs deal with **bank accounts, students and train tickets**. A **class** lets you create your own data type that bundles the data (attributes) and the actions (methods) that belong together. This is the heart of **object-oriented programming (OOP)**.",
+    "sections": [
+      {
+        "heading": "Why classes?",
+        "body": "Imagine tracking 500 bank accounts with separate variables or parallel lists: `names[i]`, `balances[i]`, `types[i]`. One wrong index and Ravi's money shows up in Asha's account. Functions that change a balance must be handed the right list positions every time.\n\nA **class** groups everything about one account in one place: its **data** (holder, balance) and its **behaviour** (deposit, withdraw). Each account becomes a single **object** that carries its own data, and code works with `account.deposit(500)` instead of juggling indexes.\n\nBenefits:\n\n- **Organisation**: related data and functions live together.\n- **Reuse**: create as many objects as you need from one class.\n- **Safety**: methods can check rules, such as \"balance can't go negative\".\n- **Modelling**: code mirrors the real world, which makes it easier to understand.",
+        "code": "# Without a class: parallel lists, easy to mix up\nnames = [\"Asha\", \"Ravi\"]\nbalances = [5000, 1200]\n\n# With a class: one object per account\n# acc = BankAccount(\"Asha\", 5000)\n# acc.deposit(500)"
+      },
+      {
+        "heading": "Class syntax and the __init__ method",
+        "body": "Define a class with the `class` keyword and a name in **PascalCase**. Inside, functions are called **methods**.\n\n`__init__` is a special method (a **constructor**) that Python calls automatically when you create an object. It sets up the object's starting data. Its first parameter, conventionally named `self`, is the new object itself, and `self.balance = balance` stores a value **on that object**.\n\nCreate an object by calling the class like a function: `acc = BankAccount(\"Asha\", 5000)`. Python creates an empty object, runs `__init__` with `self` set to it, and hands it back. You never pass `self` yourself; Python fills it in.",
+        "code": "class BankAccount:\n    def __init__(self, holder, balance=0):\n        self.holder = holder      # instance attribute\n        self.balance = balance\n\nacc = BankAccount(\"Asha\", 5000)   # __init__ runs here\nacc.holder                        # 'Asha'"
+      },
+      {
+        "heading": "Attributes vs methods",
+        "body": "- **Attributes** are the data stored on an object: `acc.holder`, `acc.balance`. Read and change them with dot notation.\n- **Methods** are functions defined in the class that act on that data. Call them with dot notation and parentheses: `acc.deposit(500)`.\n\nInside a method, `self` gives access to the object's attributes and other methods: `self.balance += amount`. A method can also **validate** input before changing anything, for example refusing to withdraw more than the balance.\n\nThink of attributes as **nouns** (what an object *has*) and methods as **verbs** (what it *does*). A `Student` has `name` and `marks`; it can `add_mark()` and `average()`.",
+        "code": "class BankAccount:\n    def __init__(self, holder, balance=0):\n        self.holder = holder\n        self.balance = balance\n\n    def deposit(self, amount):       # method\n        self.balance += amount\n        return self.balance"
+      },
+      {
+        "heading": "Class attributes vs instance attributes",
+        "body": "**Instance attributes** are set on `self` (usually in `__init__`) and belong to **one object**. Each account has its own `balance`.\n\n**Class attributes** are defined directly in the class body and are **shared by all objects** of that class, such as the bank's name or a common interest rate. Read them via the class (`BankAccount.bank_name`) or via any object.\n\nCareful: assigning `acc.interest_rate = 5` creates a new **instance** attribute that hides the class one for that object only. Change the shared value through the class instead: `BankAccount.interest_rate = 5`. Also avoid mutable class attributes like a list, because every object would share and modify the same list.",
+        "code": "class BankAccount:\n    bank_name = \"PyLearn Bank\"     # class attribute (shared)\n    interest_rate = 4.0\n\n    def __init__(self, holder):\n        self.holder = holder       # instance attribute (own)"
+      },
+      {
+        "heading": "A class is a new data type",
+        "body": "Once defined, your class behaves like any built-in type. `type(acc)` shows `<class '__main__.BankAccount'>`, and `isinstance(acc, BankAccount)` returns `True`, exactly as `isinstance(5, int)` does.\n\nObjects can be stored in lists and dictionaries, passed to functions and returned from them, just like numbers or strings:\n\n`accounts = [BankAccount(\"Asha\", 5000), BankAccount(\"Ravi\", 1200)]`\n\nYou can then write code such as `sum(a.balance for a in accounts)`. Later topics add more powers to your types: printing nicely with `__str__`, inheritance, and operator overloading so that `+` and `len()` work on your objects.",
+        "code": "acc = BankAccount(\"Asha\", 5000)\ntype(acc).__name__                  # 'BankAccount'\nisinstance(acc, BankAccount)        # True\naccounts = [acc, BankAccount(\"Ravi\", 1200)]\nsum(a.balance for a in accounts)    # 6200"
+      }
+    ],
+    "keyPoints": [
+      "A class is a blueprint for a new data type; objects are created from it.",
+      "`__init__` runs automatically when an object is created and sets up its attributes.",
+      "`self` is the object the method is working on; Python passes it automatically.",
+      "Attributes store an object's data; methods are functions that act on it.",
+      "Instance attributes belong to one object; class attributes are shared by all.",
+      "Class names use PascalCase: `BankAccount`, `StudentRecord`.",
+      "Objects of your class work with `type()`, `isinstance()`, lists and functions like built-in values."
+    ],
+    "commonMistakes": [
+      "Forgetting `self` as the first parameter of a method, which raises a `TypeError` when it's called.",
+      "Writing `balance = amount` instead of `self.balance = amount`, which creates a throwaway local variable.",
+      "Calling a method without parentheses (`acc.deposit`), which only refers to the method.",
+      "Changing a shared class attribute through an object, which creates a separate instance attribute instead.",
+      "Spelling the constructor `__int__` or `_init_` instead of `__init__`, so it never runs."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Your first class: BankAccount",
+      "code": "class BankAccount:\n    def __init__(self, holder, balance=0):\n        self.holder = holder\n        self.balance = balance\n\n    def deposit(self, amount):\n        self.balance += amount\n        print(f\"Deposited Rs {amount}. Balance: Rs {self.balance}\")\n\nacc = BankAccount(\"Asha\", 5000)\nprint(\"Holder:\", acc.holder, \"| Balance:\", acc.balance)\nacc.deposit(1500)\nacc.deposit(250)\nprint(\"Final balance:\", acc.balance)",
+      "explain": "`BankAccount(\"Asha\", 5000)` creates an object and runs `__init__`, which stores the holder and the balance on `self`. `acc.deposit(1500)` calls the method; Python passes `acc` as `self`, so `self.balance += amount` updates **this** account's balance.",
+      "runnable": true,
+      "expectedOutput": "Holder: Asha | Balance: 5000\nDeposited Rs 1500. Balance: Rs 6500\nDeposited Rs 250. Balance: Rs 6750\nFinal balance: 6750"
+    },
+    {
+      "title": "Methods that check rules",
+      "code": "class BankAccount:\n    def __init__(self, holder, balance=0):\n        self.holder = holder\n        self.balance = balance\n\n    def withdraw(self, amount):\n        if amount <= 0:\n            return \"Amount must be positive\"\n        if amount > self.balance:\n            return f\"Declined: only Rs {self.balance} available\"\n        self.balance -= amount\n        return f\"Withdrew Rs {amount}. Balance: Rs {self.balance}\"\n\nacc = BankAccount(\"Ravi\", 2000)\nprint(acc.withdraw(500))\nprint(acc.withdraw(5000))\nprint(acc.withdraw(-50))\nprint(\"Balance is still Rs\", acc.balance)",
+      "explain": "The `withdraw` method protects the data: it refuses negative amounts and withdrawals bigger than the balance, and only changes `self.balance` when the request is valid. This is a key benefit of classes; the rules live next to the data they protect.",
+      "runnable": true,
+      "expectedOutput": "Withdrew Rs 500. Balance: Rs 1500\nDeclined: only Rs 1500 available\nAmount must be positive\nBalance is still Rs 1500"
+    },
+    {
+      "title": "Class attributes vs instance attributes",
+      "code": "class BankAccount:\n    bank_name = \"PyLearn Bank\"      # shared by every account\n    interest_rate = 4.0\n\n    def __init__(self, holder, balance):\n        self.holder = holder         # different for each account\n        self.balance = balance\n\n    def yearly_interest(self):\n        return self.balance * BankAccount.interest_rate / 100\n\na = BankAccount(\"Asha\", 10000)\nb = BankAccount(\"Ravi\", 5000)\nprint(a.bank_name, \"|\", b.bank_name)\nprint(\"Interest:\", a.yearly_interest(), b.yearly_interest())\n\nBankAccount.interest_rate = 5.0       # change for everyone\nprint(\"New interest:\", a.yearly_interest(), b.yearly_interest())\nprint(a.holder, \"has\", a.balance, \"|\", b.holder, \"has\", b.balance)",
+      "explain": "`bank_name` and `interest_rate` are defined in the class body, so every account shares them. `holder` and `balance` are set on `self`, so each account has its own. Changing `BankAccount.interest_rate` updates the shared value, and both accounts immediately use the new rate.",
+      "runnable": true,
+      "expectedOutput": "PyLearn Bank | PyLearn Bank\nInterest: 400.0 200.0\nNew interest: 500.0 250.0\nAsha has 10000 | Ravi has 5000"
+    },
+    {
+      "title": "A class is a new data type",
+      "code": "class Ticket:\n    def __init__(self, passenger, origin, dest, fare):\n        self.passenger = passenger\n        self.origin = origin\n        self.dest = dest\n        self.fare = fare\n\n    def summary(self):\n        return f\"{self.passenger}: {self.origin} -> {self.dest} (Rs {self.fare})\"\n\ntickets = [\n    Ticket(\"Asha\", \"Pune\", \"Mumbai\", 350),\n    Ticket(\"Ravi\", \"Delhi\", \"Agra\", 520),\n    Ticket(\"Zoya\", \"Chennai\", \"Madurai\", 640),\n]\nfor t in tickets:\n    print(t.summary())\nprint(\"Type:\", type(tickets[0]).__name__, \"| isinstance?\", isinstance(tickets[0], Ticket))\nprint(\"Total fares: Rs\", sum(t.fare for t in tickets))",
+      "explain": "`Ticket` behaves like a built-in type: we put three objects in a list, loop over them and call a method on each. `type()` and `isinstance()` recognise the new type, and `sum(t.fare for t in tickets)` reads an attribute from every object.",
+      "runnable": true,
+      "expectedOutput": "Asha: Pune -> Mumbai (Rs 350)\nRavi: Delhi -> Agra (Rs 520)\nZoya: Chennai -> Madurai (Rs 640)\nType: Ticket | isinstance? True\nTotal fares: Rs 1510"
+    }
+  ],
+  "practice": [
+    {
+      "type": "mcq",
+      "q": "What is the purpose of the `__init__` method?",
+      "options": [
+        "To set up a new object's attributes when it's created",
+        "To delete an object",
+        "To print an object",
+        "To import a class"
+      ],
+      "answer": "To set up a new object's attributes when it's created",
+      "explain": "Python calls `__init__` automatically right after creating an object, so it's where the starting attributes are stored on `self`."
+    },
+    {
+      "type": "mcq",
+      "q": "In `acc.deposit(500)`, what does `self` refer to inside `deposit`?",
+      "options": [
+        "acc",
+        "500",
+        "the BankAccount class",
+        "nothing"
+      ],
+      "answer": "acc",
+      "explain": "Python passes the object before the dot as the first argument, so `self` is `acc` and `amount` is 500."
+    },
+    {
+      "type": "mcq",
+      "q": "A variable defined directly inside the class body (not on `self`) is a...",
+      "options": [
+        "class attribute shared by all objects",
+        "local variable",
+        "instance attribute",
+        "method"
+      ],
+      "answer": "class attribute shared by all objects",
+      "explain": "Names assigned in the class body belong to the class itself, so every object sees the same value."
+    },
+    {
+      "type": "mcq",
+      "q": "Which line correctly creates an object of `class Student:` whose `__init__(self, name)` takes a name?",
+      "options": [
+        "s = Student(\"Asha\")",
+        "s = Student(self, \"Asha\")",
+        "s = new Student(\"Asha\")",
+        "s = Student.__init__(\"Asha\")"
+      ],
+      "answer": "s = Student(\"Asha\")",
+      "explain": "You call the class like a function and pass only the real arguments. Python creates the object and supplies `self` itself."
+    },
+    {
+      "type": "output",
+      "q": "What is printed?",
+      "code": "class Counter:\n    def __init__(self):\n        self.count = 0\n    def add(self):\n        self.count += 1\n\nc = Counter()\nc.add(); c.add(); c.add()\nprint(c.count)",
+      "explain": "`count` starts at 0 in `__init__`, and each call to `add()` increases this object's count by one, giving 3.",
+      "answer": "3"
+    },
+    {
+      "type": "output",
+      "q": "What is the output?",
+      "code": "class Shop:\n    city = \"Pune\"\n    def __init__(self, name):\n        self.name = name\n\na = Shop(\"Chai Point\")\nb = Shop(\"Vada House\")\nShop.city = \"Nashik\"\nprint(a.name, a.city, b.city)",
+      "explain": "`city` is a class attribute shared by both shops, so changing `Shop.city` changes it for both. Each shop keeps its own `name`.",
+      "answer": "Chai Point Nashik Nashik"
+    },
+    {
+      "type": "output",
+      "q": "What does this print?",
+      "code": "class Box:\n    def __init__(self, items):\n        self.items = items\n    def size(self):\n        return len(self.items)\n\nboxes = [Box([1, 2]), Box([]), Box([5, 6, 7])]\nprint([b.size() for b in boxes])",
+      "explain": "Each `Box` object has its own `items` list. The comprehension calls `size()` on each object: 2, 0 and 3.",
+      "answer": "[2, 0, 3]"
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the method name Python calls automatically when an object is created.",
+      "code": "class Book:\n    def ____(self, title):\n        self.title = title\n\nprint(Book(\"Godaan\").title)",
+      "answer": "__init__",
+      "explain": "`__init__` is the initialiser. It receives the new object as `self` and stores `title` on it."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the blank so the method updates this object's balance.",
+      "code": "class Wallet:\n    def __init__(self):\n        self.balance = 0\n    def add(self, amount):\n        ____.balance += amount\n\nw = Wallet()\nw.add(100)\nprint(w.balance)",
+      "answer": "self",
+      "explain": "Inside a method, `self` is the current object, so `self.balance` refers to this wallet's balance."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the keyword that starts a class definition.",
+      "code": "____ Student:\n    pass\n\nprint(type(Student()).__name__)",
+      "answer": "class",
+      "explain": "The `class` keyword defines a new type. Even an empty class (with `pass`) can create objects."
+    }
+  ],
+  "interview": [
+    {
+      "level": "basic",
+      "q": "What is the difference between a class and an object?",
+      "a": "A **class** is a blueprint that defines what data and behaviour its objects will have. An **object** (or instance) is a concrete thing built from that blueprint, with its own data.\n\n```python\nclass Car:\n    def __init__(self, model):\n        self.model = model\n\na = Car(\"Nexon\")    # object 1\nb = Car(\"Creta\")    # object 2\n```\n\nOne class, many objects: just as the design of a house is used to build many houses.\n\n💡 Interview tip: the blueprint-and-house analogy is short and always lands well."
+    },
+    {
+      "level": "basic",
+      "q": "What is `self` in Python?",
+      "a": "`self` is the first parameter of an instance method and refers to **the object the method was called on**. `acc.deposit(500)` is effectively `BankAccount.deposit(acc, 500)`. Through `self`, a method reads and changes that object's attributes (`self.balance`).\n\n`self` isn't a keyword; it's a strong convention. Python passes it automatically, so you never write it in the call.\n\n💡 Interview tip: showing the `ClassName.method(obj, ...)` equivalence proves you understand what `self` really is."
+    },
+    {
+      "level": "basic",
+      "q": "What is `__init__`? Is it a constructor?",
+      "a": "`__init__` is the **initialiser**: Python calls it automatically after creating a new object, to set its starting attributes. It's commonly called a constructor, but strictly speaking the object is created first by `__new__`, and `__init__` only fills it in. `__init__` must return `None`.\n\n```python\nclass Point:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n```\n\n💡 Interview tip: mentioning `__new__` vs `__init__` turns a basic answer into an impressive one."
+    },
+    {
+      "level": "basic",
+      "q": "What are the four pillars of OOP?",
+      "a": "1. **Encapsulation**: bundling data and methods together, and controlling access to the data.\n2. **Abstraction**: exposing what an object does while hiding how it does it.\n3. **Inheritance**: building new classes from existing ones to reuse code.\n4. **Polymorphism**: one interface, many forms; the same method name behaves differently in different classes.\n\nPython supports all four, though it relies on conventions (such as `_name` for internal attributes) rather than strict access modifiers.\n\n💡 Interview tip: give a one-line real example for each pillar, such as a bank account for encapsulation."
+    },
+    {
+      "level": "intermediate",
+      "q": "What is the difference between class attributes and instance attributes?",
+      "a": "**Instance attributes** are set on `self` and are unique to each object. **Class attributes** are defined in the class body and shared by all instances.\n\n```python\nclass Account:\n    bank = \"PyLearn Bank\"        # class attribute\n    def __init__(self, bal):\n        self.balance = bal       # instance attribute\n```\n\nAttribute lookup checks the instance first, then the class. Assigning through an instance (`a.bank = \"X\"`) creates an instance attribute that hides the class one. Watch out for mutable class attributes like lists, which all instances share.\n\n💡 Interview tip: mention the shared-list bug; it's the most common real mistake with class attributes."
+    },
+    {
+      "level": "intermediate",
+      "q": "How does Python handle private attributes?",
+      "a": "Python has no truly private attributes. It uses **conventions**:\n\n- `_balance` (one underscore): \"internal, please don't touch\". Nothing enforces it.\n- `__balance` (two underscores): **name mangling**. Python renames it to `_BankAccount__balance`, which prevents accidental clashes in subclasses.\n\nFor controlled access, use **properties**:\n\n```python\n@property\ndef balance(self):\n    return self._balance\n```\n\n💡 Interview tip: say \"we're all consenting adults here\"; it's the Python philosophy behind these conventions."
+    },
+    {
+      "level": "intermediate",
+      "q": "What is `__dict__` on an object?",
+      "a": "Most objects store their instance attributes in a dictionary called `__dict__`:\n\n```python\nacc = BankAccount(\"Asha\", 500)\nacc.__dict__   # {'holder': 'Asha', 'balance': 500}\n```\n\nClass attributes live in the class's own `__dict__`. This is why you can add attributes to an object at any time (`acc.nickname = \"A\"`). `vars(acc)` returns the same dictionary, and it's handy for debugging or converting an object to JSON.\n\n💡 Interview tip: mention `__slots__` as the way to remove `__dict__` and save memory; it's a natural follow-up."
+    },
+    {
+      "level": "intermediate",
+      "q": "What are instance methods, class methods and static methods?",
+      "a": "- **Instance method**: takes `self` and works with one object's data.\n- **Class method** (`@classmethod`): takes `cls`, works with the class itself; often used as an alternative constructor.\n- **Static method** (`@staticmethod`): takes neither; a utility function that just lives inside the class.\n\n```python\nclass Date:\n    @classmethod\n    def from_string(cls, s):\n        d, m, y = map(int, s.split(\"-\"))\n        return cls(d, m, y)\n```\n\n💡 Interview tip: the \"alternative constructor\" use of `@classmethod` is the example interviewers expect."
+    },
+    {
+      "level": "advanced",
+      "q": "What is `__slots__` and when would you use it?",
+      "a": "By default every object has a `__dict__`, which costs memory. Declaring `__slots__` fixes the set of allowed attributes and stores them in a compact array instead:\n\n```python\nclass Point:\n    __slots__ = (\"x\", \"y\")\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n```\n\nBenefits: much less memory per object and slightly faster attribute access, useful when you create millions of small objects. Trade-offs: you can't add new attributes, and it complicates multiple inheritance.\n\n💡 Interview tip: mention `@dataclass(slots=True)` (3.10+); it gives you slots with almost no extra code."
+    },
+    {
+      "level": "advanced",
+      "q": "What are dataclasses and why use them?",
+      "a": "`@dataclass` (Python 3.7+) automatically writes `__init__`, `__repr__` and `__eq__` for classes that mainly hold data:\n\n```python\nfrom dataclasses import dataclass\n\n@dataclass\nclass Student:\n    name: str\n    marks: int = 0\n\nStudent(\"Asha\", 90)   # Student(name='Asha', marks=90)\n```\n\nOptions include `frozen=True` (immutable and hashable), `order=True` (comparison operators) and `slots=True`. They remove boilerplate and reduce bugs in record-style classes.\n\n💡 Interview tip: say you'd reach for a dataclass before writing `__init__` by hand for a data record."
+    }
+  ],
+  "coding": [
+    {
+      "id": "class-rectangle",
+      "title": "Rectangle class",
+      "difficulty": "easy",
+      "statement": "Complete the class `Rectangle` with an `__init__(self, length, width)` and a method `area()`. Then write a function `rectangle_area(length, width)` that creates a `Rectangle` and returns its area.\n\n**Example:** `rectangle_area(5, 3)` returns `15`.",
+      "functionName": "rectangle_area",
+      "starter": "class Rectangle:\n    def __init__(self, length, width):\n        \"\"\"Store the length and width.\"\"\"\n        pass\n\n    def area(self):\n        \"\"\"Return length x width.\"\"\"\n        return 0\n\n\ndef rectangle_area(length, width):\n    \"\"\"Create a Rectangle and return its area.\"\"\"\n    return Rectangle(length, width).area()\n",
+      "tests": [
+        {
+          "input": "(5, 3)",
+          "output": "15",
+          "hidden": false
+        },
+        {
+          "input": "(2.5, 4)",
+          "output": "10.0",
+          "hidden": false
+        },
+        {
+          "input": "(0, 9)",
+          "output": "0",
+          "hidden": true
+        },
+        {
+          "input": "(1, 1)",
+          "output": "1",
+          "hidden": true
+        },
+        {
+          "input": "(1000, 2000)",
+          "output": "2000000",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "In `__init__`, store both values on `self`: `self.length = length`.",
+        "`area()` returns `self.length * self.width`."
+      ],
+      "solution": "class Rectangle:\n    def __init__(self, length, width):\n        \"\"\"Store the length and width.\"\"\"\n        self.length = length\n        self.width = width\n\n    def area(self):\n        \"\"\"Return length x width.\"\"\"\n        return self.length * self.width\n\n\ndef rectangle_area(length, width):\n    \"\"\"Create a Rectangle and return its area.\"\"\"\n    return Rectangle(length, width).area()\n"
+    },
+    {
+      "id": "class-bank-transactions",
+      "title": "Bank account transactions",
+      "difficulty": "medium",
+      "statement": "Complete `BankAccount` with `deposit(amount)` and `withdraw(amount)`. A withdrawal larger than the balance must be **ignored**. Then `final_balance(opening, transactions)` creates an account and applies each transaction: positive numbers are deposits and negative numbers are withdrawals. Return the final balance.\n\n**Example:** `final_balance(1000, [500, -200, -5000, 100])` returns `1400` (the -5000 is ignored).",
+      "functionName": "final_balance",
+      "starter": "class BankAccount:\n    def __init__(self, balance):\n        self.balance = balance\n\n    def deposit(self, amount):\n        \"\"\"Add amount to the balance.\"\"\"\n        pass\n\n    def withdraw(self, amount):\n        \"\"\"Subtract amount if there is enough balance; otherwise ignore it.\"\"\"\n        pass\n\n\ndef final_balance(opening, transactions):\n    \"\"\"Apply deposits (+) and withdrawals (-) and return the balance.\"\"\"\n    account = BankAccount(opening)\n    for t in transactions:\n        if t >= 0:\n            account.deposit(t)\n        else:\n            account.withdraw(-t)\n    return account.balance\n",
+      "tests": [
+        {
+          "input": "(1000, [500, -200, -5000, 100])",
+          "output": "1400",
+          "hidden": false
+        },
+        {
+          "input": "(0, [100, -100])",
+          "output": "0",
+          "hidden": false
+        },
+        {
+          "input": "(500, [])",
+          "output": "500",
+          "hidden": true
+        },
+        {
+          "input": "(50, [-60, -50])",
+          "output": "0",
+          "hidden": true
+        },
+        {
+          "input": "(100, [-30, 20, -200, -90])",
+          "output": "0",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "`deposit` is one line: `self.balance += amount`.",
+        "In `withdraw`, only subtract when `amount <= self.balance`."
+      ],
+      "solution": "class BankAccount:\n    def __init__(self, balance):\n        self.balance = balance\n\n    def deposit(self, amount):\n        \"\"\"Add amount to the balance.\"\"\"\n        self.balance += amount\n\n    def withdraw(self, amount):\n        \"\"\"Subtract amount if there is enough balance; otherwise ignore it.\"\"\"\n        if amount <= self.balance:      # protect against overdraft\n            self.balance -= amount\n\n\ndef final_balance(opening, transactions):\n    \"\"\"Apply deposits (+) and withdrawals (-) and return the balance.\"\"\"\n    account = BankAccount(opening)\n    for t in transactions:\n        if t >= 0:\n            account.deposit(t)\n        else:\n            account.withdraw(-t)\n    return account.balance\n"
+    },
+    {
+      "id": "class-library-books",
+      "title": "Library with a shared counter",
+      "difficulty": "hard",
+      "statement": "Complete the class `Book` so that:\n\n- each book stores `title` and `available` (`True` at the start),\n- a **class attribute** `issued_count` counts how many books are currently issued across **all** books,\n- `issue()` marks the book unavailable and increases `issued_count`, but only if it was available,\n- `return_book()` does the reverse, but only if it was issued.\n\n`library_report(actions)` resets the counter, creates the books and applies actions like `(\"issue\", \"Godaan\")`. It returns `(issued_count, sorted list of available titles)`.\n\n**Example:** `library_report([(\"issue\", \"A\"), (\"issue\", \"A\"), (\"issue\", \"B\")])` returns `(2, [\"C\"])` for a library holding A, B and C (A is issued only once, then B).",
+      "functionName": "library_report",
+      "starter": "class Book:\n    issued_count = 0   # shared by all books\n\n    def __init__(self, title):\n        self.title = title\n        self.available = True\n\n    def issue(self):\n        \"\"\"Issue the book if it is available.\"\"\"\n        pass\n\n    def return_book(self):\n        \"\"\"Return the book if it was issued.\"\"\"\n        pass\n\n\ndef library_report(actions, titles=(\"A\", \"B\", \"C\")):\n    \"\"\"Apply (action, title) pairs and return (issued_count, available titles).\"\"\"\n    Book.issued_count = 0\n    books = {t: Book(t) for t in titles}\n    for action, title in actions:\n        if action == \"issue\":\n            books[title].issue()\n        else:\n            books[title].return_book()\n    available = sorted(t for t, b in books.items() if b.available)\n    return Book.issued_count, available\n",
+      "tests": [
+        {
+          "input": "([('issue', 'A'), ('issue', 'A'), ('issue', 'B')],)",
+          "output": "(2, ['C'])",
+          "hidden": false
+        },
+        {
+          "input": "([],)",
+          "output": "(0, ['A', 'B', 'C'])",
+          "hidden": false
+        },
+        {
+          "input": "([('return', 'A')],)",
+          "output": "(0, ['A', 'B', 'C'])",
+          "hidden": true
+        },
+        {
+          "input": "([('issue', 'A'), ('return', 'A'), ('issue', 'C')],)",
+          "output": "(1, ['A', 'B'])",
+          "hidden": true
+        },
+        {
+          "input": "([('issue', 'A'), ('issue', 'B'), ('issue', 'C'), ('return', 'B'), ('return', 'B')],)",
+          "output": "(2, ['B'])",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Change the shared counter through the class: `Book.issued_count += 1`, not `self.issued_count += 1`.",
+        "Check `self.available` before changing anything, so issuing twice or returning twice has no effect."
+      ],
+      "solution": "class Book:\n    issued_count = 0   # shared by all books\n\n    def __init__(self, title):\n        self.title = title\n        self.available = True\n\n    def issue(self):\n        \"\"\"Issue the book if it is available.\"\"\"\n        if self.available:\n            self.available = False\n            Book.issued_count += 1    # update the shared counter on the class\n\n    def return_book(self):\n        \"\"\"Return the book if it was issued.\"\"\"\n        if not self.available:\n            self.available = True\n            Book.issued_count -= 1\n\n\ndef library_report(actions, titles=(\"A\", \"B\", \"C\")):\n    \"\"\"Apply (action, title) pairs and return (issued_count, available titles).\"\"\"\n    Book.issued_count = 0\n    books = {t: Book(t) for t in titles}\n    for action, title in actions:\n        if action == \"issue\":\n            books[title].issue()\n        else:\n            books[title].return_book()\n    available = sorted(t for t, b in books.items() if b.available)\n    return Book.issued_count, available\n"
+    }
+  ],
+  "vedaHints": [
+    "Getting 'takes 1 positional argument but 2 were given'? Ask me to check for a missing `self`.",
+    "Not sure whether a value should be a class or instance attribute? Describe it and I'll hint.",
+    "Ask me to help you turn a group of related variables into a class, one step at a time.",
+    "Attribute not changing? Show me your method and I'll point you toward `self`."
+  ]
+}

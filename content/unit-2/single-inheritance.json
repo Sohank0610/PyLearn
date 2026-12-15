@@ -1,0 +1,354 @@
+{
+  "id": "single-inheritance",
+  "unit": 2,
+  "title": "Single inheritance",
+  "hours": 2.5,
+  "subPoints": [
+    "Parent and child classes",
+    "super()",
+    "Method overriding"
+  ],
+  "theory": {
+    "intro": "**Inheritance** lets a new class reuse an existing one. A `Car` is a kind of `Vehicle`, so instead of rewriting everything a vehicle has, `Car` **inherits** it and adds only what's special about cars. **Single inheritance** means one child class has exactly one parent. It removes duplicate code and models \"is-a\" relationships naturally.",
+    "sections": [
+      {
+        "heading": "Parent and child classes",
+        "body": "Put the parent class in brackets after the child's name: `class Car(Vehicle):`.\n\n- The **parent** (base or super class) holds what all vehicles share: `brand`, `speed`, `describe()`.\n- The **child** (derived or sub class) automatically gets **every attribute and method** of the parent, and can add its own, such as `seats` or `play_music()`.\n\nA child object can call parent methods as if they were its own: `my_car.describe()`. When Python looks up an attribute, it checks the object, then the child class, then the parent class.\n\nUse inheritance when the relationship is truly **is-a** (a Car *is a* Vehicle). If it's **has-a** (a Car *has an* Engine), store the other object as an attribute instead; that's called composition.",
+        "code": "class Vehicle:                 # parent\n    def __init__(self, brand):\n        self.brand = brand\n    def describe(self):\n        return f\"Vehicle by {self.brand}\"\n\nclass Car(Vehicle):            # child inherits everything\n    pass\n\nCar(\"Tata\").describe()         # 'Vehicle by Tata'",
+        "diagram": "classDiagram\n    Vehicle <|-- Car\n    class Vehicle {\n        brand\n        describe()\n    }\n    class Car {\n        seats\n        honk()\n    }"
+      },
+      {
+        "heading": "super().__init__(): reusing the parent's setup",
+        "body": "When a child defines its own `__init__`, the parent's `__init__` **does not run automatically**. The child must call it explicitly, or the parent's attributes are never created:\n\n```python\nclass Car(Vehicle):\n    def __init__(self, brand, seats):\n        super().__init__(brand)   # parent sets self.brand\n        self.seats = seats        # child adds its own\n```\n\n`super()` returns a proxy for the parent class, bound to the current object. Calling `super().__init__(...)` lets the parent do its part, and the child then adds the extra attributes. Forgetting this call is the most common inheritance bug: you get `AttributeError: 'Car' object has no attribute 'brand'`.",
+        "code": "class Car(Vehicle):\n    def __init__(self, brand, seats):\n        super().__init__(brand)\n        self.seats = seats"
+      },
+      {
+        "heading": "Method overriding",
+        "body": "A child can **override** a parent method by defining a method with the **same name**. Python uses the child's version for child objects, while parent objects still use the parent's version.\n\nOverriding customises behaviour: a `Vehicle.describe()` might say \"a vehicle\", while `Car.describe()` adds the number of seats.\n\nYou can still **extend** rather than fully replace the parent method by calling it through `super()`:\n\n`return super().describe() + f\" with {self.seats} seats\"`\n\nThis keeps the shared part in one place. If the parent's text changes, every child picks up the change automatically.",
+        "code": "class Car(Vehicle):\n    def describe(self):                     # overrides the parent\n        base = super().describe()           # reuse the parent's version\n        return f\"{base} with {self.seats} seats\""
+      },
+      {
+        "heading": "isinstance() and issubclass()",
+        "body": "Because a child *is a* parent, Python treats child objects as instances of both:\n\n- `isinstance(my_car, Car)` → `True`\n- `isinstance(my_car, Vehicle)` → `True`\n- `isinstance(my_bike, Car)` → `False` if `Bike` also inherits from `Vehicle` but not from `Car`\n\n`issubclass(Car, Vehicle)` checks the relationship between **classes** rather than objects. Every class ultimately inherits from `object`, so `issubclass(Car, object)` is always `True`.\n\nThis is why code written for a `Vehicle` works with any child class: a function that calls `v.describe()` happily accepts a `Car` or a `Bike`. That flexibility is the foundation of polymorphism.",
+        "code": "c = Car(\"Tata\", 5)\nisinstance(c, Car)          # True\nisinstance(c, Vehicle)      # True\nissubclass(Car, Vehicle)    # True\nissubclass(Vehicle, Car)    # False\nCar.__bases__               # (<class 'Vehicle'>,)"
+      }
+    ],
+    "keyPoints": [
+      "`class Child(Parent):` makes Child inherit all of Parent's attributes and methods.",
+      "Inheritance models an is-a relationship; use composition for has-a.",
+      "A child's own `__init__` must call `super().__init__(...)` to run the parent's setup.",
+      "Defining a method with the same name in the child overrides the parent's version.",
+      "`super().method()` reuses the parent's version inside an override.",
+      "Child objects pass `isinstance(obj, Parent)`; `issubclass(Child, Parent)` checks classes.",
+      "Every class ultimately inherits from `object`."
+    ],
+    "commonMistakes": [
+      "Defining `__init__` in the child and forgetting `super().__init__()`, so parent attributes are missing.",
+      "Passing `self` explicitly: write `super().__init__(brand)`, not `super().__init__(self, brand)`.",
+      "Misspelling the method name when overriding, so the parent's version still runs.",
+      "Using inheritance for a has-a relationship (a Car inheriting from Engine)."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Child inherits from parent",
+      "code": "class Vehicle:\n    def __init__(self, brand, wheels):\n        self.brand = brand\n        self.wheels = wheels\n\n    def describe(self):\n        return f\"{self.brand} with {self.wheels} wheels\"\n\n    def start(self):\n        return f\"{self.brand} engine started\"\n\nclass Car(Vehicle):\n    def honk(self):\n        return \"Beep beep!\"\n\nmy_car = Car(\"Maruti\", 4)\nprint(my_car.describe())     # inherited\nprint(my_car.start())        # inherited\nprint(my_car.honk())         # Car's own method",
+      "explain": "`Car` has no `__init__`, `describe` or `start` of its own, yet `my_car` can use all three because they are inherited from `Vehicle`. `honk` exists only in `Car`. Python looks for each method first in `Car`, then in `Vehicle`.",
+      "runnable": true,
+      "expectedOutput": "Maruti with 4 wheels\nMaruti engine started\nBeep beep!"
+    },
+    {
+      "title": "super().__init__ to extend setup",
+      "code": "class Vehicle:\n    def __init__(self, brand, wheels):\n        self.brand = brand\n        self.wheels = wheels\n\nclass Car(Vehicle):\n    def __init__(self, brand, seats, fuel=\"petrol\"):\n        super().__init__(brand, 4)       # parent sets brand, wheels\n        self.seats = seats               # child's extra data\n        self.fuel = fuel\n\nnexon = Car(\"Tata Nexon\", 5, fuel=\"electric\")\nprint(nexon.brand, nexon.wheels, nexon.seats, nexon.fuel)\nprint(vars(nexon))",
+      "explain": "`Car` needs extra data, so it defines its own `__init__`. It first calls `super().__init__(brand, 4)` so `Vehicle` can set `brand` and `wheels`, then adds `seats` and `fuel`. `vars()` shows every attribute stored on the object, both the parent's and the child's.",
+      "runnable": true,
+      "expectedOutput": "Tata Nexon 4 5 electric\n{'brand': 'Tata Nexon', 'wheels': 4, 'seats': 5, 'fuel': 'electric'}"
+    },
+    {
+      "title": "Method overriding with super()",
+      "code": "class Vehicle:\n    def __init__(self, brand):\n        self.brand = brand\n\n    def describe(self):\n        return f\"{self.brand}\"\n\n    def toll(self):\n        return 50\n\nclass Truck(Vehicle):\n    def __init__(self, brand, load_tonnes):\n        super().__init__(brand)\n        self.load = load_tonnes\n\n    def describe(self):                       # override, reusing the parent\n        return f\"{super().describe()} truck carrying {self.load} t\"\n\n    def toll(self):                           # override, replacing fully\n        return 50 + 30 * self.load\n\nfor v in [Vehicle(\"Activa\"), Truck(\"Ashok Leyland\", 12)]:\n    print(f\"{v.describe():<38} toll: Rs {v.toll()}\")",
+      "explain": "`Truck` overrides both methods. Its `describe` **extends** the parent's text by calling `super().describe()`, while its `toll` **replaces** the calculation entirely. The loop calls the same method names on both objects, and each object uses its own class's version.",
+      "runnable": true,
+      "expectedOutput": "Activa                                 toll: Rs 50\nAshok Leyland truck carrying 12 t      toll: Rs 410"
+    },
+    {
+      "title": "isinstance and issubclass",
+      "code": "class Vehicle:\n    pass\n\nclass Car(Vehicle):\n    pass\n\nclass Bike(Vehicle):\n    pass\n\ncar, bike = Car(), Bike()\nprint(\"car is a Car:\", isinstance(car, Car))\nprint(\"car is a Vehicle:\", isinstance(car, Vehicle))\nprint(\"bike is a Car:\", isinstance(bike, Car))\nprint(\"Car subclass of Vehicle:\", issubclass(Car, Vehicle))\nprint(\"Vehicle subclass of Car:\", issubclass(Vehicle, Car))\nprint(\"Car's parent:\", Car.__bases__[0].__name__)\nprint(\"Everything inherits from object:\", issubclass(Bike, object))",
+      "explain": "A `Car` object is an instance of `Car` **and** of its parent `Vehicle`, but a `Bike` isn't a `Car`, because they are siblings. `issubclass` checks the relationship between classes, and `__bases__` lists a class's direct parents. Every class inherits from `object` at the top.",
+      "runnable": true,
+      "expectedOutput": "car is a Car: True\ncar is a Vehicle: True\nbike is a Car: False\nCar subclass of Vehicle: True\nVehicle subclass of Car: False\nCar's parent: Vehicle\nEverything inherits from object: True"
+    }
+  ],
+  "practice": [
+    {
+      "type": "mcq",
+      "q": "Which line makes `Car` inherit from `Vehicle`?",
+      "options": [
+        "class Car(Vehicle):",
+        "class Vehicle(Car):",
+        "class Car inherits Vehicle:",
+        "class Car: Vehicle"
+      ],
+      "answer": "class Car(Vehicle):",
+      "explain": "The parent class goes in brackets after the child's name."
+    },
+    {
+      "type": "mcq",
+      "q": "A child class defines its own `__init__` but never calls `super().__init__()`. What happens?",
+      "options": [
+        "The parent's __init__ doesn't run, so its attributes are missing",
+        "Python calls the parent's __init__ automatically anyway",
+        "It's a SyntaxError",
+        "The child's __init__ is ignored"
+      ],
+      "answer": "The parent's __init__ doesn't run, so its attributes are missing",
+      "explain": "Defining `__init__` in the child replaces the parent's. Accessing a parent attribute later raises `AttributeError`."
+    },
+    {
+      "type": "mcq",
+      "q": "What is method overriding?",
+      "options": [
+        "A child class defining a method with the same name as its parent's",
+        "Calling a method twice",
+        "Defining two methods with the same name in one class",
+        "Deleting a parent method"
+      ],
+      "answer": "A child class defining a method with the same name as its parent's",
+      "explain": "The child's version replaces the parent's for child objects, while parent objects keep the original."
+    },
+    {
+      "type": "mcq",
+      "q": "If `class Car(Vehicle)`, what is `isinstance(Car(), Vehicle)`?",
+      "options": [
+        "True",
+        "False",
+        "TypeError",
+        "None"
+      ],
+      "answer": "True",
+      "explain": "A child object is also an instance of its parent class, because a Car *is a* Vehicle."
+    },
+    {
+      "type": "output",
+      "q": "What is printed?",
+      "code": "class Animal:\n    def sound(self):\n        return \"...\"\n\nclass Dog(Animal):\n    def sound(self):\n        return \"Woof\"\n\nprint(Animal().sound(), Dog().sound())",
+      "explain": "`Dog` overrides `sound`, so a Dog object uses its own version, while an Animal object uses the parent's.",
+      "answer": "... Woof"
+    },
+    {
+      "type": "output",
+      "q": "What is the output?",
+      "code": "class Person:\n    def __init__(self, name):\n        self.name = name\n\nclass Student(Person):\n    def __init__(self, name, roll):\n        super().__init__(name)\n        self.roll = roll\n\ns = Student(\"Asha\", 7)\nprint(s.name, s.roll)",
+      "explain": "`super().__init__(name)` lets `Person` set `name`, then `Student` adds `roll`, so both attributes exist.",
+      "answer": "Asha 7"
+    },
+    {
+      "type": "output",
+      "q": "What does this print?",
+      "code": "class Shape:\n    def label(self):\n        return \"shape\"\n\nclass Circle(Shape):\n    def label(self):\n        return \"round \" + super().label()\n\nprint(Circle().label())",
+      "explain": "`Circle.label` calls the parent's `label()` through `super()` and puts `round ` in front of its result.",
+      "answer": "round shape"
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the blank so the child runs the parent's setup.",
+      "code": "class Account:\n    def __init__(self, owner):\n        self.owner = owner\n\nclass Savings(Account):\n    def __init__(self, owner, rate):\n        ____.__init__(owner)\n        self.rate = rate\n\nprint(Savings(\"Ravi\", 4).owner)",
+      "answer": "super()",
+      "explain": "`super()` gives access to the parent class's methods, so `super().__init__(owner)` runs `Account.__init__`."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the built-in that checks whether one class inherits from another.",
+      "code": "class A:\n    pass\n\nclass B(A):\n    pass\n\nprint(____(B, A))",
+      "answer": "issubclass",
+      "explain": "`issubclass(B, A)` compares two classes and returns True when B inherits from A."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the parent class name so `Laptop` inherits `power_on()`.",
+      "code": "class Device:\n    def power_on(self):\n        return \"on\"\n\nclass Laptop(____):\n    pass\n\nprint(Laptop().power_on())",
+      "answer": "Device",
+      "explain": "Putting `Device` in brackets makes `Laptop` a child of `Device`, so it inherits `power_on()`."
+    }
+  ],
+  "interview": [
+    {
+      "level": "basic",
+      "q": "What is inheritance and why is it useful?",
+      "a": "**Inheritance** lets a class (the child) acquire the attributes and methods of another class (the parent). Benefits:\n\n- **Code reuse**: shared logic is written once, in the parent.\n- **Extensibility**: children add or customise behaviour without touching the parent.\n- **Natural modelling** of is-a relationships (a `SavingsAccount` is an `Account`).\n- It enables **polymorphism**: code written for the parent works with any child.\n\n```python\nclass Savings(Account):\n    pass\n```\n\n💡 Interview tip: mention that overusing inheritance creates rigid hierarchies; \"prefer composition\" shows maturity."
+    },
+    {
+      "level": "basic",
+      "q": "What does `super()` do?",
+      "a": "`super()` returns a proxy object that delegates method calls to the **parent class** (more precisely, the next class in the MRO), bound to the current instance. It's mainly used to:\n\n- call the parent's `__init__` from the child's `__init__`\n- extend an overridden method instead of rewriting it\n\n```python\ndef __init__(self, name, roll):\n    super().__init__(name)\n    self.roll = roll\n```\n\nIt avoids hard-coding the parent's name, which makes refactoring and multiple inheritance safer.\n\n💡 Interview tip: say \"next in the MRO\", not just \"the parent\"; it's the precise definition."
+    },
+    {
+      "level": "basic",
+      "q": "What is the difference between method overloading and overriding?",
+      "a": "- **Overriding**: a child class redefines a method that exists in its parent. Python fully supports it.\n- **Overloading**: several methods with the same name but different parameters in **one** class. Python **doesn't** support this directly; the last definition wins.\n\nPython achieves overloading-like behaviour with default arguments, `*args`/`**kwargs`, or `functools.singledispatch` for type-based dispatch.\n\n💡 Interview tip: many candidates claim Python supports overloading; correctly saying it doesn't stands out."
+    },
+    {
+      "level": "basic",
+      "q": "What is the difference between `isinstance()` and `issubclass()`?",
+      "a": "- `isinstance(obj, Class)` checks an **object**: is it an instance of `Class` or one of its subclasses?\n- `issubclass(Child, Parent)` checks two **classes**: does `Child` inherit from `Parent`?\n\n```python\nisinstance(Car(\"Tata\"), Vehicle)   # True\nissubclass(Car, Vehicle)           # True\n```\n\nBoth accept a tuple of classes, and a class counts as a subclass of itself.\n\n💡 Interview tip: add \"a class is a subclass of itself\" (`issubclass(Car, Car)` is True); it's a neat edge case."
+    },
+    {
+      "level": "intermediate",
+      "q": "What happens if a child class doesn't define `__init__`?",
+      "a": "It **inherits** the parent's `__init__`, so creating a child object requires the same arguments as the parent:\n\n```python\nclass Vehicle:\n    def __init__(self, brand):\n        self.brand = brand\nclass Bike(Vehicle):\n    pass\nBike(\"Hero\").brand   # 'Hero'\n```\n\nIf the child **does** define `__init__`, it replaces the parent's completely, and the child must call `super().__init__()` to keep the parent's setup.\n\n💡 Interview tip: contrast the two cases in one answer; it shows you understand method lookup."
+    },
+    {
+      "level": "intermediate",
+      "q": "Inheritance or composition: how do you choose?",
+      "a": "- **Inheritance** (is-a): `Car(Vehicle)`. Use it when the child truly is a specialised version of the parent and should be usable wherever the parent is expected.\n- **Composition** (has-a): `self.engine = Engine()`. Use it when an object is made of other objects.\n\nComposition is usually more flexible: parts can be swapped (a petrol or an electric engine) and classes stay loosely coupled. Deep inheritance trees become fragile, because changes in a parent ripple down to every child.\n\n💡 Interview tip: quote the design principle \"favour composition over inheritance\" and give one example of each."
+    },
+    {
+      "level": "intermediate",
+      "q": "Can a child class access the parent's private attributes?",
+      "a": "Attributes with **one underscore** (`_balance`) are only private by convention, so a child can access them normally. Attributes with **two underscores** (`__pin`) are **name-mangled** to `_Parent__pin`, so inside the child `self.__pin` looks for `_Child__pin` and fails.\n\n```python\nclass Account:\n    def __init__(self):\n        self._balance = 0   # child can use it\n        self.__pin = 1234   # stored as _Account__pin\n```\n\nUse a single underscore for \"protected\" members you expect children to use.\n\n💡 Interview tip: explaining name mangling with the actual mangled name shows deep understanding."
+    },
+    {
+      "level": "intermediate",
+      "q": "How do you call a parent method that the child has overridden?",
+      "a": "Inside the child, use `super().method(...)`:\n\n```python\nclass Truck(Vehicle):\n    def describe(self):\n        return super().describe() + \" (heavy)\"\n```\n\nFrom outside, you can call the parent's version explicitly: `Vehicle.describe(truck)`. Prefer `super()` inside classes, because it follows the MRO correctly when multiple inheritance is involved.\n\n💡 Interview tip: mention the explicit `Parent.method(obj)` form; it's also how `self` works under the hood."
+    },
+    {
+      "level": "advanced",
+      "q": "What is the Liskov Substitution Principle?",
+      "a": "The **LSP** (the \"L\" in SOLID) says objects of a subclass should be usable **anywhere** the parent is expected, without breaking the program. A child may extend behaviour but must not weaken the parent's promises: it shouldn't demand stricter inputs, return incompatible results or raise unexpected errors.\n\nThe classic violation is a `Square` inheriting from `Rectangle`: setting a square's width also changes its height, which breaks code that sets width and height independently.\n\n💡 Interview tip: the Square/Rectangle example is the textbook illustration; use it."
+    },
+    {
+      "level": "advanced",
+      "q": "What is `__init_subclass__` used for?",
+      "a": "`__init_subclass__` is a class method that Python calls on a **parent** whenever a new **subclass** is created. It lets a base class register or validate its children without needing a metaclass:\n\n```python\nclass Plugin:\n    registry = {}\n    def __init_subclass__(cls, **kwargs):\n        super().__init_subclass__(**kwargs)\n        Plugin.registry[cls.__name__] = cls\n\nclass PdfExport(Plugin): pass\n# Plugin.registry == {'PdfExport': PdfExport}\n```\n\nIt's used in plugin systems and frameworks to automatically collect subclasses.\n\n💡 Interview tip: mention it as the simpler alternative to metaclasses; that framing impresses."
+    }
+  ],
+  "coding": [
+    {
+      "id": "inherit-employee-salary",
+      "title": "Employee and Manager",
+      "difficulty": "easy",
+      "statement": "`Employee` has `name` and `salary` and a method `annual()` that returns `salary * 12`. Complete `Manager(Employee)`, which adds a `bonus` and overrides `annual()` to return `salary * 12 + bonus`.\n\n`manager_annual(name, salary, bonus)` creates a `Manager` and returns `annual()`.\n\n**Example:** `manager_annual(\"Meera\", 50000, 100000)` returns `700000`.",
+      "functionName": "manager_annual",
+      "starter": "class Employee:\n    def __init__(self, name, salary):\n        self.name = name\n        self.salary = salary\n\n    def annual(self):\n        return self.salary * 12\n\n\nclass Manager(Employee):\n    def __init__(self, name, salary, bonus):\n        \"\"\"Set up the employee part, then the bonus.\"\"\"\n        super().__init__(name, salary)\n        self.bonus = bonus\n\n\ndef manager_annual(name, salary, bonus):\n    \"\"\"Return the manager's annual pay.\"\"\"\n    return Manager(name, salary, bonus).annual()\n",
+      "tests": [
+        {
+          "input": "(\"Meera\", 50000, 100000)",
+          "output": "700000",
+          "hidden": false
+        },
+        {
+          "input": "(\"Dev\", 30000, 0)",
+          "output": "360000",
+          "hidden": false
+        },
+        {
+          "input": "(\"Zero\", 0, 5000)",
+          "output": "5000",
+          "hidden": true
+        },
+        {
+          "input": "(\"Lata\", 100000, 250000)",
+          "output": "1450000",
+          "hidden": true
+        },
+        {
+          "input": "(\"Om\", 1, 1)",
+          "output": "13",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Override `annual` in `Manager` with the same name.",
+        "Reuse the parent: `return super().annual() + self.bonus`."
+      ],
+      "solution": "class Employee:\n    def __init__(self, name, salary):\n        self.name = name\n        self.salary = salary\n\n    def annual(self):\n        return self.salary * 12\n\n\nclass Manager(Employee):\n    def __init__(self, name, salary, bonus):\n        \"\"\"Set up the employee part, then the bonus.\"\"\"\n        super().__init__(name, salary)\n        self.bonus = bonus\n\n    def annual(self):\n        # extend the parent's calculation instead of repeating it\n        return super().annual() + self.bonus\n\n\ndef manager_annual(name, salary, bonus):\n    \"\"\"Return the manager's annual pay.\"\"\"\n    return Manager(name, salary, bonus).annual()\n"
+    },
+    {
+      "id": "inherit-shape-area",
+      "title": "Shapes with areas",
+      "difficulty": "medium",
+      "statement": "`Shape` has a `name` and an `area()` that returns `0`. Complete two children:\n\n- `Rectangle(width, height)` with name `\"rectangle\"`\n- `Circle(radius)` with name `\"circle\"`, area `3.14159 * r * r`\n\nEach must call `super().__init__(name)`. `describe(kind, *dims)` builds the shape and returns `f\"{name}: {area rounded to 2}\"`.\n\n**Example:** `describe(\"circle\", 2)` returns `\"circle: 12.57\"`.",
+      "functionName": "describe",
+      "starter": "class Shape:\n    def __init__(self, name):\n        self.name = name\n\n    def area(self):\n        return 0\n\n\nclass Rectangle(Shape):\n    def __init__(self, width, height):\n        \"\"\"Call the parent with the name, then store the sides.\"\"\"\n        pass\n\n\nclass Circle(Shape):\n    def __init__(self, radius):\n        \"\"\"Call the parent with the name, then store the radius.\"\"\"\n        pass\n\n\ndef describe(kind, *dims):\n    \"\"\"Return '<name>: <area rounded to 2>'.\"\"\"\n    shape = Rectangle(*dims) if kind == \"rectangle\" else Circle(*dims)\n    return f\"{shape.name}: {round(shape.area(), 2)}\"\n",
+      "tests": [
+        {
+          "input": "(\"circle\", 2)",
+          "output": "'circle: 12.57'",
+          "hidden": false
+        },
+        {
+          "input": "(\"rectangle\", 3, 4)",
+          "output": "'rectangle: 12'",
+          "hidden": false
+        },
+        {
+          "input": "(\"circle\", 0)",
+          "output": "'circle: 0.0'",
+          "hidden": true
+        },
+        {
+          "input": "(\"rectangle\", 2.5, 2)",
+          "output": "'rectangle: 5.0'",
+          "hidden": true
+        },
+        {
+          "input": "(\"circle\", 10)",
+          "output": "'circle: 314.16'",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "In each child's `__init__`, first call `super().__init__(\"rectangle\")` (or `\"circle\"`), then store the dimensions on `self`.",
+        "Override `area()` in each child; the parent's version returning 0 is only a fallback."
+      ],
+      "solution": "class Shape:\n    def __init__(self, name):\n        self.name = name\n\n    def area(self):\n        return 0\n\n\nclass Rectangle(Shape):\n    def __init__(self, width, height):\n        \"\"\"Call the parent with the name, then store the sides.\"\"\"\n        super().__init__(\"rectangle\")\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n\n\nclass Circle(Shape):\n    def __init__(self, radius):\n        \"\"\"Call the parent with the name, then store the radius.\"\"\"\n        super().__init__(\"circle\")\n        self.radius = radius\n\n    def area(self):\n        return 3.14159 * self.radius * self.radius\n\n\ndef describe(kind, *dims):\n    \"\"\"Return '<name>: <area rounded to 2>'.\"\"\"\n    shape = Rectangle(*dims) if kind == \"rectangle\" else Circle(*dims)\n    return f\"{shape.name}: {round(shape.area(), 2)}\"\n"
+    },
+    {
+      "id": "inherit-savings-account",
+      "title": "Savings account rules",
+      "difficulty": "hard",
+      "statement": "`Account` supports `deposit(amount)` and `withdraw(amount)` (a withdrawal larger than the balance is refused and returns `False`; successful operations return `True`).\n\nComplete `SavingsAccount(Account)`:\n\n- it keeps a **minimum balance** of ₹1000, so a withdrawal is refused if it would take the balance below 1000,\n- it allows at most **3 withdrawals**; further ones are refused,\n- reuse the parent's `withdraw` through `super()` for the actual subtraction.\n\n`run(opening, ops)` applies operations like `(\"w\", 500)` or `(\"d\", 200)` and returns `(balance, number of refused operations)`.\n\n**Example:** `run(5000, [(\"w\", 1000), (\"w\", 3500), (\"d\", 500)])` returns `(4500, 1)`.",
+      "functionName": "run",
+      "starter": "class Account:\n    def __init__(self, balance):\n        self.balance = balance\n\n    def deposit(self, amount):\n        self.balance += amount\n        return True\n\n    def withdraw(self, amount):\n        if amount > self.balance:\n            return False\n        self.balance -= amount\n        return True\n\n\nclass SavingsAccount(Account):\n    MIN_BALANCE = 1000\n    MAX_WITHDRAWALS = 3\n\n    def __init__(self, balance):\n        \"\"\"Set up the account and the withdrawal counter.\"\"\"\n        super().__init__(balance)\n\n    def withdraw(self, amount):\n        \"\"\"Refuse if over the limit or below the minimum balance; otherwise use the parent.\"\"\"\n        return super().withdraw(amount)\n\n\ndef run(opening, ops):\n    \"\"\"Apply ('d'|'w', amount) operations; return (balance, refused count).\"\"\"\n    acc = SavingsAccount(opening)\n    refused = 0\n    for kind, amount in ops:\n        ok = acc.deposit(amount) if kind == \"d\" else acc.withdraw(amount)\n        refused += not ok\n    return acc.balance, refused\n",
+      "tests": [
+        {
+          "input": "(5000, [('w', 1000), ('w', 3500), ('d', 500)])",
+          "output": "(4500, 1)",
+          "hidden": false
+        },
+        {
+          "input": "(2000, [('w', 100), ('w', 100), ('w', 100), ('w', 100)])",
+          "output": "(1700, 1)",
+          "hidden": false
+        },
+        {
+          "input": "(1000, [])",
+          "output": "(1000, 0)",
+          "hidden": true
+        },
+        {
+          "input": "(1500, [('w', 600), ('d', 1000), ('w', 1500)])",
+          "output": "(1000, 1)",
+          "hidden": true
+        },
+        {
+          "input": "(10000, [('w', 9000), ('w', 9001), ('w', 1), ('w', 1), ('w', 1), ('d', 5)])",
+          "output": "(1005, 4)",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Add `self.withdrawals = 0` in `__init__` (after calling `super().__init__`).",
+        "In `withdraw`, return `False` early when `self.withdrawals >= 3` or `self.balance - amount < 1000`; otherwise call `super().withdraw(amount)` and count it if it succeeded."
+      ],
+      "solution": "class Account:\n    def __init__(self, balance):\n        self.balance = balance\n\n    def deposit(self, amount):\n        self.balance += amount\n        return True\n\n    def withdraw(self, amount):\n        if amount > self.balance:\n            return False\n        self.balance -= amount\n        return True\n\n\nclass SavingsAccount(Account):\n    MIN_BALANCE = 1000\n    MAX_WITHDRAWALS = 3\n\n    def __init__(self, balance):\n        \"\"\"Set up the account and the withdrawal counter.\"\"\"\n        super().__init__(balance)\n        self.withdrawals = 0\n\n    def withdraw(self, amount):\n        \"\"\"Refuse if over the limit or below the minimum balance; otherwise use the parent.\"\"\"\n        if self.withdrawals >= self.MAX_WITHDRAWALS:\n            return False                              # too many withdrawals\n        if self.balance - amount < self.MIN_BALANCE:\n            return False                              # would break the minimum\n        ok = super().withdraw(amount)                 # parent does the subtraction\n        if ok:\n            self.withdrawals += 1\n        return ok\n\n\ndef run(opening, ops):\n    \"\"\"Apply ('d'|'w', amount) operations; return (balance, refused count).\"\"\"\n    acc = SavingsAccount(opening)\n    refused = 0\n    for kind, amount in ops:\n        ok = acc.deposit(amount) if kind == \"d\" else acc.withdraw(amount)\n        refused += not ok\n    return acc.balance, refused\n"
+    }
+  ],
+  "vedaHints": [
+    "AttributeError on a parent attribute? Ask me whether your child's __init__ calls super().",
+    "Want to reuse a parent method inside an override? I'll hint at how super() helps.",
+    "Not sure if inheritance fits? Describe the two things and I'll help you check is-a vs has-a.",
+    "Ask me to trace which version of a method runs for a given object."
+  ]
+}

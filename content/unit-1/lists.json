@@ -1,0 +1,360 @@
+{
+  "id": "lists",
+  "unit": 1,
+  "title": "Lists",
+  "hours": 1,
+  "subPoints": [
+    "Accessing lists",
+    "Operations",
+    "Functions and methods",
+    "List comprehension"
+  ],
+  "theory": {
+    "intro": "A **list** is an ordered, changeable collection: a class register, a shopping cart, a cricket team's scores. It can grow and shrink, hold any type of value and be sorted, searched and sliced. Lists are the workhorse data structure of Python, so you'll use them in almost every program you write.",
+    "sections": [
+      {
+        "heading": "Creating and accessing lists",
+        "body": "Write a list with **square brackets** and commas: `marks = [78, 92, 65]`. A list can mix types (`[\"Asha\", 21, True]`) and can even contain other lists. `[]` is an empty list, and `list(\"abc\")` builds `['a', 'b', 'c']` from any iterable.\n\nLists use the same **indexing** and **slicing** as strings: `marks[0]` is the first item, `marks[-1]` the last, and `marks[1:3]` a new list containing items 1 and 2. `len(marks)` gives the number of items, and `in` checks membership.\n\nLooping over a list with `for item in marks:` visits every item in order. Use `enumerate(marks)` when you also need the position.",
+        "code": "marks = [78, 92, 65, 88]\nmarks[0]        # 78\nmarks[-1]       # 88\nmarks[1:3]      # [92, 65]\nlen(marks)      # 4\n92 in marks     # True"
+      },
+      {
+        "heading": "Lists are mutable",
+        "body": "Unlike strings, lists can be **changed in place**:\n\n- replace an item: `marks[0] = 80`\n- replace a slice: `marks[1:3] = [90, 70]`\n- delete: `del marks[0]`\n\nMutability has an important side effect. Assignment does **not** copy a list; it gives the same list a second name:\n\n`a = [1, 2]; b = a; b.append(3)` → now `a` is `[1, 2, 3]` too.\n\nTo get an independent copy, use `a.copy()`, `list(a)` or `a[:]`. These make a **shallow copy**: for a list of lists, the inner lists are still shared, so use `copy.deepcopy()` when you need the inner lists copied as well.",
+        "code": "a = [1, 2, 3]\nb = a           # same list, two names\nc = a.copy()    # independent copy\nb.append(4)\nprint(a)        # [1, 2, 3, 4]\nprint(c)        # [1, 2, 3]"
+      },
+      {
+        "heading": "List methods",
+        "body": "| Method | What it does |\n|---|---|\n| `append(x)` | add one item at the end |\n| `extend(iterable)` | add every item from another list |\n| `insert(i, x)` | insert `x` at position `i` |\n| `remove(x)` | delete the first `x` (ValueError if missing) |\n| `pop(i)` | remove and **return** the item at `i` (last by default) |\n| `index(x)` | position of the first `x` |\n| `count(x)` | how many times `x` appears |\n| `sort()` / `reverse()` | reorder **in place** |\n| `clear()` | remove everything |\n\nMost of these methods change the list and return `None`, so `marks = marks.sort()` throws your list away. Write `marks.sort()` on its own line. Built-ins also work on lists: `sum()`, `min()`, `max()` and `len()`.",
+        "code": "cart = [\"rice\", \"dal\"]\ncart.append(\"ghee\")          # ['rice', 'dal', 'ghee']\ncart.insert(0, \"atta\")       # ['atta', 'rice', 'dal', 'ghee']\ncart.extend([\"salt\", \"oil\"])\nlast = cart.pop()            # 'oil'\ncart.remove(\"dal\")"
+      },
+      {
+        "heading": "sorted() vs .sort()",
+        "body": "Both put items in order, but they differ in an important way:\n\n- `marks.sort()` sorts the list **in place** and returns `None`. The original order is lost.\n- `sorted(marks)` returns a **new sorted list** and leaves the original untouched. It works on any iterable, including tuples, strings and dictionary keys.\n\nBoth accept `reverse=True` for descending order and `key=` for custom ordering: `sorted(names, key=len)` sorts by length, and `sorted(words, key=str.lower)` sorts alphabetically while ignoring case. Python's sort is **stable**: items that compare equal keep their original relative order, which lets you sort by several criteria one after another.",
+        "code": "scores = [45, 12, 88, 67]\nranked = sorted(scores, reverse=True)  # new list [88, 67, 45, 12]\nscores.sort()                          # scores is now [12, 45, 67, 88]\nnames = [\"Ravi\", \"Asha\", \"Lakshmi\"]\nsorted(names, key=len)                 # ['Ravi', 'Asha', 'Lakshmi']"
+      },
+      {
+        "heading": "List comprehensions and nested lists",
+        "body": "A **list comprehension** builds a new list in one readable line:\n\n`[expression for item in iterable if condition]`\n\n`[m + 5 for m in marks]` adds 5 grace marks to everyone, and `[m for m in marks if m >= 35]` keeps only passing marks. It replaces the four-line \"create an empty list, loop, check, append\" pattern, and it's usually faster.\n\nA **nested list** is a list of lists, perfect for tables: `grid = [[1, 2, 3], [4, 5, 6]]`. Access one cell with two indices, `grid[1][2]` (row 1, column 2 → `6`). Loop through it with two nested `for` loops, or flatten it with `[x for row in grid for x in row]`.",
+        "code": "marks = [32, 78, 45, 91]\npassed = [m for m in marks if m >= 35]   # [78, 45, 91]\nsquares = [n * n for n in range(1, 6)]   # [1, 4, 9, 16, 25]\ngrid = [[1, 2, 3], [4, 5, 6]]\ngrid[1][2]                               # 6"
+      }
+    ],
+    "keyPoints": [
+      "Lists are ordered, mutable collections written with `[ ]`.",
+      "Indexing and slicing work just like strings; slicing returns a new list.",
+      "`append` adds one item, `extend` adds many, `insert` adds at a position.",
+      "`pop()` returns the removed item; `remove(x)` deletes by value.",
+      "`.sort()` changes the list and returns `None`; `sorted()` returns a new list.",
+      "`b = a` shares one list; use `a.copy()` (or `deepcopy` for nested lists) to copy.",
+      "List comprehensions `[expr for x in items if cond]` build lists concisely."
+    ],
+    "commonMistakes": [
+      "Writing `marks = marks.sort()`, which sets `marks` to `None`.",
+      "Expecting `b = a` to copy a list; both names now point to the same list.",
+      "Using `append` to add several items and getting a list inside a list; use `extend`.",
+      "Removing items from a list while looping over it, which skips items.",
+      "Creating a grid with `[[0] * 3] * 3`, which repeats the same inner list three times."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Class marks: access, slice and summarise",
+      "code": "marks = [78, 92, 65, 88, 71, 95]\n\nprint(\"First:\", marks[0], \"| Last:\", marks[-1])\nprint(\"Top three entries:\", marks[:3])\nprint(\"Total:\", sum(marks), \"| Average:\", round(sum(marks) / len(marks), 2))\nprint(\"Highest:\", max(marks), \"| Lowest:\", min(marks))\nprint(\"Did anyone score 92?\", 92 in marks)\n\nfor rank, m in enumerate(sorted(marks, reverse=True)[:3], start=1):\n    print(f\"Rank {rank}: {m}\")",
+      "explain": "Indexing and slicing work exactly as with strings. The built-ins `sum`, `max`, `min` and `len` summarise the list in one call each. `sorted(..., reverse=True)` returns a **new** list from highest to lowest; we slice off the top three and number them with `enumerate`. The original `marks` list is unchanged.",
+      "runnable": true,
+      "expectedOutput": "First: 78 | Last: 95\nTop three entries: [78, 92, 65]\nTotal: 489 | Average: 81.5\nHighest: 95 | Lowest: 65\nDid anyone score 92? True\nRank 1: 95\nRank 2: 92\nRank 3: 88"
+    },
+    {
+      "title": "Shopping cart with list methods",
+      "code": "cart = [\"rice\", \"dal\"]\ncart.append(\"ghee\")\ncart.insert(0, \"atta\")\ncart.extend([\"salt\", \"sugar\"])\nprint(\"Cart:\", cart)\n\nremoved = cart.pop()\nprint(\"Removed last item:\", removed)\ncart.remove(\"dal\")\nprint(\"After removing dal:\", cart)\nprint(\"Position of ghee:\", cart.index(\"ghee\"))\ncart.sort()\nprint(\"Sorted cart:\", cart)\nprint(\"Items in cart:\", len(cart))",
+      "explain": "`append` adds one item at the end, `insert(0, ...)` puts one at the front and `extend` adds every item of another list. `pop()` removes the last item **and returns it**, while `remove()` deletes by value. `index()` finds a position, and `sort()` reorders the list in place (alphabetically for strings).",
+      "runnable": true,
+      "expectedOutput": "Cart: ['atta', 'rice', 'dal', 'ghee', 'salt', 'sugar']\nRemoved last item: sugar\nAfter removing dal: ['atta', 'rice', 'ghee', 'salt']\nPosition of ghee: 2\nSorted cart: ['atta', 'ghee', 'rice', 'salt']\nItems in cart: 4"
+    },
+    {
+      "title": "Copying lists: the shared-list trap",
+      "code": "original = [10, 20, 30]\nalias = original          # same list, second name\ncopy_ = original.copy()   # a new, independent list\n\nalias.append(40)\nprint(\"original:\", original)\nprint(\"alias:   \", alias)\nprint(\"copy_:   \", copy_)\nprint(\"alias is original?\", alias is original)\n\nscores = [3, 1, 2]\nresult = scores.sort()\nprint(\"sort() returned:\", result, \"| scores:\", scores)\nprint(\"sorted() returned:\", sorted([3, 1, 2]))",
+      "explain": "`alias = original` doesn't copy anything; both names point to one list, so appending through `alias` also changes `original`. `copy()` creates a separate list that keeps the old values. The last part shows why `x = x.sort()` is a bug: `sort()` works in place and returns `None`, while `sorted()` returns a new list.",
+      "runnable": true,
+      "expectedOutput": "original: [10, 20, 30, 40]\nalias:    [10, 20, 30, 40]\ncopy_:    [10, 20, 30]\nalias is original? True\nsort() returned: None | scores: [1, 2, 3]\nsorted() returned: [1, 2, 3]"
+    },
+    {
+      "title": "List comprehensions and a marks table",
+      "code": "marks = [32, 78, 45, 91, 28, 66]\nwith_grace = [m + 5 for m in marks]\npassed = [m for m in marks if m >= 35]\nprint(\"With 5 grace marks:\", with_grace)\nprint(\"Passed:\", passed, \"->\", len(passed), \"students\")\n\ntable = [\n    [\"Asha\", 88, 92],\n    [\"Ravi\", 75, 81],\n    [\"Meena\", 93, 89],\n]\nfor name, maths, science in table:\n    print(f\"{name:<6} total = {maths + science}\")\nprint(\"Ravi's science mark:\", table[1][2])",
+      "explain": "The first comprehension transforms every item, and the second keeps only the items that pass the `if`. `table` is a nested list: each row is itself a list, so `table[1][2]` means row 1 (Ravi), column 2 (science). Unpacking `name, maths, science` in the `for` line names each column.",
+      "runnable": true,
+      "expectedOutput": "With 5 grace marks: [37, 83, 50, 96, 33, 71]\nPassed: [78, 45, 91, 66] -> 4 students\nAsha   total = 180\nRavi   total = 156\nMeena  total = 182\nRavi's science mark: 81"
+    }
+  ],
+  "practice": [
+    {
+      "type": "mcq",
+      "q": "What is the difference between `append([4, 5])` and `extend([4, 5])` on `nums = [1, 2, 3]`?",
+      "options": [
+        "append adds one nested list; extend adds 4 and 5 separately",
+        "They do exactly the same thing",
+        "append adds 4 and 5 separately; extend adds a nested list",
+        "extend raises an error with a list"
+      ],
+      "answer": "append adds one nested list; extend adds 4 and 5 separately",
+      "explain": "`append` adds its argument as a single item, giving `[1, 2, 3, [4, 5]]`. `extend` adds each item, giving `[1, 2, 3, 4, 5]`."
+    },
+    {
+      "type": "mcq",
+      "q": "After `a = [1, 2]` and `b = a` and `b.append(3)`, what is `a`?",
+      "options": [
+        "[1, 2, 3]",
+        "[1, 2]",
+        "[3]",
+        "An error"
+      ],
+      "answer": "[1, 2, 3]",
+      "explain": "`b = a` gives the same list a second name, so changes made through `b` are visible through `a`."
+    },
+    {
+      "type": "mcq",
+      "q": "What does `nums.sort()` return?",
+      "options": [
+        "None",
+        "The sorted list",
+        "A new sorted copy",
+        "True"
+      ],
+      "answer": "None",
+      "explain": "`list.sort()` sorts in place and returns `None`. Use `sorted(nums)` if you need a returned list."
+    },
+    {
+      "type": "mcq",
+      "q": "Which expression gives `[2, 4, 6, 8, 10]`?",
+      "options": [
+        "[n * 2 for n in range(1, 6)]",
+        "[n * 2 for n in range(5)]",
+        "[n for n in range(2, 10, 2)]",
+        "list(range(2, 10))"
+      ],
+      "answer": "[n * 2 for n in range(1, 6)]",
+      "explain": "`range(1, 6)` gives 1 to 5, and doubling each gives 2 to 10. `range(5)` would start at 0, and `range(2, 10, 2)` stops before 10."
+    },
+    {
+      "type": "output",
+      "q": "What is printed?",
+      "code": "nums = [5, 3, 8]\nnums.insert(1, 7)\nlast = nums.pop()\nprint(nums, last)",
+      "explain": "`insert(1, 7)` gives `[5, 7, 3, 8]`. `pop()` removes and returns the last item, 8, leaving `[5, 7, 3]`.",
+      "answer": "[5, 7, 3] 8"
+    },
+    {
+      "type": "output",
+      "q": "What is the output?",
+      "code": "grid = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\ndiagonal = [grid[i][i] for i in range(3)]\nprint(diagonal, grid[2][0])",
+      "explain": "The comprehension picks `grid[0][0]`, `grid[1][1]` and `grid[2][2]`: 1, 5 and 9. `grid[2][0]` is the first item of the last row, 7.",
+      "answer": "[1, 5, 9] 7"
+    },
+    {
+      "type": "output",
+      "q": "What does this print?",
+      "code": "letters = [\"d\", \"a\", \"c\", \"b\"]\nnew = sorted(letters)\nletters.reverse()\nprint(new, letters)",
+      "explain": "`sorted()` returns a new alphabetical list. `reverse()` flips the original in place, so it becomes `['b', 'c', 'a', 'd']`.",
+      "answer": "['a', 'b', 'c', 'd'] ['b', 'c', 'a', 'd']"
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the method that adds `\"pen\"` to the end of the list.",
+      "code": "bag = [\"book\", \"box\"]\nbag.____(\"pen\")\nprint(bag)",
+      "answer": "append",
+      "explain": "`append(x)` adds a single item to the end of a list, in place."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the comprehension condition so only even numbers are kept.",
+      "code": "nums = [3, 8, 11, 14, 20]\nevens = [n for n in nums if ____]\nprint(evens)",
+      "answer": "n % 2 == 0",
+      "explain": "The `if` part of a comprehension filters items; `n % 2 == 0` is true only for even numbers."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the method that makes an independent copy, so `backup` keeps the old values.",
+      "code": "scores = [10, 20]\nbackup = scores.____()\nscores.append(30)\nprint(backup)",
+      "answer": "copy",
+      "explain": "`copy()` creates a new list with the same items. Appending to `scores` afterwards doesn't affect `backup`."
+    }
+  ],
+  "interview": [
+    {
+      "level": "basic",
+      "q": "What is the difference between a list and a tuple?",
+      "a": "| List | Tuple |\n|---|---|\n| mutable (can change) | immutable |\n| `[1, 2, 3]` | `(1, 2, 3)` |\n| many methods (`append`, `sort`, ...) | only `count` and `index` |\n| not hashable | hashable if its items are, so usable as a dict key |\n| slightly more memory | lighter and a little faster |\n\nUse a list for a collection that changes (a cart) and a tuple for a fixed record (coordinates, an RGB colour).\n\n💡 Interview tip: always mention \"tuple can be a dictionary key\"; it's the practical difference interviewers look for."
+    },
+    {
+      "level": "basic",
+      "q": "What is the difference between `append()` and `extend()`?",
+      "a": "`append(x)` adds `x` as **one** item, even if `x` is a list. `extend(iterable)` adds **each element** of the iterable:\n\n```python\na = [1, 2]\na.append([3, 4])   # [1, 2, [3, 4]]\nb = [1, 2]\nb.extend([3, 4])   # [1, 2, 3, 4]\n```\n\n`a += [3, 4]` behaves like `extend`. Both methods change the list in place and return `None`.\n\n💡 Interview tip: show the nested-list result of `append`; it makes the difference instantly clear."
+    },
+    {
+      "level": "basic",
+      "q": "How do you remove items from a list?",
+      "a": "- `remove(x)`: deletes the first occurrence of the **value** x (ValueError if missing).\n- `pop(i)`: removes the item at **index** i and returns it; `pop()` takes the last item.\n- `del lst[i]` or `del lst[a:b]`: deletes by index or slice; returns nothing.\n- `clear()`: empties the whole list.\n- To remove **all** matches, build a new list: `[x for x in lst if x != value]`.\n\n💡 Interview tip: mention that `pop()` from the end is O(1) but `pop(0)` is O(n); use `collections.deque` for queues."
+    },
+    {
+      "level": "basic",
+      "q": "What is a list comprehension?",
+      "a": "A concise way to create a list from an iterable:\n\n```python\nsquares = [n * n for n in range(1, 6)]   # [1, 4, 9, 16, 25]\npassed = [m for m in marks if m >= 35]\n```\n\nThe structure is `[expression for item in iterable if condition]`. It's more readable and usually faster than a loop with `append`. Similar syntax creates sets `{...}`, dictionaries `{k: v ...}` and generators `(...)`.\n\n💡 Interview tip: add \"don't use comprehensions for side effects like printing\"; use a normal loop for those."
+    },
+    {
+      "level": "intermediate",
+      "q": "What is the difference between `sort()` and `sorted()`?",
+      "a": "- `list.sort()` sorts **in place**, works only on lists and returns `None`.\n- `sorted(iterable)` returns a **new list**, works on any iterable and leaves the original unchanged.\n\nBoth accept `key=` and `reverse=True` and use the same stable algorithm (Timsort, O(n log n)).\n\n```python\nstudents = [(\"Asha\", 88), (\"Ravi\", 92)]\nsorted(students, key=lambda s: s[1], reverse=True)\n```\n\n💡 Interview tip: mention stability; it lets you sort by a secondary key first and then by the primary key."
+    },
+    {
+      "level": "intermediate",
+      "q": "Explain shallow copy vs deep copy for lists.",
+      "a": "A **shallow copy** (`lst.copy()`, `lst[:]`, `list(lst)`) creates a new outer list, but the inner objects are **shared**. A **deep copy** (`copy.deepcopy(lst)`) recursively copies everything.\n\n```python\nimport copy\na = [[1, 2], [3, 4]]\ns = a.copy()\nd = copy.deepcopy(a)\na[0].append(99)\n# s[0] is [1, 2, 99]   (shared inner list)\n# d[0] is [1, 2]       (independent)\n```\n\nFor flat lists of numbers or strings, a shallow copy is enough.\n\n💡 Interview tip: draw the boxes and arrows; visualising shared inner lists convinces interviewers."
+    },
+    {
+      "level": "intermediate",
+      "q": "Why does `[[0] * 3] * 3` create a buggy grid?",
+      "a": "`[0] * 3` creates one inner list, and `* 3` repeats **references** to that same list three times. Changing one row changes all of them:\n\n```python\ngrid = [[0] * 3] * 3\ngrid[0][0] = 1\n# [[1, 0, 0], [1, 0, 0], [1, 0, 0]]\n```\n\nUse a comprehension so each row is a new list: `grid = [[0] * 3 for _ in range(3)]`.\n\n💡 Interview tip: explain that `*` copies references, not objects; that one sentence shows real understanding."
+    },
+    {
+      "level": "intermediate",
+      "q": "How do you remove duplicates from a list while keeping the order?",
+      "a": "`set(lst)` removes duplicates but loses the order. To keep the first occurrence of each item in order:\n\n```python\nitems = [3, 1, 3, 2, 1]\nunique = list(dict.fromkeys(items))   # [3, 1, 2]\n```\n\nThis works because dictionaries keep insertion order (Python 3.7+). A manual alternative uses a `seen` set inside a loop. Both are O(n).\n\n💡 Interview tip: mention why `dict.fromkeys` works (ordered dicts); it shows you know a modern Python guarantee."
+    },
+    {
+      "level": "advanced",
+      "q": "How are Python lists implemented, and what are the time complexities?",
+      "a": "A CPython list is a **dynamic array** of pointers to objects. It over-allocates spare capacity, so `append` is **amortised O(1)**.\n\n| Operation | Cost |\n|---|---|\n| index `lst[i]`, `len`, `append`, `pop()` | O(1) |\n| `insert(0, x)`, `pop(0)`, `remove`, `x in lst` | O(n) |\n| slice of length k | O(k) |\n| `sort` | O(n log n) |\n\nFor frequent adds and removes at the front, use `collections.deque`; for fast membership tests, use a `set`.\n\n💡 Interview tip: the words \"dynamic array\" and \"amortised O(1) append\" are exactly what interviewers listen for."
+    },
+    {
+      "level": "advanced",
+      "q": "Why shouldn't you use a mutable default argument like `def add(item, lst=[]):`?",
+      "a": "Default values are evaluated **once**, when the function is defined. The same list is reused on every call, so it keeps growing:\n\n```python\ndef add(item, lst=[]):\n    lst.append(item)\n    return lst\nadd(1)   # [1]\nadd(2)   # [1, 2]  surprise!\n```\n\nThe fix is to use `None` as the default and create a new list inside:\n\n```python\ndef add(item, lst=None):\n    if lst is None:\n        lst = []\n    lst.append(item)\n    return lst\n```\n\n💡 Interview tip: this is one of the most frequently asked Python gotchas; explain *why* (evaluated once at definition time)."
+    }
+  ],
+  "coding": [
+    {
+      "id": "list-second-largest",
+      "title": "Second largest number",
+      "difficulty": "easy",
+      "statement": "Write `second_largest(nums)` that returns the second largest **distinct** value in the list. If there isn't one (fewer than two distinct values), return `None`.\n\n**Example:** `second_largest([45, 88, 67, 88, 12])` returns `67`.",
+      "functionName": "second_largest",
+      "starter": "def second_largest(nums):\n    \"\"\"Return the second largest distinct value, or None.\"\"\"\n    return max(nums)\n",
+      "tests": [
+        {
+          "input": "([45, 88, 67, 88, 12],)",
+          "output": "67",
+          "hidden": false
+        },
+        {
+          "input": "([5, 5, 5],)",
+          "output": "None",
+          "hidden": false
+        },
+        {
+          "input": "([],)",
+          "output": "None",
+          "hidden": true
+        },
+        {
+          "input": "([-3, -1, -2],)",
+          "output": "-2",
+          "hidden": true
+        },
+        {
+          "input": "([10, 20],)",
+          "output": "10",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Remove duplicates with `set()`, then sort the result.",
+        "If the set has fewer than 2 values, return `None`; otherwise take the second item from the end."
+      ],
+      "solution": "def second_largest(nums):\n    \"\"\"Return the second largest distinct value, or None.\"\"\"\n    unique = sorted(set(nums))   # distinct values, smallest first\n    if len(unique) < 2:\n        return None\n    return unique[-2]            # second from the end\n"
+    },
+    {
+      "id": "list-chunks",
+      "title": "Split into chunks",
+      "difficulty": "medium",
+      "statement": "Write `chunks(items, size)` that splits a list into consecutive sub-lists of length `size`. The last chunk may be shorter.\n\n**Example:** `chunks([1, 2, 3, 4, 5], 2)` returns `[[1, 2], [3, 4], [5]]`.",
+      "functionName": "chunks",
+      "starter": "def chunks(items, size):\n    \"\"\"Split items into lists of at most `size` elements.\"\"\"\n    return [items]\n",
+      "tests": [
+        {
+          "input": "([1, 2, 3, 4, 5], 2)",
+          "output": "[[1, 2], [3, 4], [5]]",
+          "hidden": false
+        },
+        {
+          "input": "(['a', 'b', 'c'], 3)",
+          "output": "[['a', 'b', 'c']]",
+          "hidden": false
+        },
+        {
+          "input": "([], 4)",
+          "output": "[]",
+          "hidden": true
+        },
+        {
+          "input": "([1, 2, 3], 5)",
+          "output": "[[1, 2, 3]]",
+          "hidden": true
+        },
+        {
+          "input": "([1, 2, 3, 4, 5, 6, 7], 3)",
+          "output": "[[1, 2, 3], [4, 5, 6], [7]]",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "`range(0, len(items), size)` gives the start index of each chunk.",
+        "Slice `items[i:i + size]` for each start index; a comprehension does it in one line."
+      ],
+      "solution": "def chunks(items, size):\n    \"\"\"Split items into lists of at most `size` elements.\"\"\"\n    # each i is the start of a chunk: 0, size, 2*size, ...\n    return [items[i:i + size] for i in range(0, len(items), size)]\n"
+    },
+    {
+      "id": "list-rotate",
+      "title": "Rotate a list",
+      "difficulty": "hard",
+      "statement": "Write `rotate(items, k)` that returns a **new** list rotated to the **right** by `k` positions. `k` may be larger than the length, or negative (rotate left). Don't change the original list.\n\n**Examples:**\n- `rotate([1, 2, 3, 4, 5], 2)` returns `[4, 5, 1, 2, 3]`\n- `rotate([1, 2, 3, 4, 5], -1)` returns `[2, 3, 4, 5, 1]`",
+      "functionName": "rotate",
+      "starter": "def rotate(items, k):\n    \"\"\"Return a new list rotated right by k positions.\"\"\"\n    return items\n",
+      "tests": [
+        {
+          "input": "([1, 2, 3, 4, 5], 2)",
+          "output": "[4, 5, 1, 2, 3]",
+          "hidden": false
+        },
+        {
+          "input": "([1, 2, 3, 4, 5], -1)",
+          "output": "[2, 3, 4, 5, 1]",
+          "hidden": false
+        },
+        {
+          "input": "([], 3)",
+          "output": "[]",
+          "hidden": true
+        },
+        {
+          "input": "([7, 8, 9], 7)",
+          "output": "[9, 7, 8]",
+          "hidden": true
+        },
+        {
+          "input": "(['a', 'b'], 0)",
+          "output": "['a', 'b']",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Rotating by the list's length gives the same list, so use `k % len(items)` (and handle an empty list first).",
+        "A right rotation by k is `items[-k:] + items[:-k]`; be careful when k is 0."
+      ],
+      "solution": "def rotate(items, k):\n    \"\"\"Return a new list rotated right by k positions.\"\"\"\n    if not items:\n        return []\n    k %= len(items)              # handles big and negative k\n    if k == 0:\n        return items[:]          # a copy, never the same list\n    return items[-k:] + items[:-k]\n"
+    }
+  ],
+  "vedaHints": [
+    "Did `sort()` give you None? Ask me why, and how `sorted()` differs.",
+    "Changed one list and another changed too? Ask me about aliasing and copies.",
+    "Want to turn a loop into a list comprehension? Paste it and I'll guide you step by step.",
+    "Not sure whether you need append or extend? Tell me what you're adding and I'll hint."
+  ]
+}

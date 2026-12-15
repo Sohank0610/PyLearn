@@ -1,40 +1,64 @@
 """
 PyLearn - Unit I: Introduction to Python
 Topic 6: String manipulation
-Sub-points: accessing strings (index, slice), basic operations, methods, f-strings
+Sub-points: Accessing strings, Basic operations, String methods, f-strings
 How to run: python 06_strings.py
+These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/1/strings).
 """
 
-# Example 1: Indexing and slicing
-print("--- Example 1: Index and slice ---")
-s = "PyLearn"
-print(s[0], s[-1])
-print(s[0:2], s[2:])
-print(s[::-1])
+# Example 1: Indexing and slicing a train number
+print("--- Example 1: Indexing and slicing a train number ---")
+train = "12951-MUMBAI RAJDHANI"
 
-# Example 2: Operations
-print("--- Example 2: Operations ---")
-first, last = "Virat", "Kohli"
-full = first + " " + last
-print(full)
-print("-" * 10)
-print(len(full), "Kohli" in full)
+print("First character:", train[0])
+print("Last character:", train[-1])
+print("Train number:", train[:5])
+print("Train name:", train[6:])
+print("Last 8 characters:", train[-8:])
+print("Every 3rd character:", train[::3])
+print("Length:", len(train))
 
-# Example 3: Methods
-print("--- Example 3: Methods ---")
-msg = "  Happy Diwali, Happy New Year  "
-print(msg.strip())
-print(msg.strip().upper())
-print(msg.count("Happy"))
-print(msg.strip().replace("Happy", "Joyful"))
-print(msg.split(","))
-print("-".join(["2026", "12", "14"]))
+# Example 2: Cleaning and formatting user input
+print("--- Example 2: Cleaning and formatting user input ---")
+raw_name = "   aRJun   mEHTA  "
+raw_email = " Arjun.Mehta@Example.COM "
 
-# Example 4: Palindrome check and f-strings
-print("--- Example 4: Palindrome ---")
-def is_palindrome(word):
-    clean = word.lower().replace(" ", "")
-    return clean == clean[::-1]
+name = raw_name.strip().title()
+email = raw_email.strip().lower()
+print(f"Name: '{name}'")
+print(f"Email: '{email}'")
+print("Gmail user?", email.endswith("@gmail.com"))
+print("Position of @:", email.find("@"))
+print("Username:", email[:email.find("@")])
+print("Shouting:", name.upper().replace(" ", "_"))
 
-for w in ("Madam", "Nitin", "Python"):
-    print(f"{w!r:10} palindrome? {is_palindrome(w)}")
+# Example 3: split, join and count: word statistics
+print("--- Example 3: split, join and count: word statistics ---")
+sentence = "India won the match and India won the series"
+
+words = sentence.split()
+print("Words:", words)
+print("Number of words:", len(words))
+print("'India' appears", sentence.count("India"), "times")
+print("Joined with dashes:", "-".join(words[:4]))
+
+csv_line = "Asha,21,Pune,BCA"
+name, age, city, course = csv_line.split(",")
+print(f"{name} ({age}) studies {course} in {city}")
+
+# Example 4: Palindrome check and an f-string bill
+print("--- Example 4: Palindrome check and an f-string bill ---")
+def is_palindrome(text):
+    cleaned = text.replace(" ", "").lower()
+    return cleaned == cleaned[::-1]
+
+for t in ["Madam", "Never odd or even", "Python"]:
+    print(f"{t!r:22} palindrome? {is_palindrome(t)}")
+
+items = [("Notebook", 3, 45.0), ("Pen", 10, 12.5), ("Geometry box", 1, 249.0)]
+total = 0
+for name, qty, price in items:
+    line = qty * price
+    total += line
+    print(f"{name:<14}{qty:>3} x {price:>7.2f} = {line:>8.2f}")
+print(f"{'TOTAL':<14}{total:>24,.2f}")

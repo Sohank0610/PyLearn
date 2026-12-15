@@ -1,41 +1,57 @@
 """
 PyLearn - Unit I: Introduction to Python
 Topic 1: Features of Python, setting up path, basic syntax
-Sub-points: features, PATH setup, REPL vs script, comments, indentation, print(), keywords
+Sub-points: Features of Python, Setting up PATH, Basic syntax, print() and comments
 How to run: python 01_features_setup_syntax.py
+These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/1/features-setup-syntax).
 """
-import keyword
-import sys
 
-# Example 1: Hello, Python (print and comments)
-print("--- Example 1: Hello ---")
-print("Namaste, PyLearn!")  # a single-line comment
-print("Python version:", sys.version.split()[0])
+# Example 1: Your first program
+print("--- Example 1: Your first program ---")
+# print() shows text on the screen
+print("Namaste! Welcome to PyLearn.")
+print("Python is fun", "and easy")      # commas add a space
+print("Price:", 499, "rupees")           # numbers and text together
+print("2026", "01", "26", sep="-")       # sep changes the separator
+print()                                  # an empty line
+print("Done!")
 
-# Example 2: Indentation defines blocks (no braces)
-print("--- Example 2: Indentation ---")
+# Example 2: Dynamic typing in action
+print("--- Example 2: Dynamic typing in action ---")
+score = 98                # Python sees a whole number
+print(score, type(score))
+
+score = 98.5              # same name, now a decimal
+print(score, type(score))
+
+score = "ninety-eight"    # and now text
+print(score, type(score))
+
+is_topper = True
+print(is_topper, type(is_topper))
+
+# Example 3: Indentation decides the block
+print("--- Example 3: Indentation decides the block ---")
 marks = 72
-if marks >= 40:
-    print("Pass")       # indented = inside the if block
-    print("Well done")
-print("Block over")     # back to the left = outside
 
-# Example 3: Keywords and identifiers
-print("--- Example 3: Keywords ---")
+if marks >= 35:
+    print("Result: Pass")         # inside the if-block
+    print("Well done!")           # also inside
+print("Report printed.")          # outside: always runs
+
+if marks >= 90:
+    print("Grade: O")             # skipped, condition is False
+print("End of report")
+
+# Example 4: Keywords and valid identifiers
+print("--- Example 4: Keywords and valid identifiers ---")
+import keyword
+
 print("Number of keywords:", len(keyword.kwlist))
-print("Is 'for' a keyword?", keyword.iskeyword("for"))
-print("Is 'total_marks' a valid identifier?", "total_marks".isidentifier())
-print("Is '2nd_place' a valid identifier?", "2nd_place".isidentifier())
+print("First five:", keyword.kwlist[:5])
 
-# Example 4: Dynamic typing - same name, different types
-print("--- Example 4: Dynamic typing ---")
-x = 10
-print(x, type(x).__name__)
-x = "ten"
-print(x, type(x).__name__)
+for word in ["class", "marks", "for", "total_marks"]:
+    print(word, "-> keyword?", keyword.iskeyword(word))
 
-# Setting up PATH on Windows (read, don't run):
-#   1. Install from python.org and tick "Add python.exe to PATH".
-#   2. Open a new terminal and type:  python --version
-#   3. If it fails: Settings > System > About > Advanced system settings >
-#      Environment Variables > Path > add C:\Users\<you>\AppData\Local\Programs\Python\Python312\
+for name in ["total_marks", "2student", "_count", "price-in-rs"]:
+    print(name, "-> valid identifier?", name.isidentifier())

@@ -1,0 +1,354 @@
+{
+  "id": "tuples",
+  "unit": 1,
+  "title": "Tuples",
+  "hours": 1,
+  "subPoints": [
+    "Accessing tuples",
+    "Operations",
+    "Functions and methods",
+    "Packing and unpacking"
+  ],
+  "theory": {
+    "intro": "A **tuple** is an ordered collection that **cannot be changed** after it's created. Use it for fixed records: a date `(26, 1, 1950)`, GPS coordinates, an RGB colour or a student's `(name, roll, marks)`. Tuples are lighter than lists, safe to share, and they let functions return several values at once.",
+    "sections": [
+      {
+        "heading": "Creating tuples",
+        "body": "Write a tuple with **parentheses** and commas: `point = (3, 4)`. Strictly speaking it's the **comma** that makes a tuple, so `point = 3, 4` works too.\n\nTwo special cases:\n\n- **Empty tuple**: `()` or `tuple()`.\n- **One element**: you need a trailing comma, `(5,)`. Without it, `(5)` is just the number 5 in brackets, an `int`.\n\n`tuple(iterable)` converts a list or a string: `tuple(\"abc\")` gives `('a', 'b', 'c')`. A tuple can hold mixed types and even lists, though a tuple containing a list isn't fully frozen, because the list inside can still change.",
+        "code": "empty = ()\nsingle = (5,)        # tuple with one item\nnot_tuple = (5)      # just the int 5\nstudent = (\"Asha\", 101, 88.5)\nrgb = 255, 128, 0    # parentheses are optional"
+      },
+      {
+        "heading": "Accessing items and immutability",
+        "body": "Tuples support everything that *reads* a sequence: indexing (`t[0]`, `t[-1]`), slicing (`t[1:3]` returns a new tuple), `len()`, `in`, looping, `min()`, `max()` and `sum()`. `+` joins tuples and `*` repeats them, always producing a **new** tuple.\n\nWhat tuples **don't** allow is change: `t[0] = 9`, `t.append(...)` and `del t[0]` all fail with a `TypeError` or `AttributeError`. To \"update\" a tuple, build a new one, for example `t = t[:1] + (9,) + t[2:]`, or convert it to a list, change it and convert it back.\n\nImmutability is a feature: data that shouldn't change, such as a date of birth, can't be modified by accident anywhere in the program.",
+        "code": "dob = (15, 8, 1947)\ndob[0]           # 15\ndob[1:]          # (8, 1947)\n# dob[0] = 16    -> TypeError\nnew = (16,) + dob[1:]   # (16, 8, 1947)"
+      },
+      {
+        "heading": "Packing and unpacking",
+        "body": "**Packing** puts several values into one tuple: `record = \"Ravi\", 21, \"Pune\"`. **Unpacking** does the reverse, assigning each item to its own variable in one line:\n\n`name, age, city = record`\n\nThe number of variables must match the number of items, or you get a `ValueError`. Two handy extras:\n\n- **Star unpacking** collects the rest: `first, *rest = (1, 2, 3, 4)` gives `first = 1` and `rest = [2, 3, 4]`.\n- Use `_` for values you don't need: `name, _, city = record`.\n\nSwapping two variables, `a, b = b, a`, is packing and unpacking working together. Unpacking also works in `for` loops: `for name, marks in pairs:`.",
+        "code": "record = \"Ravi\", 21, \"Pune\"     # packing\nname, age, city = record        # unpacking\nfirst, *rest = (10, 20, 30, 40) # first=10, rest=[20, 30, 40]\na, b = 1, 2\na, b = b, a                     # swap"
+      },
+      {
+        "heading": "Methods and returning multiple values",
+        "body": "Because they can't change, tuples have only two methods:\n\n- `count(x)`: how many times `x` appears\n- `index(x)`: position of the first `x` (ValueError if missing)\n\nThe most common everyday use of tuples is **returning several values from a function**. `return total, average` actually returns one tuple, and the caller unpacks it:\n\n`total, avg = summary(marks)`\n\nBuilt-ins do this too: `divmod(17, 5)` returns `(3, 2)`, and `enumerate()` and `zip()` produce tuples in loops. Tuples can also be **dictionary keys** (lists can't), for example `{(19.07, 72.87): \"Mumbai\"}`.",
+        "code": "def summary(marks):\n    total = sum(marks)\n    return total, total / len(marks)   # returns a tuple\n\ntotal, avg = summary([70, 80, 90])\nq, r = divmod(17, 5)                   # (3, 2)\n(1, 2, 2, 3).count(2)                  # 2"
+      }
+    ],
+    "keyPoints": [
+      "Tuples are ordered and immutable, written with `( )` and commas.",
+      "A one-item tuple needs a trailing comma: `(5,)`.",
+      "Indexing, slicing, `len`, `in` and loops work just like lists.",
+      "Unpacking assigns items to variables: `name, age = (\"Asha\", 21)`.",
+      "`*rest` in unpacking collects the remaining items into a list.",
+      "Functions return multiple values as a tuple; the caller unpacks it.",
+      "Tuples have only `count()` and `index()`, and can be dictionary keys."
+    ],
+    "commonMistakes": [
+      "Writing `(5)` and expecting a tuple; it's just the int 5. Use `(5,)`.",
+      "Trying `t.append(x)` or `t[0] = x`; tuples can't change.",
+      "Unpacking with the wrong number of variables, which raises `ValueError`.",
+      "Assuming a tuple containing a list is fully frozen; the inner list can still change."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Creating and reading tuples",
+      "code": "republic_day = (26, 1, 1950)\nsingle = (\"only\",)\nnot_a_tuple = (\"only\")\n\nprint(\"Day:\", republic_day[0], \"| Year:\", republic_day[-1])\nprint(\"Month and year:\", republic_day[1:])\nprint(\"Length:\", len(republic_day))\nprint(type(single).__name__, type(not_a_tuple).__name__)\nprint(\"Joined:\", republic_day + (11, 0))\nprint(\"1950 in tuple?\", 1950 in republic_day)",
+      "explain": "Reading works exactly as with lists: indexing, negative indexing, slicing (which returns a new tuple) and `len`. The trailing comma in `(\"only\",)` makes a real tuple, while `(\"only\")` is just a string in brackets. `+` creates a new, longer tuple; the original is unchanged.",
+      "runnable": true,
+      "expectedOutput": "Day: 26 | Year: 1950\nMonth and year: (1, 1950)\nLength: 3\ntuple str\nJoined: (26, 1, 1950, 11, 0)\n1950 in tuple? True"
+    },
+    {
+      "title": "Immutability: tuples can't change",
+      "code": "coords = (19.07, 72.87)       # Mumbai latitude, longitude\n\ntry:\n    coords[0] = 28.61\nexcept TypeError as err:\n    print(\"Error:\", err)\n\nupdated = (28.61,) + coords[1:]   # build a new tuple instead\nprint(\"Original:\", coords)\nprint(\"Updated: \", updated)\n\nas_list = list(coords)\nas_list.append(10.5)\nprint(\"Via a list:\", tuple(as_list))",
+      "explain": "Assigning to `coords[0]` raises a `TypeError`, which we catch to show the message. To get a modified version we build a **new** tuple from pieces, or convert to a list, change it and convert back with `tuple()`. The original `coords` stays exactly as it was.",
+      "runnable": true,
+      "expectedOutput": "Error: 'tuple' object does not support item assignment\nOriginal: (19.07, 72.87)\nUpdated:  (28.61, 72.87)\nVia a list: (19.07, 72.87, 10.5)"
+    },
+    {
+      "title": "Packing, unpacking and swapping",
+      "code": "student = \"Meena\", 102, \"BCA\", 91.5      # packing\nname, roll, course, marks = student     # unpacking\nprint(f\"{name} (roll {roll}) - {course}: {marks}\")\n\ntopper, *others = (\"Asha\", \"Ravi\", \"Kabir\", \"Zoya\")\nprint(\"Topper:\", topper, \"| Others:\", others)\n\na, b = 5, 9\na, b = b, a\nprint(\"After swap: a =\", a, \", b =\", b)\n\nfor city, temp in [(\"Delhi\", 41), (\"Shimla\", 22)]:\n    print(f\"{city}: {temp} degrees C\")",
+      "explain": "Listing values with commas packs them into a tuple, and putting several names on the left unpacks it. `*others` gathers every remaining item into a list. The swap `a, b = b, a` builds a tuple `(9, 5)` and unpacks it straight back. Unpacking also works in the `for` line, naming each part of every pair.",
+      "runnable": true,
+      "expectedOutput": "Meena (roll 102) - BCA: 91.5\nTopper: Asha | Others: ['Ravi', 'Kabir', 'Zoya']\nAfter swap: a = 9 , b = 5\nDelhi: 41 degrees C\nShimla: 22 degrees C"
+    },
+    {
+      "title": "Returning multiple values from a function",
+      "code": "def marks_report(marks):\n    highest = max(marks)\n    lowest = min(marks)\n    average = round(sum(marks) / len(marks), 1)\n    return highest, lowest, average     # one tuple\n\nresult = marks_report([72, 88, 95, 61, 79])\nprint(\"Returned:\", result, type(result).__name__)\n\nhi, lo, avg = marks_report([72, 88, 95, 61, 79])\nprint(f\"Highest {hi}, lowest {lo}, average {avg}\")\n\nhours, minutes = divmod(200, 60)\nprint(f\"200 minutes = {hours} h {minutes} min\")\nprint(\"Count of 88:\", (88, 72, 88).count(88))",
+      "explain": "`return highest, lowest, average` packs three values into a single tuple. The caller can keep the tuple or unpack it straight into three variables. The built-in `divmod` returns a `(quotient, remainder)` tuple in the same way, and `count()` is one of the two tuple methods.",
+      "runnable": true,
+      "expectedOutput": "Returned: (95, 61, 79.0) tuple\nHighest 95, lowest 61, average 79.0\n200 minutes = 3 h 20 min\nCount of 88: 2"
+    }
+  ],
+  "practice": [
+    {
+      "type": "mcq",
+      "q": "Which of these creates a tuple with one element?",
+      "options": [
+        "(7,)",
+        "(7)",
+        "[7]",
+        "tuple(7)"
+      ],
+      "answer": "(7,)",
+      "explain": "The trailing comma makes it a tuple. `(7)` is just the int 7, `[7]` is a list, and `tuple(7)` fails because 7 isn't iterable."
+    },
+    {
+      "type": "mcq",
+      "q": "What happens when you run `t = (1, 2, 3); t[1] = 5`?",
+      "options": [
+        "TypeError",
+        "t becomes (1, 5, 3)",
+        "t becomes (5, 2, 3)",
+        "Nothing happens"
+      ],
+      "answer": "TypeError",
+      "explain": "Tuples are immutable, so item assignment raises a `TypeError`: 'tuple' object does not support item assignment."
+    },
+    {
+      "type": "mcq",
+      "q": "Why can a tuple be used as a dictionary key but a list can't?",
+      "options": [
+        "Tuples are immutable and hashable",
+        "Tuples are faster to print",
+        "Lists can't hold numbers",
+        "Dictionaries only accept strings"
+      ],
+      "answer": "Tuples are immutable and hashable",
+      "explain": "Dictionary keys must be hashable, and their hash must never change. Lists can change, so they aren't hashable."
+    },
+    {
+      "type": "mcq",
+      "q": "After `first, *rest = (4, 5, 6, 7)`, what is `rest`?",
+      "options": [
+        "[5, 6, 7]",
+        "(5, 6, 7)",
+        "7",
+        "[4, 5, 6]"
+      ],
+      "answer": "[5, 6, 7]",
+      "explain": "Star unpacking always collects the remaining items into a **list**, even when unpacking a tuple."
+    },
+    {
+      "type": "output",
+      "q": "What is printed?",
+      "code": "t = (10, 20, 30, 40)\nprint(t[1:3], t[-1], len(t * 2))",
+      "explain": "The slice gives a new tuple `(20, 30)`, the last item is 40, and `t * 2` repeats the tuple, giving 8 items.",
+      "answer": "(20, 30) 40 8"
+    },
+    {
+      "type": "output",
+      "q": "What is the output?",
+      "code": "def min_max(nums):\n    return min(nums), max(nums)\n\nlow, high = min_max([7, 2, 9, 4])\nprint(high - low)",
+      "explain": "The function returns the tuple `(2, 9)`, which is unpacked into `low` and `high`. `9 - 2` is 7.",
+      "answer": "7"
+    },
+    {
+      "type": "output",
+      "q": "What does this print?",
+      "code": "record = (\"Kabir\", [70, 80])\nrecord[1].append(90)\nprint(record)",
+      "explain": "The tuple itself can't change, but the list inside it is still mutable, so `append` adds 90 to it.",
+      "answer": "('Kabir', [70, 80, 90])"
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the blank so the values are unpacked into three variables.",
+      "code": "dob = (2, 10, 1869)\n____ = dob\nprint(day, month, year)",
+      "answer": "day, month, year",
+      "explain": "Listing three names on the left unpacks the three items of the tuple, one into each variable."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the tuple method that finds the position of `\"Dosa\"`.",
+      "code": "menu = (\"Idli\", \"Dosa\", \"Vada\")\nprint(menu.____(\"Dosa\"))",
+      "answer": "index",
+      "explain": "`index(x)` returns the position of the first occurrence of x, here 1."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the built-in that converts the list to a tuple.",
+      "code": "scores = [55, 70, 85]\nfrozen = ____(scores)\nprint(frozen)",
+      "answer": "tuple",
+      "explain": "`tuple(iterable)` builds a new tuple containing the same items, in the same order."
+    }
+  ],
+  "interview": [
+    {
+      "level": "basic",
+      "q": "When would you choose a tuple instead of a list?",
+      "a": "Choose a tuple when the data is a **fixed record** that shouldn't change:\n\n- coordinates, dates, RGB colours, `(name, roll)` pairs\n- returning several values from a function\n- **dictionary keys** or set members (lists aren't hashable)\n- constants you want to protect from accidental changes\n\nTuples also use slightly less memory and are a little faster to create. If you'll add, remove or reorder items, use a list.\n\n💡 Interview tip: describe it as \"tuple = record, list = collection\"; it's a memorable way to put it."
+    },
+    {
+      "level": "basic",
+      "q": "How do you create a tuple with a single element?",
+      "a": "Add a **trailing comma**: `t = (5,)` or simply `t = 5,`. The parentheses alone don't make a tuple; `(5)` is just the integer 5 in brackets, because parentheses are also used for grouping in maths.\n\n```python\ntype((5))    # <class 'int'>\ntype((5,))   # <class 'tuple'>\n```\n\nThe empty tuple is `()`.\n\n💡 Interview tip: say \"the comma makes the tuple, not the brackets\"; it's the precise rule."
+    },
+    {
+      "level": "basic",
+      "q": "What is tuple packing and unpacking?",
+      "a": "**Packing** groups values into a tuple: `info = \"Asha\", 21`. **Unpacking** assigns a tuple's items to variables: `name, age = info`. The counts must match, or Python raises `ValueError`.\n\n```python\na, b = b, a            # swap via packing + unpacking\nfirst, *rest = 1, 2, 3 # rest = [2, 3]\n```\n\nUnpacking works with any iterable (lists, strings) and inside `for` loops.\n\n💡 Interview tip: the one-line swap is the classic example; mention it early."
+    },
+    {
+      "level": "basic",
+      "q": "Which methods do tuples have?",
+      "a": "Only two, because tuples can't change:\n\n- `count(x)`: number of times x appears\n- `index(x[, start[, end]])`: position of the first x (ValueError if missing)\n\nAll the general sequence operations still work: indexing, slicing, `len`, `in`, `min`, `max`, `sum`, `sorted()` (which returns a list), `+` and `*`.\n\n💡 Interview tip: contrast this with the list's 11 methods; it highlights immutability nicely."
+    },
+    {
+      "level": "intermediate",
+      "q": "Is a tuple truly immutable if it contains a list?",
+      "a": "The tuple itself is immutable: it always holds the **same objects** in the same order. But if one of those objects is mutable, such as a list, that object can still change:\n\n```python\nt = (1, [2, 3])\nt[1].append(4)   # allowed: (1, [2, 3, 4])\nt[1] = [9]       # TypeError\n```\n\nSuch a tuple is also **not hashable**, so it can't be a dictionary key.\n\n💡 Interview tip: explain that the tuple stores *references*; the referenced list can change, the references can't."
+    },
+    {
+      "level": "intermediate",
+      "q": "How does a function return multiple values in Python?",
+      "a": "It returns **one tuple** containing all the values, and the caller usually unpacks it:\n\n```python\ndef stats(nums):\n    return min(nums), max(nums)\n\nlo, hi = stats([4, 9, 1])\n```\n\nFor many values or clearer code, return a `namedtuple`, a `dataclass` or a dictionary, so each value has a name instead of a position.\n\n💡 Interview tip: suggesting a `namedtuple` or `dataclass` for more than three values shows good design sense."
+    },
+    {
+      "level": "intermediate",
+      "q": "What is a namedtuple?",
+      "a": "`collections.namedtuple` creates a tuple subclass whose fields have **names** as well as positions:\n\n```python\nfrom collections import namedtuple\nStudent = namedtuple(\"Student\", [\"name\", \"roll\", \"marks\"])\ns = Student(\"Asha\", 101, 88.5)\ns.name    # 'Asha'\ns[2]      # 88.5\n```\n\nIt stays immutable and lightweight but reads like an object. `typing.NamedTuple` offers the same with type hints.\n\n💡 Interview tip: mention `_replace()` for making a modified copy; it shows hands-on use."
+    },
+    {
+      "level": "intermediate",
+      "q": "Are tuples faster than lists?",
+      "a": "Slightly, in some operations:\n\n- **Creating** a tuple of constants is faster, because Python can build it once at compile time.\n- Tuples use **less memory**: there is no spare capacity for growth.\n- Iterating and indexing are about the same speed.\n\n```python\nimport sys\nsys.getsizeof((1, 2, 3)) < sys.getsizeof([1, 2, 3])   # True\n```\n\nThe bigger reasons to choose a tuple are meaning and safety, not speed.\n\n💡 Interview tip: say the performance gain is small and the real benefit is immutability; it's a balanced answer."
+    },
+    {
+      "level": "advanced",
+      "q": "How is a tuple's hash computed, and why does that matter?",
+      "a": "A tuple's hash combines the hashes of all its items, so a tuple is hashable **only if every item is hashable**. Equal tuples always produce equal hashes, which is what dictionaries and sets rely on:\n\n```python\nhash((1, \"a\")) == hash((1, \"a\"))   # True\nhash((1, [2]))                     # TypeError: unhashable type: 'list'\n```\n\nThis is why tuples make good **composite keys**, for example `{(row, col): value}` for a grid, or `(city, date)` for caching results.\n\n💡 Interview tip: the composite-key use case for grids or caches is a strong practical example."
+    },
+    {
+      "level": "advanced",
+      "q": "What does `a, *b, c = range(5)` give, and how does extended unpacking work?",
+      "a": "Extended unpacking (PEP 3132) lets one starred name collect \"everything else\":\n\n```python\na, *b, c = range(5)\n# a = 0, b = [1, 2, 3], c = 4\n```\n\nPython fills the fixed names from both ends, and the starred name gets the remaining middle items as a **list** (possibly empty). Only one starred name is allowed per assignment. The same `*` syntax spreads values into calls and literals: `print(*items)`, `[*a, *b]`.\n\n💡 Interview tip: pointing out that `b` is always a list, even from a tuple or range, shows precise knowledge."
+    }
+  ],
+  "coding": [
+    {
+      "id": "tuple-swap-pair",
+      "title": "Swap a pair",
+      "difficulty": "easy",
+      "statement": "Write `swap_pair(pair)` that takes a tuple of two items and returns a new tuple with them swapped.\n\n**Example:** `swap_pair((\"Asha\", 21))` returns `(21, \"Asha\")`.",
+      "functionName": "swap_pair",
+      "starter": "def swap_pair(pair):\n    \"\"\"Return a new tuple with the two items swapped.\"\"\"\n    return pair\n",
+      "tests": [
+        {
+          "input": "((\"Asha\", 21),)",
+          "output": "(21, 'Asha')",
+          "hidden": false
+        },
+        {
+          "input": "((1, 2),)",
+          "output": "(2, 1)",
+          "hidden": false
+        },
+        {
+          "input": "((0, 0),)",
+          "output": "(0, 0)",
+          "hidden": true
+        },
+        {
+          "input": "((None, 'x'),)",
+          "output": "('x', None)",
+          "hidden": true
+        },
+        {
+          "input": "(((1, 2), [3]),)",
+          "output": "([3], (1, 2))",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Unpack the pair into two variables: `a, b = pair`.",
+        "Return them in the opposite order: `return b, a`."
+      ],
+      "solution": "def swap_pair(pair):\n    \"\"\"Return a new tuple with the two items swapped.\"\"\"\n    first, second = pair     # unpack\n    return second, first     # pack in reverse order\n"
+    },
+    {
+      "id": "tuple-min-max-avg",
+      "title": "Min, max and average",
+      "difficulty": "medium",
+      "statement": "Write `stats(nums)` that returns a tuple `(minimum, maximum, average)` for a list of numbers, with the average **rounded to 2 decimals**. For an empty list return `(None, None, None)`.\n\n**Example:** `stats([4, 8, 6])` returns `(4, 8, 6.0)`.",
+      "functionName": "stats",
+      "starter": "def stats(nums):\n    \"\"\"Return (min, max, average rounded to 2 places).\"\"\"\n    return (0, 0, 0)\n",
+      "tests": [
+        {
+          "input": "([4, 8, 6],)",
+          "output": "(4, 8, 6.0)",
+          "hidden": false
+        },
+        {
+          "input": "([10, 3, 7, 1],)",
+          "output": "(1, 10, 5.25)",
+          "hidden": false
+        },
+        {
+          "input": "([],)",
+          "output": "(None, None, None)",
+          "hidden": true
+        },
+        {
+          "input": "([-5, 5],)",
+          "output": "(-5, 5, 0.0)",
+          "hidden": true
+        },
+        {
+          "input": "([1, 2, 2],)",
+          "output": "(1, 2, 1.67)",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Handle the empty list first, before calling `min()` or `max()`.",
+        "Return three values separated by commas; Python packs them into a tuple."
+      ],
+      "solution": "def stats(nums):\n    \"\"\"Return (min, max, average rounded to 2 places).\"\"\"\n    if not nums:\n        return (None, None, None)\n    average = round(sum(nums) / len(nums), 2)\n    return min(nums), max(nums), average   # packed into a tuple\n"
+    },
+    {
+      "id": "tuple-sort-records",
+      "title": "Rank student records",
+      "difficulty": "hard",
+      "statement": "Write `rank(records)` that takes a list of `(name, marks)` tuples and returns a list of `(position, name, marks)` tuples, sorted by **marks from highest to lowest**. Students with equal marks are ordered **alphabetically by name** and share the same position (the next position is skipped, like 1, 2, 2, 4).\n\n**Example:** `rank([(\"Ravi\", 80), (\"Asha\", 92), (\"Kabir\", 80)])` returns `[(1, \"Asha\", 92), (2, \"Kabir\", 80), (2, \"Ravi\", 80)]`.",
+      "functionName": "rank",
+      "starter": "def rank(records):\n    \"\"\"Return (position, name, marks) tuples, best first.\"\"\"\n    return []\n",
+      "tests": [
+        {
+          "input": "([('Ravi', 80), ('Asha', 92), ('Kabir', 80)],)",
+          "output": "[(1, 'Asha', 92), (2, 'Kabir', 80), (2, 'Ravi', 80)]",
+          "hidden": false
+        },
+        {
+          "input": "([('Zoya', 70)],)",
+          "output": "[(1, 'Zoya', 70)]",
+          "hidden": false
+        },
+        {
+          "input": "([],)",
+          "output": "[]",
+          "hidden": true
+        },
+        {
+          "input": "([('B', 50), ('A', 50), ('C', 40)],)",
+          "output": "[(1, 'A', 50), (1, 'B', 50), (3, 'C', 40)]",
+          "hidden": true
+        },
+        {
+          "input": "([('P', 60), ('Q', 75), ('R', 75), ('S', 60), ('T', 90)],)",
+          "output": "[(1, 'T', 90), (2, 'Q', 75), (2, 'R', 75), (4, 'P', 60), (4, 'S', 60)]",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Sort with `key=lambda r: (-r[1], r[0])`: negative marks puts the highest first, and the name breaks ties.",
+        "While looping with `enumerate(..., start=1)`, reuse the previous position when marks equal the previous student's marks."
+      ],
+      "solution": "def rank(records):\n    \"\"\"Return (position, name, marks) tuples, best first.\"\"\"\n    ordered = sorted(records, key=lambda r: (-r[1], r[0]))  # marks desc, name asc\n    result = []\n    for i, (name, marks) in enumerate(ordered, start=1):\n        if result and marks == result[-1][2]:\n            position = result[-1][0]       # tie: same position as before\n        else:\n            position = i                   # skip positions after a tie\n        result.append((position, name, marks))\n    return result\n"
+    }
+  ],
+  "vedaHints": [
+    "Got a TypeError changing a tuple? Ask me for two ways to build an updated copy.",
+    "Unpacking error 'too many values'? Show me the line and I'll help you count both sides.",
+    "Ask me when a tuple is a better choice than a list for your data.",
+    "Want to return several values from a function? I'll hint at how tuples make it easy."
+  ]
+}

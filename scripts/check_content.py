@@ -57,6 +57,14 @@ def same(a, b):
     return a == b
 
 
+def parse_args(src):
+    """Same rule as the browser runner: a tuple literal is the argument list, anything else is one argument."""
+    if not src.strip():
+        return ()
+    v = ast.literal_eval(src)
+    return v if isinstance(v, tuple) else (v,)
+
+
 def run_tests(code, fn_name, tests):
     try:
         _, g = run(code)
@@ -66,7 +74,7 @@ def run_tests(code, fn_name, tests):
     results = []
     for t in tests:
         try:
-            args = ast.literal_eval(f"({t['input']},)") if t["input"].strip() else ()
+            args = parse_args(t["input"])
             with contextlib.redirect_stdout(io.StringIO()):
                 got = fn(*args)
             results.append(same(got, ast.literal_eval(t["output"])))

@@ -1,0 +1,354 @@
+{
+  "id": "multilevel-inheritance",
+  "unit": 2,
+  "title": "Multilevel inheritance",
+  "hours": 2,
+  "subPoints": [
+    "A to B to C chains",
+    "Method resolution order",
+    "super() through levels"
+  ],
+  "theory": {
+    "intro": "In **multilevel inheritance** a class inherits from a class that itself inherits from another: `Person → Employee → Manager`. Each level adds something, and the bottom class gets **everything** from all the levels above it. Understanding how Python searches these levels (the **MRO**) and how `super()` passes work up the chain is essential for real-world class hierarchies.",
+    "sections": [
+      {
+        "heading": "A → B → C chains",
+        "body": "A multilevel chain links classes one after another:\n\n- `Person` has `name` and `introduce()`.\n- `Employee(Person)` adds `salary` and `pay_slip()`.\n- `Manager(Employee)` adds `team` and `team_size()`.\n\nA `Manager` object has `name`, `salary` **and** `team`, and can call `introduce()`, `pay_slip()` and `team_size()`. Each class is the child of the one above and the parent of the one below.\n\nKeep chains **short**, usually two or three levels. Deep hierarchies are hard to understand, because to know what a bottom class does you must read every class above it.",
+        "code": "class Person: ...\nclass Employee(Person): ...\nclass Manager(Employee): ...\n\nissubclass(Manager, Person)   # True: grandparent counts",
+        "diagram": "classDiagram\n    Person <|-- Employee\n    Employee <|-- Manager\n    class Person {\n        name\n        introduce()\n    }\n    class Employee {\n        salary\n        pay_slip()\n    }\n    class Manager {\n        team\n        team_size()\n    }"
+      },
+      {
+        "heading": "Method Resolution Order (MRO)",
+        "body": "When you call `m.introduce()`, Python searches for `introduce` in a fixed order called the **Method Resolution Order**:\n\n`Manager → Employee → Person → object`\n\nIt uses the **first** match it finds. That's why a method defined lower down **overrides** the same method higher up: the lower class is searched first.\n\nYou can inspect the order with `Manager.__mro__` (a tuple of classes) or `Manager.mro()` (a list). For single and multilevel inheritance the MRO is simply the chain from bottom to top, ending at `object`, the root of every class. With multiple inheritance Python computes it with the **C3 linearisation** algorithm.",
+        "code": "[c.__name__ for c in Manager.__mro__]\n# ['Manager', 'Employee', 'Person', 'object']"
+      },
+      {
+        "heading": "super() through the levels",
+        "body": "Each `__init__` should call `super().__init__(...)` with the arguments **its parent** needs, then add its own attributes:\n\n- `Manager.__init__` calls `Employee.__init__` (via `super()`), then sets `team`.\n- `Employee.__init__` calls `Person.__init__`, then sets `salary`.\n- `Person.__init__` sets `name`.\n\nThe calls go **up** the chain, and the attributes are set as each call finishes, so the topmost class's setup completes first.\n\nThe same works for ordinary methods: `Manager.describe()` can call `super().describe()`, which itself calls its parent's version, and so on, building a combined result level by level. If any class in the chain forgets to call `super()`, everything above it is skipped.",
+        "code": "class Manager(Employee):\n    def __init__(self, name, salary, team):\n        super().__init__(name, salary)   # Employee -> Person\n        self.team = team"
+      },
+      {
+        "heading": "Multilevel vs multiple inheritance",
+        "body": "- **Multilevel**: a **chain**. Each class has exactly **one** parent: `C(B)`, `B(A)`.\n- **Multiple**: one class has **several** parents at once: `class Duck(Flyer, Swimmer):`.\n\nWith multiple inheritance, the MRO decides which parent's method wins when both define the same name, which can surprise you (the \"diamond problem\", when two parents share a grandparent). Python handles it safely with C3 linearisation: every class appears once, children come before parents, and the parents' order in the brackets is respected.\n\nMultilevel chains are easier to reason about. Use multiple inheritance mainly for small **mixin** classes that add one focused ability (such as `JsonMixin` adding `to_json()`).",
+        "code": "# multilevel: a chain\nclass A: ...\nclass B(A): ...\nclass C(B): ...\n\n# multiple: two parents\nclass Flyer: ...\nclass Swimmer: ...\nclass Duck(Flyer, Swimmer): ..."
+      }
+    ],
+    "keyPoints": [
+      "Multilevel inheritance is a chain: C inherits from B, which inherits from A.",
+      "The bottom class gets the attributes and methods of every level above it.",
+      "The MRO is the order Python searches classes; inspect it with `Class.__mro__`.",
+      "The first class in the MRO that defines a method wins, so lower levels override higher ones.",
+      "Each level's `__init__` should call `super().__init__()` with what its parent needs.",
+      "Multiple inheritance means several parents at once; Python orders them with C3 linearisation.",
+      "Keep hierarchies shallow; prefer composition or mixins for extra abilities."
+    ],
+    "commonMistakes": [
+      "Forgetting `super().__init__()` at one level, which silently skips the setup of every class above.",
+      "Passing the wrong arguments up the chain, which raises a `TypeError` in a parent's `__init__`.",
+      "Confusing multilevel (a chain) with multiple (several parents) inheritance.",
+      "Building deep five-level hierarchies that nobody can follow."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Person -> Employee -> Manager",
+      "code": "class Person:\n    def __init__(self, name):\n        self.name = name\n    def introduce(self):\n        return f\"Hi, I'm {self.name}\"\n\nclass Employee(Person):\n    def __init__(self, name, salary):\n        super().__init__(name)\n        self.salary = salary\n    def pay_slip(self):\n        return f\"{self.name} earns Rs {self.salary:,} a month\"\n\nclass Manager(Employee):\n    def __init__(self, name, salary, team):\n        super().__init__(name, salary)\n        self.team = team\n    def team_size(self):\n        return f\"{self.name} manages {len(self.team)} people\"\n\nm = Manager(\"Meera\", 120000, [\"Asha\", \"Ravi\", \"Kabir\"])\nprint(m.introduce())      # from Person\nprint(m.pay_slip())       # from Employee\nprint(m.team_size())      # Manager's own",
+      "explain": "`Manager` inherits from `Employee`, which inherits from `Person`, so a manager can use methods from all three levels. Each `__init__` passes the right arguments up with `super()`, so `name`, `salary` and `team` are all set on the same object.",
+      "runnable": true,
+      "expectedOutput": "Hi, I'm Meera\nMeera earns Rs 120,000 a month\nMeera manages 3 people"
+    },
+    {
+      "title": "Inspecting the MRO",
+      "code": "class Person:\n    def role(self):\n        return \"person\"\n\nclass Employee(Person):\n    def role(self):\n        return \"employee\"\n\nclass Manager(Employee):\n    pass\n\nprint(\"MRO:\", [cls.__name__ for cls in Manager.__mro__])\nm = Manager()\nprint(\"m.role() ->\", m.role())\nprint(\"Defined in:\", next(c.__name__ for c in Manager.__mro__ if \"role\" in c.__dict__))\nprint(\"Manager is a Person?\", isinstance(m, Person))",
+      "explain": "`Manager.__mro__` lists the search order: Manager, Employee, Person, object. `Manager` has no `role` of its own, so Python finds `Employee.role` first and never reaches `Person.role`. The `next(...)` line walks the MRO to report which class actually defines the method.",
+      "runnable": true,
+      "expectedOutput": "MRO: ['Manager', 'Employee', 'Person', 'object']\nm.role() -> employee\nDefined in: Employee\nManager is a Person? True"
+    },
+    {
+      "title": "super() through every level",
+      "code": "class Person:\n    def __init__(self, name):\n        print(\"  Person.__init__\")\n        self.name = name\n    def describe(self):\n        return self.name\n\nclass Employee(Person):\n    def __init__(self, name, dept):\n        print(\"  Employee.__init__\")\n        super().__init__(name)\n        self.dept = dept\n    def describe(self):\n        return f\"{super().describe()} | {self.dept}\"\n\nclass Manager(Employee):\n    def __init__(self, name, dept, reports):\n        print(\"  Manager.__init__\")\n        super().__init__(name, dept)\n        self.reports = reports\n    def describe(self):\n        return f\"{super().describe()} | {self.reports} reports\"\n\nprint(\"Creating:\")\nboss = Manager(\"Arjun\", \"Sales\", 8)\nprint(boss.describe())",
+      "explain": "The printed trace shows the `__init__` calls travelling up the chain: Manager → Employee → Person. `describe()` works the same way: each level calls `super().describe()` and adds its own part, so the final text combines all three levels.",
+      "runnable": true,
+      "expectedOutput": "Creating:\n  Manager.__init__\n  Employee.__init__\n  Person.__init__\nArjun | Sales | 8 reports"
+    },
+    {
+      "title": "Multilevel vs multiple inheritance",
+      "code": "class Animal:\n    def move(self):\n        return \"moves\"\n\nclass Bird(Animal):                 # multilevel: Animal -> Bird -> Parrot\n    def move(self):\n        return \"flies\"\n\nclass Parrot(Bird):\n    pass\n\nclass Swimmer:\n    def move(self):\n        return \"swims\"\n\nclass Duck(Bird, Swimmer):          # multiple: two parents\n    pass\n\nprint(\"Parrot:\", Parrot().move(), [c.__name__ for c in Parrot.__mro__])\nprint(\"Duck:  \", Duck().move(), [c.__name__ for c in Duck.__mro__])",
+      "explain": "`Parrot` is a simple chain, so its MRO runs straight up to `object`. `Duck` has **two** parents; Python's C3 linearisation puts `Bird` (listed first) and its parent `Animal` before `Swimmer`, so `Duck().move()` finds `Bird.move` first and returns \"flies\".",
+      "runnable": true,
+      "expectedOutput": "Parrot: flies ['Parrot', 'Bird', 'Animal', 'object']\nDuck:   flies ['Duck', 'Bird', 'Animal', 'Swimmer', 'object']"
+    }
+  ],
+  "practice": [
+    {
+      "type": "mcq",
+      "q": "In `class A`, `class B(A)`, `class C(B)`, which classes' methods can a `C` object use?",
+      "options": [
+        "C, B and A",
+        "Only C",
+        "C and B only",
+        "Only A"
+      ],
+      "answer": "C, B and A",
+      "explain": "Inheritance passes down through every level, so `C` gets everything from `B` and, through `B`, from `A`."
+    },
+    {
+      "type": "mcq",
+      "q": "What does `Manager.__mro__` show?",
+      "options": [
+        "The order in which Python searches classes for attributes",
+        "The list of Manager objects",
+        "The methods defined in Manager",
+        "The memory address of Manager"
+      ],
+      "answer": "The order in which Python searches classes for attributes",
+      "explain": "The Method Resolution Order lists the classes from the class itself up to `object`, in search order."
+    },
+    {
+      "type": "mcq",
+      "q": "Which is an example of **multiple** inheritance rather than multilevel?",
+      "options": [
+        "class Duck(Bird, Swimmer):",
+        "class C(B): with class B(A):",
+        "class Car(Vehicle):",
+        "class Manager(Employee):"
+      ],
+      "answer": "class Duck(Bird, Swimmer):",
+      "explain": "Multiple inheritance means one class lists several parents. The others each have a single parent."
+    },
+    {
+      "type": "mcq",
+      "q": "In a chain A → B → C, `C.__init__` doesn't call `super().__init__()`. What happens to A's attributes?",
+      "options": [
+        "They are never set",
+        "Python sets them automatically",
+        "Only B's attributes are missing",
+        "A SyntaxError is raised"
+      ],
+      "answer": "They are never set",
+      "explain": "Skipping `super()` in C means B's `__init__` never runs, so the call to A's `__init__` inside it never happens either."
+    },
+    {
+      "type": "output",
+      "q": "What is printed?",
+      "code": "class A:\n    def hello(self):\n        return \"A\"\nclass B(A):\n    pass\nclass C(B):\n    pass\n\nprint(C().hello(), [k.__name__ for k in C.__mro__][:3])",
+      "explain": "Neither C nor B defines `hello`, so Python finds it in A. The first three classes in the MRO are C, B and A.",
+      "answer": "A ['C', 'B', 'A']"
+    },
+    {
+      "type": "output",
+      "q": "What is the output?",
+      "code": "class Base:\n    def tag(self):\n        return \"base\"\nclass Mid(Base):\n    def tag(self):\n        return \"mid+\" + super().tag()\nclass Top(Mid):\n    def tag(self):\n        return \"top+\" + super().tag()\n\nprint(Top().tag())",
+      "explain": "Each level adds its prefix and asks `super()` for the rest, so the result builds up as `top+mid+base`.",
+      "answer": "top+mid+base"
+    },
+    {
+      "type": "output",
+      "q": "What does this print?",
+      "code": "class Person:\n    def __init__(self, name):\n        self.name = name\nclass Student(Person):\n    pass\nclass Topper(Student):\n    pass\n\nt = Topper(\"Asha\")\nprint(t.name, isinstance(t, Person))",
+      "explain": "Neither child defines `__init__`, so `Topper` inherits `Person.__init__` through `Student`. The object is also an instance of the grandparent class.",
+      "answer": "Asha True"
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the attribute that holds the method resolution order.",
+      "code": "class A:\n    pass\nclass B(A):\n    pass\n\nprint([c.__name__ for c in B.____])",
+      "answer": "__mro__",
+      "explain": "`B.__mro__` is a tuple of classes in search order: B, A, object."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the parent so `Manager` inherits from `Employee`.",
+      "code": "class Person:\n    pass\nclass Employee(Person):\n    pass\nclass Manager(____):\n    pass\n\nprint(issubclass(Manager, Person))",
+      "answer": "Employee",
+      "explain": "`Manager(Employee)` continues the chain, and because `Employee` inherits from `Person`, so does `Manager`."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the call so each level passes the name upward.",
+      "code": "class Person:\n    def __init__(self, name):\n        self.name = name\nclass Employee(Person):\n    def __init__(self, name, salary):\n        ____(name)\n        self.salary = salary\n\nprint(Employee(\"Dev\", 900).name)",
+      "answer": "super().__init__",
+      "explain": "`super().__init__(name)` runs the parent's initialiser, so `name` gets set before `salary` is added."
+    }
+  ],
+  "interview": [
+    {
+      "level": "basic",
+      "q": "What is multilevel inheritance? Give an example.",
+      "a": "Multilevel inheritance is a **chain** of single inheritance: a class inherits from a child of another class.\n\n```python\nclass Person: ...\nclass Employee(Person): ...\nclass Manager(Employee): ...\n```\n\n`Manager` inherits from `Employee`, which inherits from `Person`, so a `Manager` gets the attributes and methods of all three. Each level specialises the one above it.\n\n💡 Interview tip: a grandparent-parent-child analogy explains it in one sentence."
+    },
+    {
+      "level": "basic",
+      "q": "What are the types of inheritance in Python?",
+      "a": "1. **Single**: one child, one parent (`B(A)`).\n2. **Multilevel**: a chain (`C(B)`, `B(A)`).\n3. **Hierarchical**: several children share one parent (`Car(Vehicle)`, `Bike(Vehicle)`).\n4. **Multiple**: one child with several parents (`Duck(Flyer, Swimmer)`).\n5. **Hybrid**: a combination of the above.\n\nPython supports all of them, and the MRO determines lookup order in every case.\n\n💡 Interview tip: list all five quickly; many candidates forget hierarchical and hybrid."
+    },
+    {
+      "level": "basic",
+      "q": "What is the MRO in Python?",
+      "a": "The **Method Resolution Order** is the sequence of classes Python searches when you access an attribute or call a method. It starts at the object's class, moves up through its parents and ends at `object`. The first class that defines the name wins.\n\n```python\nManager.__mro__\n# (Manager, Employee, Person, object)\n```\n\nAlso available as `Manager.mro()`. `super()` uses the MRO to decide which class comes \"next\".\n\n💡 Interview tip: connect MRO to `super()`; it's what makes the explanation complete."
+    },
+    {
+      "level": "basic",
+      "q": "Does a grandchild class inherit the grandparent's methods?",
+      "a": "Yes. Inheritance is **transitive**: if `Manager(Employee)` and `Employee(Person)`, then `Manager` has access to everything in `Person` too, unless something lower down overrides it. `isinstance(manager, Person)` and `issubclass(Manager, Person)` are both `True`.\n\n💡 Interview tip: use the word \"transitive\"; it's precise and shows a mathematical way of thinking."
+    },
+    {
+      "level": "intermediate",
+      "q": "How does `super()` work in a multilevel chain?",
+      "a": "`super()` returns the **next class in the MRO** of the object's actual type, not simply the parent written in the class definition. In a chain `Manager → Employee → Person`, calling `super().__init__()` in each class passes control upward one step at a time:\n\n```python\nclass Employee(Person):\n    def __init__(self, name, salary):\n        super().__init__(name)   # -> Person.__init__\n        self.salary = salary\n```\n\nEvery level must call `super()`, or the chain breaks and the classes above are skipped.\n\n💡 Interview tip: stress \"next in the MRO\"; it's the key to understanding cooperative multiple inheritance too."
+    },
+    {
+      "level": "intermediate",
+      "q": "What is the diamond problem and how does Python solve it?",
+      "a": "The **diamond problem** happens when a class inherits from two classes that share a common parent:\n\n```\n    A\n   / \\\n  B   C\n   \\ /\n    D\n```\n\nIf B and C both override a method of A, which one does D use, and does A run twice? Python solves it with **C3 linearisation**: `D.__mro__` is `D, B, C, A, object`, so every class appears **once**, children come before parents and the left-to-right order of bases is kept. With cooperative `super()` calls, A's method runs exactly once.\n\n💡 Interview tip: write out the diamond's MRO; it shows you can apply the rule, not just name it."
+    },
+    {
+      "level": "intermediate",
+      "q": "When would you use a mixin?",
+      "a": "A **mixin** is a small class that adds one focused ability and isn't meant to be used on its own. It's combined with a main class through multiple inheritance:\n\n```python\nclass JsonMixin:\n    def to_json(self):\n        import json\n        return json.dumps(self.__dict__)\n\nclass Student(JsonMixin, Person): ...\n```\n\nMixins avoid deep chains: instead of a hierarchy for every combination of features, you mix in the abilities you need. Keep them stateless and put them **before** the main base class.\n\n💡 Interview tip: mention Django's class-based views; they're a well-known real-world use of mixins."
+    },
+    {
+      "level": "intermediate",
+      "q": "What problems can deep inheritance hierarchies cause?",
+      "a": "- **Fragility**: a change in a top-level class can break many subclasses (the \"fragile base class\" problem).\n- **Hard to understand**: you must read every level to know what a class does.\n- **Tight coupling**: subclasses depend on their parents' internal details.\n- **Inflexibility**: behaviour is fixed at class design time and can't be swapped at run time.\n\nPrefer shallow hierarchies, composition (has-a) and small mixins.\n\n💡 Interview tip: naming the \"fragile base class\" problem signals real design experience."
+    },
+    {
+      "level": "advanced",
+      "q": "How is the C3 linearisation computed?",
+      "a": "For `class D(B, C)`, the MRO is D followed by a **merge** of the parents' MROs plus the list of parents:\n\n`L[D] = D + merge(L[B], L[C], [B, C])`\n\nMerge rule: repeatedly take the first **head** of a list that doesn't appear in the **tail** of any other list, append it to the result and remove it everywhere. If no valid head exists, Python raises `TypeError: Cannot create a consistent method resolution order`.\n\nThis guarantees that children precede parents, the declared base order is kept, and each class appears once.\n\n💡 Interview tip: mention the \"inconsistent MRO\" error; it proves you know the algorithm can fail."
+    },
+    {
+      "level": "advanced",
+      "q": "What is cooperative multiple inheritance?",
+      "a": "It's a design where every class in a hierarchy calls `super()` and accepts extra keyword arguments, so that **all** classes in the MRO get their turn exactly once:\n\n```python\nclass Base:\n    def __init__(self, **kwargs):\n        super().__init__(**kwargs)\n\nclass Named(Base):\n    def __init__(self, name, **kwargs):\n        self.name = name\n        super().__init__(**kwargs)\n```\n\nEach class takes the arguments it needs and passes the rest along with `**kwargs`. Without this cooperation, some classes' `__init__` methods would be skipped or called twice.\n\n💡 Interview tip: mention `**kwargs` forwarding; it's the practical technique that makes the pattern work."
+    }
+  ],
+  "coding": [
+    {
+      "id": "multi-chain-depth",
+      "title": "How deep is the chain?",
+      "difficulty": "easy",
+      "statement": "Write `chain_depth(cls)` that returns how many classes are in `cls`'s MRO, **not counting** `object`. Use `cls.__mro__`.\n\n**Example:** for `class A`, `class B(A)`, `class C(B)`, `chain_depth(C)` returns `3`. Because the tests can't pass classes as literals, `depth_for(levels)` builds a chain of `levels` classes and calls your function on the bottom one.",
+      "functionName": "depth_for",
+      "starter": "def chain_depth(cls):\n    \"\"\"Return the number of classes in cls.__mro__ excluding object.\"\"\"\n    return 0\n\n\ndef depth_for(levels):\n    \"\"\"Build a chain of `levels` classes and return chain_depth of the last.\"\"\"\n    cls = object\n    for i in range(levels):\n        cls = type(f\"L{i}\", (cls,), {})\n    return chain_depth(cls)\n",
+      "tests": [
+        {
+          "input": "(3,)",
+          "output": "3",
+          "hidden": false
+        },
+        {
+          "input": "(1,)",
+          "output": "1",
+          "hidden": false
+        },
+        {
+          "input": "(0,)",
+          "output": "0",
+          "hidden": true
+        },
+        {
+          "input": "(5,)",
+          "output": "5",
+          "hidden": true
+        },
+        {
+          "input": "(12,)",
+          "output": "12",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "`cls.__mro__` is a tuple that always ends with `object`.",
+        "Subtract one: `len(cls.__mro__) - 1`."
+      ],
+      "solution": "def chain_depth(cls):\n    \"\"\"Return the number of classes in cls.__mro__ excluding object.\"\"\"\n    return len(cls.__mro__) - 1     # object is always last\n\n\ndef depth_for(levels):\n    \"\"\"Build a chain of `levels` classes and return chain_depth of the last.\"\"\"\n    cls = object\n    for i in range(levels):\n        cls = type(f\"L{i}\", (cls,), {})\n    return chain_depth(cls)\n"
+    },
+    {
+      "id": "multi-manager-total",
+      "title": "Manager's total cost",
+      "difficulty": "medium",
+      "statement": "Complete the chain `Person → Employee → Manager`:\n\n- `Employee(name, salary)` has `yearly_cost()` returning `salary * 12`.\n- `Manager(name, salary, team_salaries)` overrides `yearly_cost()` to return its **own** yearly cost (reuse the parent with `super()`) plus 12 × the sum of `team_salaries`.\n\n`team_cost(name, salary, team)` creates a `Manager` and returns `yearly_cost()`.\n\n**Example:** `team_cost(\"Meera\", 100000, [40000, 50000])` returns `2280000`.",
+      "functionName": "team_cost",
+      "starter": "class Person:\n    def __init__(self, name):\n        self.name = name\n\n\nclass Employee(Person):\n    def __init__(self, name, salary):\n        super().__init__(name)\n        self.salary = salary\n\n    def yearly_cost(self):\n        return self.salary * 12\n\n\nclass Manager(Employee):\n    def __init__(self, name, salary, team_salaries):\n        \"\"\"Pass name and salary up the chain, then store the team.\"\"\"\n        pass\n\n    def yearly_cost(self):\n        \"\"\"Own yearly cost plus 12 x the team's monthly salaries.\"\"\"\n        return 0\n\n\ndef team_cost(name, salary, team):\n    return Manager(name, salary, team).yearly_cost()\n",
+      "tests": [
+        {
+          "input": "(\"Meera\", 100000, [40000, 50000])",
+          "output": "2280000",
+          "hidden": false
+        },
+        {
+          "input": "(\"Dev\", 50000, [])",
+          "output": "600000",
+          "hidden": false
+        },
+        {
+          "input": "(\"Zero\", 0, [0])",
+          "output": "0",
+          "hidden": true
+        },
+        {
+          "input": "(\"Lata\", 90000, [30000, 30000, 30000])",
+          "output": "2160000",
+          "hidden": true
+        },
+        {
+          "input": "(\"Om\", 1, [1, 1, 1, 1])",
+          "output": "60",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "In `Manager.__init__`, call `super().__init__(name, salary)` and then save `self.team = team_salaries`.",
+        "In `yearly_cost`, return `super().yearly_cost() + 12 * sum(self.team)`."
+      ],
+      "solution": "class Person:\n    def __init__(self, name):\n        self.name = name\n\n\nclass Employee(Person):\n    def __init__(self, name, salary):\n        super().__init__(name)\n        self.salary = salary\n\n    def yearly_cost(self):\n        return self.salary * 12\n\n\nclass Manager(Employee):\n    def __init__(self, name, salary, team_salaries):\n        \"\"\"Pass name and salary up the chain, then store the team.\"\"\"\n        super().__init__(name, salary)     # Employee -> Person\n        self.team = team_salaries\n\n    def yearly_cost(self):\n        \"\"\"Own yearly cost plus 12 x the team's monthly salaries.\"\"\"\n        return super().yearly_cost() + 12 * sum(self.team)\n\n\ndef team_cost(name, salary, team):\n    return Manager(name, salary, team).yearly_cost()\n"
+    },
+    {
+      "id": "multi-describe-chain",
+      "title": "Describe through every level",
+      "difficulty": "hard",
+      "statement": "Three classes form a chain `Base → Middle → Leaf`. Each class's `describe()` must return **its own label** followed by the parent's description, joined with `\" > \"`, by calling `super().describe()`. `Base.describe()` returns just `\"Base\"`.\n\n`describe_chain(level)` creates an object of the class at that level (0 = Base, 1 = Middle, 2 = Leaf) and returns `describe()`. Also return the MRO class names, as a tuple `(description, mro_names_without_object)`.\n\n**Example:** `describe_chain(2)` returns `(\"Leaf > Middle > Base\", [\"Leaf\", \"Middle\", \"Base\"])`.",
+      "functionName": "describe_chain",
+      "starter": "class Base:\n    def describe(self):\n        return \"Base\"\n\n\nclass Middle(Base):\n    def describe(self):\n        \"\"\"Return 'Middle > ' + the parent's description.\"\"\"\n        return \"Middle\"\n\n\nclass Leaf(Middle):\n    def describe(self):\n        \"\"\"Return 'Leaf > ' + the parent's description.\"\"\"\n        return \"Leaf\"\n\n\ndef describe_chain(level):\n    cls = [Base, Middle, Leaf][level]\n    names = [c.__name__ for c in cls.__mro__ if c is not object]\n    return cls().describe(), names\n",
+      "tests": [
+        {
+          "input": "(2,)",
+          "output": "('Leaf > Middle > Base', ['Leaf', 'Middle', 'Base'])",
+          "hidden": false
+        },
+        {
+          "input": "(1,)",
+          "output": "('Middle > Base', ['Middle', 'Base'])",
+          "hidden": false
+        },
+        {
+          "input": "(0,)",
+          "output": "('Base', ['Base'])",
+          "hidden": true
+        },
+        {
+          "input": "(-1,)",
+          "output": "('Leaf > Middle > Base', ['Leaf', 'Middle', 'Base'])",
+          "hidden": true
+        },
+        {
+          "input": "(-2,)",
+          "output": "('Middle > Base', ['Middle', 'Base'])",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "In `Middle.describe`, return `\"Middle > \" + super().describe()`.",
+        "Do the same in `Leaf`; because `Middle` also calls `super()`, the text builds up through every level."
+      ],
+      "solution": "class Base:\n    def describe(self):\n        return \"Base\"\n\n\nclass Middle(Base):\n    def describe(self):\n        \"\"\"Return 'Middle > ' + the parent's description.\"\"\"\n        return \"Middle > \" + super().describe()\n\n\nclass Leaf(Middle):\n    def describe(self):\n        \"\"\"Return 'Leaf > ' + the parent's description.\"\"\"\n        return \"Leaf > \" + super().describe()   # Middle then adds Base\n\n\ndef describe_chain(level):\n    cls = [Base, Middle, Leaf][level]\n    names = [c.__name__ for c in cls.__mro__ if c is not object]\n    return cls().describe(), names\n"
+    }
+  ],
+  "vedaHints": [
+    "Not sure which method version runs? Ask me to walk through the MRO for your class.",
+    "Attributes missing at the bottom of a chain? I'll help you check every super() call.",
+    "Confused between multilevel and multiple inheritance? Ask me for a quick comparison.",
+    "Want to see how super() passes work up the chain? Paste your classes and I'll trace it."
+  ]
+}

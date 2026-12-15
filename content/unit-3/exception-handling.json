@@ -1,0 +1,362 @@
+{
+  "id": "exception-handling",
+  "unit": 3,
+  "title": "Exception handling",
+  "hours": 1.5,
+  "subPoints": [
+    "try-except-else",
+    "finally",
+    "except with no exception named",
+    "raise and custom exceptions"
+  ],
+  "theory": {
+    "intro": "Real programs meet bad input, missing files and network failures. An **exception** is Python's way of signalling that something went wrong while the program was running. **Exception handling** with `try`, `except`, `else` and `finally` lets your program react calmly, showing a friendly message or using a default value, instead of crashing with a traceback.",
+    "sections": [
+      {
+        "heading": "Errors vs exceptions",
+        "body": "- **Syntax errors** happen before the program runs, when Python can't even read your code: a missing colon, unbalanced brackets, wrong indentation. You must fix the code; they can't be \"handled\".\n- **Exceptions** happen **while** the program runs, even when the code is valid: dividing by zero, converting `\"abc\"` to an int, opening a file that doesn't exist, or reading a missing dictionary key.\n\nCommon built-in exceptions: `ZeroDivisionError`, `ValueError` (right type, wrong value), `TypeError` (wrong type), `KeyError`, `IndexError`, `FileNotFoundError`, `NameError` and `AttributeError`.\n\nAn unhandled exception stops the program and prints a **traceback** showing the line where it happened and the exception's type and message. Read tracebacks from the **bottom up**.",
+        "code": "int(\"abc\")        # ValueError: invalid literal for int() with base 10: 'abc'\n10 / 0            # ZeroDivisionError: division by zero\n[1, 2][5]         # IndexError: list index out of range\n{\"a\": 1}[\"b\"]     # KeyError: 'b'"
+      },
+      {
+        "heading": "try and except",
+        "body": "Put the risky code in a `try` block and the recovery code in an `except` block:\n\n```python\ntry:\n    age = int(text)\nexcept ValueError:\n    age = 0\n```\n\nIf the `try` block raises a matching exception, Python **jumps** straight to the `except` block; the rest of the `try` block is skipped. If nothing goes wrong, the `except` block is skipped.\n\n- Catch **specific** exceptions, and you can have several `except` blocks, checked top to bottom: `except ValueError:` then `except ZeroDivisionError:`.\n- Group exceptions that need the same handling: `except (ValueError, TypeError):`.\n- `except ValueError as err:` gives you the exception object, so you can show `err`.\n\nKeep the `try` block small, containing only the lines that can actually fail.",
+        "code": "try:\n    result = int(a) / int(b)\nexcept ValueError:\n    print(\"Please enter numbers only\")\nexcept ZeroDivisionError as err:\n    print(\"Cannot divide:\", err)",
+        "diagram": "flowchart TD\n    A[try block] --> B{Exception raised?}\n    B -- No --> C[else block]\n    B -- Yes --> D{Matching except?}\n    D -- Yes --> E[except block]\n    D -- No --> F[Exception travels up]\n    C --> G[finally block]\n    E --> G\n    F --> G"
+      },
+      {
+        "heading": "else and finally",
+        "body": "Two optional blocks complete the picture:\n\n- **`else`** runs only if the `try` block finished **without** an exception. Put the \"success\" code here, so it isn't accidentally covered by the `except`.\n- **`finally`** runs **always**: after success, after a handled exception, and even when an exception isn't caught or the function `return`s inside `try`. Use it for cleanup, such as closing a file or releasing a connection.\n\nThe full order is `try` → `except` (if needed) → `else` (if no exception) → `finally` (always).\n\nFor files and similar resources, the `with` statement is usually simpler than `finally`: `with open(\"marks.txt\") as f:` closes the file automatically, even if an error occurs inside the block.",
+        "code": "try:\n    n = int(\"42\")\nexcept ValueError:\n    print(\"bad number\")\nelse:\n    print(\"converted:\", n)     # only when no exception\nfinally:\n    print(\"done\")              # always"
+      },
+      {
+        "heading": "except with no exception named",
+        "body": "A bare `except:` (with no exception type) catches **everything**, including exceptions you never expected and even `KeyboardInterrupt` (Ctrl+C) and `SystemExit`. That's why it's **discouraged**:\n\n- it hides real bugs: a typo that causes a `NameError` is silently swallowed,\n- it makes programs hard to stop and hard to debug,\n- you can't tell what actually went wrong.\n\nIf you truly need a catch-all (for example to log an error at the top level of a web server), write `except Exception as err:` and **log or show** `err`. `Exception` excludes `KeyboardInterrupt` and `SystemExit`, and naming the error keeps the information. Better still, catch the specific exceptions you expect and let unexpected ones surface.",
+        "code": "try:\n    risky()\nexcept:                      # discouraged: catches everything\n    pass\n\ntry:\n    risky()\nexcept Exception as err:     # better catch-all: still reports\n    print(\"Unexpected error:\", err)"
+      },
+      {
+        "heading": "raise and custom exceptions",
+        "body": "Use **`raise`** to signal an error yourself when input breaks your rules:\n\n`raise ValueError(\"Marks must be between 0 and 100\")`\n\nRaising early, with a clear message, is far better than letting bad data cause a confusing error later. Inside an `except` block, a bare `raise` re-raises the current exception after you've logged it.\n\nFor errors specific to your program, define a **custom exception** by subclassing `Exception`:\n\n```python\nclass InsufficientBalanceError(Exception):\n    pass\n```\n\nCallers can then catch exactly that problem (`except InsufficientBalanceError:`) without accidentally catching unrelated errors. Name custom exceptions with an `Error` suffix, and you can add extra attributes, such as the shortfall amount.",
+        "code": "class InsufficientBalanceError(Exception):\n    pass\n\ndef withdraw(balance, amount):\n    if amount > balance:\n        raise InsufficientBalanceError(f\"Short by Rs {amount - balance}\")\n    return balance - amount"
+      }
+    ],
+    "keyPoints": [
+      "Syntax errors stop code from running at all; exceptions happen while it runs.",
+      "Put risky code in `try` and recovery code in `except`.",
+      "Catch specific exceptions; several `except` blocks are checked top to bottom.",
+      "`except X as err` gives access to the error message.",
+      "`else` runs only when no exception happened; `finally` always runs.",
+      "Avoid bare `except:`; use specific exceptions or `except Exception as err` with logging.",
+      "`raise` signals an error; subclass `Exception` for custom errors.",
+      "Read tracebacks from the bottom: the last line shows the exception type and message."
+    ],
+    "commonMistakes": [
+      "Using a bare `except:` that silently hides bugs and even blocks Ctrl+C.",
+      "Wrapping a huge block in `try`, so it's unclear which line failed.",
+      "Catching an exception and doing nothing (`pass`) without logging it.",
+      "Putting success code inside `try` instead of `else`, so its own errors get caught by mistake.",
+      "Raising a generic `Exception(\"error\")` with no helpful message or specific type."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Catching specific exceptions",
+      "code": "def to_marks(text):\n    try:\n        marks = int(text)\n    except ValueError:\n        return f\"'{text}' is not a whole number\"\n    return f\"Marks recorded: {marks}\"\n\nfor entry in [\"87\", \"ninety\", \"42.5\", \" 65 \"]:\n    print(to_marks(entry))\n\nprices = {\"chai\": 10, \"samosa\": 15}\ntry:\n    print(prices[\"dosa\"])\nexcept KeyError as err:\n    print(\"No price for\", err)",
+      "explain": "`int()` raises a `ValueError` for text that isn't a whole number, so the `except` block returns a friendly message instead of crashing. Notice that `\" 65 \"` works, because `int()` ignores surrounding spaces. Reading a missing dictionary key raises `KeyError`, and `as err` lets us show which key was missing.",
+      "runnable": true,
+      "expectedOutput": "Marks recorded: 87\n'ninety' is not a whole number\n'42.5' is not a whole number\nMarks recorded: 65\nNo price for 'dosa'"
+    },
+    {
+      "title": "Safe division calculator",
+      "code": "def safe_divide(a, b):\n    try:\n        result = float(a) / float(b)\n    except ValueError:\n        return \"Error: please enter numbers only\"\n    except ZeroDivisionError:\n        return \"Error: cannot divide by zero\"\n    else:\n        return f\"{a} / {b} = {result:.2f}\"\n    finally:\n        print(f\"  (checked {a!r} and {b!r})\")\n\nfor a, b in [(\"100\", \"8\"), (\"50\", \"0\"), (\"ten\", \"2\"), (\"7.5\", \"2.5\")]:\n    print(safe_divide(a, b))",
+      "explain": "Each kind of failure has its own `except` block with a clear message. The `else` block builds the success message only when the division worked. `finally` runs on every call, whether it succeeded or failed, which is why the \"checked\" line appears before each result: it runs just before the function actually returns.",
+      "runnable": true,
+      "expectedOutput": "  (checked '100' and '8')\n100 / 8 = 12.50\n  (checked '50' and '0')\nError: cannot divide by zero\n  (checked 'ten' and '2')\nError: please enter numbers only\n  (checked '7.5' and '2.5')\n7.5 / 2.5 = 3.00"
+    },
+    {
+      "title": "Why a bare except is dangerous",
+      "code": "def average_bad(marks):\n    try:\n        return sum(marks) / len(mark)      # typo: mark instead of marks\n    except:                                # catches EVERYTHING\n        return 0\n\ndef average_good(marks):\n    try:\n        return sum(marks) / len(marks)\n    except ZeroDivisionError:              # only the case we expect\n        return 0\n\nprint(\"Bad version:\", average_bad([80, 90]))        # the typo is hidden!\nprint(\"Good version:\", average_good([80, 90]))\nprint(\"Good version, empty list:\", average_good([]))\ntry:\n    average_good(None)\nexcept Exception as err:\n    print(\"Unexpected problem reported:\", type(err).__name__, \"-\", err)",
+      "explain": "The bad version has a typo (`len(mark)`) that raises a `NameError`, but the bare `except:` swallows it and quietly returns 0, which is wrong. The good version catches only `ZeroDivisionError` (an empty list) and lets other problems surface. `except Exception as err` at the end shows a responsible catch-all that still reports what went wrong.",
+      "runnable": true,
+      "expectedOutput": "Bad version: 0\nGood version: 85.0\nGood version, empty list: 0\nUnexpected problem reported: TypeError - 'NoneType' object is not iterable"
+    },
+    {
+      "title": "raise and a custom exception",
+      "code": "class InsufficientBalanceError(Exception):\n    \"\"\"Raised when a withdrawal is larger than the balance.\"\"\"\n\ndef withdraw(balance, amount):\n    if amount <= 0:\n        raise ValueError(\"Amount must be positive\")\n    if amount > balance:\n        raise InsufficientBalanceError(f\"Short by Rs {amount - balance}\")\n    return balance - amount\n\nfor amount in [500, 7000, -20]:\n    try:\n        left = withdraw(5000, amount)\n        print(f\"Withdrew Rs {amount}, balance Rs {left}\")\n    except InsufficientBalanceError as err:\n        print(\"Declined:\", err)\n    except ValueError as err:\n        print(\"Invalid:\", err)",
+      "explain": "`withdraw` checks its inputs and `raise`s a clear error when a rule is broken. `InsufficientBalanceError` is our own exception, made by subclassing `Exception` (the docstring is enough as its body). The caller catches each problem separately, so the messages are specific and helpful.",
+      "runnable": true,
+      "expectedOutput": "Withdrew Rs 500, balance Rs 4500\nDeclined: Short by Rs 2000\nInvalid: Amount must be positive"
+    }
+  ],
+  "practice": [
+    {
+      "type": "mcq",
+      "q": "Which of these is a **syntax error** rather than an exception?",
+      "options": [
+        "Missing colon after an if condition",
+        "Dividing by zero",
+        "int('abc')",
+        "Reading a missing dictionary key"
+      ],
+      "answer": "Missing colon after an if condition",
+      "explain": "Syntax errors stop Python from reading the code at all. The other three are exceptions raised while valid code runs."
+    },
+    {
+      "type": "mcq",
+      "q": "When does the `else` block of a try statement run?",
+      "options": [
+        "Only when the try block raised no exception",
+        "Always",
+        "Only when an exception was caught",
+        "Only after finally"
+      ],
+      "answer": "Only when the try block raised no exception",
+      "explain": "`else` is the success branch. `finally` is the block that always runs."
+    },
+    {
+      "type": "mcq",
+      "q": "Why is a bare `except:` discouraged?",
+      "options": [
+        "It catches everything, hiding bugs and even Ctrl+C",
+        "It is slower than other except blocks",
+        "It only catches ValueError",
+        "It is a syntax error in Python 3"
+      ],
+      "answer": "It catches everything, hiding bugs and even Ctrl+C",
+      "explain": "A bare `except:` also catches `NameError` from typos, `KeyboardInterrupt` and `SystemExit`, so real problems disappear silently."
+    },
+    {
+      "type": "mcq",
+      "q": "How do you create your own exception type?",
+      "options": [
+        "class MyError(Exception): pass",
+        "def MyError(): raise",
+        "exception MyError:",
+        "MyError = Error()"
+      ],
+      "answer": "class MyError(Exception): pass",
+      "explain": "Custom exceptions are classes that inherit from `Exception` (or one of its subclasses)."
+    },
+    {
+      "type": "output",
+      "q": "What is printed?",
+      "code": "try:\n    x = int(\"12\")\n    y = x / 0\n    print(\"no error\")\nexcept ZeroDivisionError:\n    print(\"caught\")\nfinally:\n    print(\"finally\")",
+      "explain": "`int(\"12\")` works, but dividing by zero raises `ZeroDivisionError`, so `no error` is skipped. The `except` prints `caught`, then `finally` always runs.",
+      "answer": "caught\nfinally"
+    },
+    {
+      "type": "output",
+      "q": "What is the output?",
+      "code": "def check(n):\n    try:\n        return 10 // n\n    except ZeroDivisionError:\n        return -1\n    finally:\n        print(\"checked\", n)\n\nprint(check(2), check(0))",
+      "explain": "Both calls run their `finally` block (printing the `checked` lines) before returning. The returned values 5 and -1 are then printed together.",
+      "answer": "checked 2\nchecked 0\n5 -1"
+    },
+    {
+      "type": "output",
+      "q": "What does this print?",
+      "code": "results = []\nfor value in [\"5\", \"x\", \"0\"]:\n    try:\n        results.append(10 // int(value))\n    except (ValueError, ZeroDivisionError) as err:\n        results.append(type(err).__name__)\nprint(results)",
+      "explain": "\"5\" gives 2. \"x\" fails in `int()` with ValueError, and \"0\" fails with ZeroDivisionError. One `except` handles both types and records each name.",
+      "answer": "[2, 'ValueError', 'ZeroDivisionError']"
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the exception raised by `int(\"abc\")`.",
+      "code": "try:\n    int(\"abc\")\nexcept ____:\n    print(\"not a number\")",
+      "answer": "ValueError",
+      "explain": "`int()` receives a string (the right type) with an invalid value, so it raises `ValueError`."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the block that always runs, error or not.",
+      "code": "try:\n    print(10 / 2)\nexcept ZeroDivisionError:\n    print(\"oops\")\n____:\n    print(\"cleanup\")",
+      "answer": "finally",
+      "explain": "`finally` runs after the try (and any except) no matter what happened, so it's used for cleanup."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the keyword that signals an error when marks are out of range.",
+      "code": "def set_marks(m):\n    if not 0 <= m <= 100:\n        ____ ValueError(\"Marks must be 0-100\")\n    return m\n\nprint(set_marks(88))",
+      "answer": "raise",
+      "explain": "`raise` creates and throws an exception, stopping the function with a clear error message."
+    }
+  ],
+  "interview": [
+    {
+      "level": "basic",
+      "q": "What is the difference between an error and an exception?",
+      "a": "In everyday Python talk:\n\n- **Syntax errors** are detected when the code is parsed, before it runs. They must be fixed in the code.\n- **Exceptions** are raised while the program runs (`ZeroDivisionError`, `ValueError`, `FileNotFoundError`) and can be caught and handled with `try`/`except`.\n\nTechnically, all of them are classes in the exception hierarchy under `BaseException`, and `SyntaxError` is itself an exception class, but it occurs at compile time, so ordinary code can't catch it in the same file.\n\n💡 Interview tip: mention that `SyntaxError` is technically an exception class too; it shows precise knowledge."
+    },
+    {
+      "level": "basic",
+      "q": "Explain try, except, else and finally.",
+      "a": "- **try**: code that might raise an exception.\n- **except**: runs if a matching exception occurs; there can be several.\n- **else**: runs only if the try block raised **no** exception.\n- **finally**: always runs, for cleanup.\n\n```python\ntry:\n    n = int(text)\nexcept ValueError:\n    n = 0\nelse:\n    print(\"valid\")\nfinally:\n    print(\"done\")\n```\n\n💡 Interview tip: explain *why* `else` exists: it keeps success code out of the `try`, so its errors aren't caught by mistake."
+    },
+    {
+      "level": "basic",
+      "q": "Can one except block handle multiple exceptions?",
+      "a": "Yes, list them in a **tuple**:\n\n```python\ntry:\n    value = 10 / int(text)\nexcept (ValueError, ZeroDivisionError) as err:\n    print(\"Bad input:\", err)\n```\n\nYou can also use several `except` blocks when each exception needs different handling. They're checked top to bottom, so put more specific exceptions before more general ones (`FileNotFoundError` before `OSError`).\n\n💡 Interview tip: mention the specific-before-general ordering rule; it's a frequent follow-up."
+    },
+    {
+      "level": "basic",
+      "q": "What does the `raise` statement do?",
+      "a": "`raise` throws an exception, stopping normal execution until an `except` handles it:\n\n```python\nif amount <= 0:\n    raise ValueError(\"Amount must be positive\")\n```\n\nInside an `except` block, a bare `raise` re-raises the current exception, which is useful after logging. `raise NewError(...) from err` chains a new exception to the original cause.\n\n💡 Interview tip: mention `raise ... from err`; exception chaining keeps the root cause visible in tracebacks."
+    },
+    {
+      "level": "intermediate",
+      "q": "Why should you avoid a bare `except:`?",
+      "a": "A bare `except:` catches **every** exception, including:\n\n- programming bugs such as `NameError` or `AttributeError`, which get hidden instead of fixed,\n- `KeyboardInterrupt` (Ctrl+C) and `SystemExit`, making the program hard to stop.\n\nCatch the specific exceptions you expect. If you need a catch-all (for example to log errors in a long-running service), use `except Exception as err:` and log `err`, or re-raise.\n\n💡 Interview tip: say \"errors should never pass silently\" from the Zen of Python; it frames the answer perfectly."
+    },
+    {
+      "level": "intermediate",
+      "q": "How do you create a custom exception, and why would you?",
+      "a": "Subclass `Exception` (or a more specific built-in):\n\n```python\nclass InsufficientBalanceError(Exception):\n    def __init__(self, shortfall):\n        super().__init__(f\"Short by Rs {shortfall}\")\n        self.shortfall = shortfall\n```\n\nCustom exceptions make errors **meaningful** for your domain, let callers catch exactly the case they care about, and can carry extra data (such as `shortfall`). Libraries often define a base `AppError` with more specific subclasses.\n\n💡 Interview tip: mention a base exception class for your package; it lets users catch all your library's errors at once."
+    },
+    {
+      "level": "intermediate",
+      "q": "Does `finally` run if the try block contains a `return`?",
+      "a": "Yes. `finally` runs **before** the function actually returns:\n\n```python\ndef f():\n    try:\n        return \"from try\"\n    finally:\n        print(\"cleanup\")   # printed first\n```\n\nA `return` **inside** `finally` would override the try's return value and even swallow an exception, which is why returning from `finally` is considered bad practice (Python 3.14 even warns about it).\n\n💡 Interview tip: the \"return in finally swallows exceptions\" gotcha is an advanced point that impresses."
+    },
+    {
+      "level": "intermediate",
+      "q": "What is the 'EAFP vs LBYL' idea in Python?",
+      "a": "- **LBYL** (\"Look Before You Leap\"): check first, then act: `if key in d: value = d[key]`.\n- **EAFP** (\"Easier to Ask Forgiveness than Permission\"): try it and handle failure: `try: value = d[key] except KeyError: ...`.\n\nPython culture favours **EAFP**: it's often faster when failures are rare and it avoids race conditions (for example, a file deleted between the existence check and the open). Use LBYL when failure is common or a check is much cheaper and clearer.\n\n💡 Interview tip: the file-existence race condition is the strongest argument for EAFP; mention it."
+    },
+    {
+      "level": "advanced",
+      "q": "Describe Python's exception hierarchy.",
+      "a": "Every exception inherits from **`BaseException`**:\n\n- `BaseException`\n  - `SystemExit`, `KeyboardInterrupt`, `GeneratorExit` (not meant to be caught normally)\n  - `Exception`, the base for everything you usually handle\n    - `ArithmeticError` → `ZeroDivisionError`, `OverflowError`\n    - `LookupError` → `KeyError`, `IndexError`\n    - `OSError` → `FileNotFoundError`, `PermissionError`\n    - `ValueError`, `TypeError`, `AttributeError`, `NameError`, ...\n\nCatching a parent catches all its children (`except LookupError` covers both `KeyError` and `IndexError`). That's why custom exceptions should inherit from `Exception`, not `BaseException`.\n\n💡 Interview tip: explaining why `KeyboardInterrupt` sits outside `Exception` shows real understanding."
+    },
+    {
+      "level": "advanced",
+      "q": "What are exception groups and `except*`?",
+      "a": "Python 3.11 added **`ExceptionGroup`**, which bundles several unrelated exceptions raised together, typically from concurrent tasks (`asyncio.TaskGroup`). The **`except*`** syntax handles each type inside the group:\n\n```python\ntry:\n    raise ExceptionGroup(\"batch\", [ValueError(\"bad\"), KeyError(\"k\")])\nexcept* ValueError as eg:\n    print(\"value errors:\", eg.exceptions)\nexcept* KeyError as eg:\n    print(\"key errors:\", eg.exceptions)\n```\n\nSeveral `except*` blocks can run for one group, unlike ordinary `except`, where only the first match runs.\n\n💡 Interview tip: linking it to `asyncio.TaskGroup` shows you follow modern concurrent Python."
+    }
+  ],
+  "coding": [
+    {
+      "id": "exc-safe-int",
+      "title": "Safe integer conversion",
+      "difficulty": "easy",
+      "statement": "Write `safe_int(text, default=0)` that returns `int(text)`, or `default` if the conversion raises a `ValueError`.\n\n**Examples:** `safe_int(\"42\")` returns `42`; `safe_int(\"abc\")` returns `0`; `safe_int(\"x\", -1)` returns `-1`.",
+      "functionName": "safe_int",
+      "starter": "def safe_int(text, default=0):\n    \"\"\"Return int(text), or default if it isn't a whole number.\"\"\"\n    return int(text)\n",
+      "tests": [
+        {
+          "input": "(\"42\",)",
+          "output": "42",
+          "hidden": false
+        },
+        {
+          "input": "(\"abc\",)",
+          "output": "0",
+          "hidden": false
+        },
+        {
+          "input": "(\"x\", -1)",
+          "output": "-1",
+          "hidden": true
+        },
+        {
+          "input": "(\" -7 \",)",
+          "output": "-7",
+          "hidden": true
+        },
+        {
+          "input": "(\"3.5\", 99)",
+          "output": "99",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Put `return int(text)` inside a `try` block.",
+        "In `except ValueError:`, return the default."
+      ],
+      "solution": "def safe_int(text, default=0):\n    \"\"\"Return int(text), or default if it isn't a whole number.\"\"\"\n    try:\n        return int(text)\n    except ValueError:          # only the failure we expect\n        return default\n"
+    },
+    {
+      "id": "exc-divide-all",
+      "title": "Divide with error reports",
+      "difficulty": "medium",
+      "statement": "Write `divide_all(pairs)` that divides each `(a, b)` pair and returns a list of results: the quotient rounded to 2 places, or the **name** of the exception if it failed (`\"ZeroDivisionError\"`, `\"TypeError\"`).\n\n**Example:** `divide_all([(10, 4), (5, 0), (\"6\", 2)])` returns `[2.5, \"ZeroDivisionError\", \"TypeError\"]`.",
+      "functionName": "divide_all",
+      "starter": "def divide_all(pairs):\n    \"\"\"Return a / b rounded to 2 places, or the exception name, for each pair.\"\"\"\n    return [round(a / b, 2) for a, b in pairs]\n",
+      "tests": [
+        {
+          "input": "([(10, 4), (5, 0), ('6', 2)],)",
+          "output": "[2.5, 'ZeroDivisionError', 'TypeError']",
+          "hidden": false
+        },
+        {
+          "input": "([(9, 3)],)",
+          "output": "[3.0]",
+          "hidden": false
+        },
+        {
+          "input": "([],)",
+          "output": "[]",
+          "hidden": true
+        },
+        {
+          "input": "([(1, 3), (2, 3)],)",
+          "output": "[0.33, 0.67]",
+          "hidden": true
+        },
+        {
+          "input": "([(None, 1), (0, 0), (7, -2)],)",
+          "output": "['TypeError', 'ZeroDivisionError', -3.5]",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Loop over the pairs and put the division inside `try`.",
+        "Catch `(ZeroDivisionError, TypeError) as err` and append `type(err).__name__`."
+      ],
+      "solution": "def divide_all(pairs):\n    \"\"\"Return a / b rounded to 2 places, or the exception name, for each pair.\"\"\"\n    results = []\n    for a, b in pairs:\n        try:\n            results.append(round(a / b, 2))\n        except (ZeroDivisionError, TypeError) as err:\n            results.append(type(err).__name__)   # report which error happened\n    return results\n"
+    },
+    {
+      "id": "exc-custom-validation",
+      "title": "Validate a form with custom exceptions",
+      "difficulty": "hard",
+      "statement": "Define a custom exception `InvalidFormError(Exception)`. Write `validate(form)` that checks a dictionary and **raises** `InvalidFormError` with these exact messages (checked in this order):\n\n1. missing `\"name\"` key or empty name → `\"name is required\"`\n2. `\"age\"` missing or not an `int` → `\"age must be a number\"`\n3. age outside 16-100 → `\"age must be between 16 and 100\"`\n\nIf everything is fine, return `\"ok\"`. `check(form)` calls `validate` and returns `\"ok\"` or the error message caught from `InvalidFormError`.\n\n**Example:** `check({\"name\": \"Asha\", \"age\": 15})` returns `\"age must be between 16 and 100\"`.",
+      "functionName": "check",
+      "starter": "class InvalidFormError(Exception):\n    \"\"\"Raised when a form field is invalid.\"\"\"\n\n\ndef validate(form):\n    \"\"\"Raise InvalidFormError for the first problem found; return 'ok' otherwise.\"\"\"\n    return \"ok\"\n\n\ndef check(form):\n    try:\n        return validate(form)\n    except InvalidFormError as err:\n        return str(err)\n",
+      "tests": [
+        {
+          "input": "({\"name\": \"Asha\", \"age\": 15},)",
+          "output": "'age must be between 16 and 100'",
+          "hidden": false
+        },
+        {
+          "input": "({\"name\": \"Ravi\", \"age\": 21},)",
+          "output": "'ok'",
+          "hidden": false
+        },
+        {
+          "input": "({},)",
+          "output": "'name is required'",
+          "hidden": true
+        },
+        {
+          "input": "({\"name\": \"Zoya\", \"age\": \"20\"},)",
+          "output": "'age must be a number'",
+          "hidden": true
+        },
+        {
+          "input": "({\"name\": \"\", \"age\": 30},)",
+          "output": "'name is required'",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Use `form.get(\"name\")` so a missing key gives `None`; `if not ...:` covers missing and empty.",
+        "`isinstance(age, int)` checks the type; raise with `raise InvalidFormError(\"...\")`."
+      ],
+      "solution": "class InvalidFormError(Exception):\n    \"\"\"Raised when a form field is invalid.\"\"\"\n\n\ndef validate(form):\n    \"\"\"Raise InvalidFormError for the first problem found; return 'ok' otherwise.\"\"\"\n    if not form.get(\"name\"):                       # missing or empty\n        raise InvalidFormError(\"name is required\")\n    age = form.get(\"age\")\n    if not isinstance(age, int):\n        raise InvalidFormError(\"age must be a number\")\n    if not 16 <= age <= 100:\n        raise InvalidFormError(\"age must be between 16 and 100\")\n    return \"ok\"\n\n\ndef check(form):\n    try:\n        return validate(form)\n    except InvalidFormError as err:\n        return str(err)\n"
+    }
+  ],
+  "vedaHints": [
+    "Seeing a traceback? Paste the last line and I'll help you decode the exception.",
+    "Not sure which exception to catch? Show me the risky line and I'll hint.",
+    "Ask me why a bare except is risky and what to write instead.",
+    "Want your own exception class? I can guide you through subclassing Exception."
+  ]
+}

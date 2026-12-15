@@ -1,0 +1,353 @@
+{
+  "id": "interfaces-polymorphism",
+  "unit": 2,
+  "title": "Interfaces and polymorphism",
+  "hours": 2.5,
+  "subPoints": [
+    "Abstract base classes",
+    "Duck typing",
+    "Operator overloading"
+  ],
+  "theory": {
+    "intro": "**Polymorphism** means \"many forms\": the same operation works on different types, each in its own way. `len()` works on strings, lists and dictionaries; `+` adds numbers and joins strings. In this topic you'll make your own classes polymorphic with duck typing, define **interfaces** with abstract base classes, and teach operators like `+` and `len()` to work on your objects.",
+    "sections": [
+      {
+        "heading": "Polymorphism and duck typing",
+        "body": "Polymorphism lets one piece of code work with many types. If `Circle`, `Square` and `Triangle` all have an `area()` method, a single loop can handle all of them:\n\n`for s in shapes: print(s.area())`\n\nPython goes further with **duck typing**: \"If it walks like a duck and quacks like a duck, it's a duck.\" Python doesn't check an object's class before calling a method; it only cares that the method **exists**. Classes don't need a common parent at all, as long as they provide the expected methods.\n\nThis makes Python code flexible and short, but if an object lacks the method you get an `AttributeError` at run time. That's why tests matter, and why interfaces can help.",
+        "code": "class Dog:\n    def speak(self): return \"Woof\"\n\nclass Robot:                  # no common parent\n    def speak(self): return \"Beep\"\n\nfor thing in [Dog(), Robot()]:\n    print(thing.speak())      # duck typing"
+      },
+      {
+        "heading": "Interfaces with abc.ABC and @abstractmethod",
+        "body": "An **interface** is a promise: \"every class of this kind provides these methods.\" Python expresses interfaces with **abstract base classes** from the `abc` module:\n\n- Inherit from `ABC`.\n- Mark required methods with `@abstractmethod` (they usually have no real body).\n\nYou **can't create objects** of an abstract class, and a child class that forgets to implement an abstract method can't be instantiated either. The error appears as soon as you try to create the object (`TypeError: Can't instantiate abstract class ...`), long before the missing method would have been called. Abstract classes can still contain normal methods that children inherit, such as a `describe()` that uses `area()`.",
+        "code": "from abc import ABC, abstractmethod\n\nclass Shape(ABC):\n    @abstractmethod\n    def area(self):\n        ...\n\n    def describe(self):              # normal, inherited method\n        return f\"Area = {self.area()}\""
+      },
+      {
+        "heading": "Method overriding: one call, many behaviours",
+        "body": "The most common form of polymorphism is **overriding**: a parent defines a method, and each child provides its own version. Code that works with the parent type automatically uses the right version for each object:\n\n```python\ndef print_areas(shapes):\n    for s in shapes:\n        print(type(s).__name__, s.area())\n```\n\n`print_areas` never checks which class it received. Add a new `Hexagon` class tomorrow and `print_areas` works without any change. This is the **open/closed principle**: open for extension, closed for modification.\n\nWithout polymorphism you'd write long `if isinstance(s, Circle): ... elif isinstance(s, Square): ...` chains that must be edited every time a new class appears.",
+        "code": "class Circle(Shape):\n    def __init__(self, r): self.r = r\n    def area(self): return round(3.14159 * self.r ** 2, 2)\n\nclass Square(Shape):\n    def __init__(self, s): self.s = s\n    def area(self): return self.s * self.s"
+      },
+      {
+        "heading": "Operator overloading",
+        "body": "Python's operators call **special (dunder) methods**. Defining them in your class makes the operators work on your objects:\n\n| Expression | Calls |\n|---|---|\n| `a + b` | `a.__add__(b)` |\n| `a - b`, `a * b` | `__sub__`, `__mul__` |\n| `a == b`, `a < b` | `__eq__`, `__lt__` |\n| `len(a)` | `a.__len__()` |\n| `str(a)` | `a.__str__()` |\n| `x in a` | `a.__contains__(x)` |\n\nA `Money` class with `__add__` lets you write `price + tax`, and a `Cart` with `__len__` works with `len(cart)`. `__add__` should **return a new object** rather than changing `self`. Return `NotImplemented` for types you don't support, so Python can try the other operand or raise a clear `TypeError`.",
+        "code": "class Money:\n    def __init__(self, rupees): self.rupees = rupees\n    def __add__(self, other):\n        return Money(self.rupees + other.rupees)\n    def __str__(self):\n        return f\"Rs {self.rupees}\"\n\nprint(Money(100) + Money(250))   # Rs 350"
+      }
+    ],
+    "keyPoints": [
+      "Polymorphism: the same operation or method name works differently for different types.",
+      "Duck typing: Python only cares that an object has the method, not what class it is.",
+      "Abstract base classes (`ABC` + `@abstractmethod`) define interfaces.",
+      "You can't instantiate an abstract class or a child that misses an abstract method.",
+      "Overriding lets one loop handle many classes without `isinstance` chains.",
+      "Operators call dunder methods: `+` → `__add__`, `len()` → `__len__`, `==` → `__eq__`.",
+      "Operator methods should return new objects, and `NotImplemented` for unsupported types."
+    ],
+    "commonMistakes": [
+      "Forgetting to implement an abstract method, then getting `TypeError` when creating the object.",
+      "Changing `self` inside `__add__` instead of returning a new object.",
+      "Writing long `isinstance` chains instead of giving each class its own method.",
+      "Returning a non-integer from `__len__`, which raises a `TypeError`."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Duck typing: no common parent needed",
+      "code": "class UPI:\n    def pay(self, amount):\n        return f\"Paid Rs {amount} via UPI\"\n\nclass Card:\n    def pay(self, amount):\n        return f\"Paid Rs {amount} by card (2% fee: Rs {amount * 0.02:.2f})\"\n\nclass Cash:\n    def pay(self, amount):\n        return f\"Collected Rs {amount} in cash\"\n\ndef checkout(method, amount):\n    return method.pay(amount)        # works with anything that has pay()\n\nfor m in [UPI(), Card(), Cash()]:\n    print(checkout(m, 450))",
+      "explain": "`UPI`, `Card` and `Cash` share no parent class, yet `checkout` works with all three because each has a `pay()` method. That's duck typing: Python calls the method without checking the type, and each class responds in its own way.",
+      "runnable": true,
+      "expectedOutput": "Paid Rs 450 via UPI\nPaid Rs 450 by card (2% fee: Rs 9.00)\nCollected Rs 450 in cash"
+    },
+    {
+      "title": "Abstract base class as an interface",
+      "code": "from abc import ABC, abstractmethod\n\nclass Shape(ABC):\n    @abstractmethod\n    def area(self):\n        ...\n\n    def describe(self):\n        return f\"{type(self).__name__} with area {self.area()}\"\n\nclass Square(Shape):\n    def __init__(self, side):\n        self.side = side\n    def area(self):\n        return self.side ** 2\n\nclass Incomplete(Shape):\n    pass                              # forgot area()\n\nprint(Square(4).describe())\nfor cls in (Shape, Incomplete):\n    try:\n        cls()\n    except TypeError as err:\n        print(\"TypeError:\", err)",
+      "explain": "`Shape` declares `area()` as abstract, so `Square` must implement it, and then it inherits `describe()` for free. Creating a `Shape` or an `Incomplete` (which never wrote `area`) fails immediately with a `TypeError` that names the missing method, catching the mistake early.",
+      "runnable": true,
+      "expectedOutput": "Square with area 16\nTypeError: Can't instantiate abstract class Shape without an implementation for abstract method 'area'\nTypeError: Can't instantiate abstract class Incomplete without an implementation for abstract method 'area'"
+    },
+    {
+      "title": "Polymorphism with Shape.area()",
+      "code": "from abc import ABC, abstractmethod\n\nclass Shape(ABC):\n    @abstractmethod\n    def area(self): ...\n\nclass Circle(Shape):\n    def __init__(self, r): self.r = r\n    def area(self): return round(3.14159 * self.r ** 2, 2)\n\nclass Rectangle(Shape):\n    def __init__(self, w, h): self.w, self.h = w, h\n    def area(self): return self.w * self.h\n\nclass Triangle(Shape):\n    def __init__(self, b, h): self.b, self.h = b, h\n    def area(self): return 0.5 * self.b * self.h\n\nshapes = [Circle(3), Rectangle(4, 5), Triangle(6, 2)]\nfor s in shapes:\n    print(f\"{type(s).__name__:<10} area = {s.area()}\")\nprint(\"Total area:\", round(sum(s.area() for s in shapes), 2))",
+      "explain": "The loop calls `s.area()` without knowing which shape it has; each class supplies its own formula. Adding a new shape means writing one new class, and the loop and the total stay exactly the same. That's polymorphism in action.",
+      "runnable": true,
+      "expectedOutput": "Circle     area = 28.27\nRectangle  area = 20\nTriangle   area = 6.0\nTotal area: 54.27"
+    },
+    {
+      "title": "Operator overloading: + and len()",
+      "code": "class Money:\n    def __init__(self, rupees):\n        self.rupees = rupees\n    def __add__(self, other):\n        if not isinstance(other, Money):\n            return NotImplemented\n        return Money(self.rupees + other.rupees)\n    def __str__(self):\n        return f\"Rs {self.rupees:,}\"\n\nclass Cart:\n    def __init__(self):\n        self.items = []\n    def add(self, name, price):\n        self.items.append((name, Money(price)))\n    def __len__(self):\n        return len(self.items)\n\ncart = Cart()\ncart.add(\"Kurta\", 1299)\ncart.add(\"Dupatta\", 499)\ntotal = cart.items[0][1] + cart.items[1][1]\nprint(\"Items:\", len(cart), \"| Total:\", total)",
+      "explain": "`Money.__add__` makes `+` work between two `Money` objects and returns a **new** object. `Cart.__len__` makes the built-in `len()` work on a cart. `__str__` controls how the total prints, with a thousands separator.",
+      "runnable": true,
+      "expectedOutput": "Items: 2 | Total: Rs 1,798"
+    }
+  ],
+  "practice": [
+    {
+      "type": "mcq",
+      "q": "What does duck typing mean in Python?",
+      "options": [
+        "An object is used if it has the needed methods, regardless of its class",
+        "Every class must inherit from a Duck base class",
+        "Types are checked before running the program",
+        "Objects can change their class at run time"
+      ],
+      "answer": "An object is used if it has the needed methods, regardless of its class",
+      "explain": "Python checks behaviour (does it have `speak()`?) rather than type, so unrelated classes can be used the same way."
+    },
+    {
+      "type": "mcq",
+      "q": "What happens when you try to create an object of a class with an unimplemented `@abstractmethod`?",
+      "options": [
+        "TypeError",
+        "The method returns None",
+        "SyntaxError",
+        "It works normally"
+      ],
+      "answer": "TypeError",
+      "explain": "Python refuses to instantiate a class that still has abstract methods, raising `TypeError: Can't instantiate abstract class`."
+    },
+    {
+      "type": "mcq",
+      "q": "Which special method does `a + b` call?",
+      "options": [
+        "__add__",
+        "__plus__",
+        "__sum__",
+        "__concat__"
+      ],
+      "answer": "__add__",
+      "explain": "`a + b` calls `a.__add__(b)`. If that returns `NotImplemented`, Python tries `b.__radd__(a)`."
+    },
+    {
+      "type": "mcq",
+      "q": "Which method makes `len(obj)` work on your class?",
+      "options": [
+        "__len__",
+        "__size__",
+        "__count__",
+        "__length__"
+      ],
+      "answer": "__len__",
+      "explain": "The built-in `len()` calls `obj.__len__()`, which must return a non-negative integer."
+    },
+    {
+      "type": "output",
+      "q": "What is printed?",
+      "code": "class Cat:\n    def sound(self): return \"Meow\"\nclass Cow:\n    def sound(self): return \"Moo\"\n\nprint([a.sound() for a in [Cat(), Cow(), Cat()]])",
+      "explain": "Each object uses its own `sound()` method, so the list collects the three results in order.",
+      "answer": "['Meow', 'Moo', 'Meow']"
+    },
+    {
+      "type": "output",
+      "q": "What is the output?",
+      "code": "class Vec:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n    def __add__(self, other):\n        return Vec(self.x + other.x, self.y + other.y)\n\nv = Vec(1, 2) + Vec(10, 20)\nprint(v.x, v.y)",
+      "explain": "`+` calls `__add__`, which returns a new `Vec` with the components added: (11, 22).",
+      "answer": "11 22"
+    },
+    {
+      "type": "output",
+      "q": "What does this print?",
+      "code": "class Playlist:\n    def __init__(self, songs):\n        self.songs = songs\n    def __len__(self):\n        return len(self.songs)\n\np = Playlist([\"Kesariya\", \"Tum Hi Ho\"])\nprint(len(p), bool(p), bool(Playlist([])))",
+      "explain": "`len()` uses `__len__`. Without a `__bool__` method, Python also uses `__len__` for truthiness, so an empty playlist is False.",
+      "answer": "2 True False"
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the decorator that marks `area` as a method every subclass must implement.",
+      "code": "from abc import ABC, abstractmethod\n\nclass Shape(ABC):\n    @____\n    def area(self):\n        ...\n\nprint(Shape.__abstractmethods__)",
+      "answer": "abstractmethod",
+      "explain": "`@abstractmethod` adds `area` to the class's set of abstract methods, so subclasses must override it."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the method name so `==` compares two `Coin` objects by value.",
+      "code": "class Coin:\n    def __init__(self, value):\n        self.value = value\n    def ____(self, other):\n        return self.value == other.value\n\nprint(Coin(5) == Coin(5))",
+      "answer": "__eq__",
+      "explain": "`==` calls `__eq__`. Comparing the `value` attributes makes two different coin objects equal."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the base class needed to make `Payment` abstract.",
+      "code": "from abc import ABC, abstractmethod\n\nclass Payment(____):\n    @abstractmethod\n    def pay(self, amount):\n        ...\n\nprint(Payment.__name__)",
+      "answer": "ABC",
+      "explain": "Abstract methods are only enforced on classes that inherit from `ABC` (or use `ABCMeta`)."
+    }
+  ],
+  "interview": [
+    {
+      "level": "basic",
+      "q": "What is polymorphism? Give an example in Python.",
+      "a": "Polymorphism means the **same interface works with different types**, each behaving in its own way.\n\n```python\nlen(\"chai\"), len([1, 2]), len({\"a\": 1})   # built-in polymorphism\n\nfor s in [Circle(2), Square(3)]:\n    print(s.area())                      # method overriding\n```\n\nPython supports it through method overriding, duck typing and operator overloading (`+` adds numbers but joins strings).\n\n💡 Interview tip: give one built-in example and one user-defined example; it shows both understanding and practice."
+    },
+    {
+      "level": "basic",
+      "q": "What is duck typing?",
+      "a": "Duck typing means an object's **suitability is decided by its methods and attributes**, not by its class: \"if it walks like a duck and quacks like a duck, it's a duck\".\n\n```python\ndef make_it_speak(x):\n    return x.speak()   # any object with speak() works\n```\n\nClasses don't need a common parent. File-like objects are a classic example: anything with `read()` and `write()` can stand in for a real file.\n\n💡 Interview tip: the file-like object example shows you've seen duck typing in real libraries."
+    },
+    {
+      "level": "basic",
+      "q": "What is an abstract class in Python?",
+      "a": "An abstract class is a class that **can't be instantiated** and exists to define a common interface for its subclasses. Create one by inheriting from `abc.ABC` and marking methods with `@abstractmethod`:\n\n```python\nfrom abc import ABC, abstractmethod\nclass Payment(ABC):\n    @abstractmethod\n    def pay(self, amount): ...\n```\n\nSubclasses must implement every abstract method before they can be instantiated. Abstract classes can also contain normal, shared methods.\n\n💡 Interview tip: mention that the check happens at instantiation, not at call time; that's the key benefit."
+    },
+    {
+      "level": "basic",
+      "q": "What is operator overloading?",
+      "a": "Operator overloading means giving operators like `+`, `==` and `<` a custom meaning for your own classes by defining **dunder methods**:\n\n```python\nclass Money:\n    def __init__(self, r): self.r = r\n    def __add__(self, o): return Money(self.r + o.r)\n```\n\nNow `Money(10) + Money(5)` works. Other examples: `__sub__`, `__mul__`, `__eq__`, `__lt__`, `__len__`, `__getitem__`, `__contains__`.\n\n💡 Interview tip: add that operators should behave as users expect; don't make `+` do something surprising."
+    },
+    {
+      "level": "intermediate",
+      "q": "How does Python implement interfaces without an `interface` keyword?",
+      "a": "Three ways:\n\n1. **Abstract base classes** (`abc.ABC` + `@abstractmethod`): enforced when the object is created.\n2. **Duck typing**: informal; any object with the right methods works.\n3. **Protocols** (`typing.Protocol`, Python 3.8+): structural typing checked by static tools like mypy, with no inheritance required.\n\n```python\nfrom typing import Protocol\nclass Speaker(Protocol):\n    def speak(self) -> str: ...\n```\n\n💡 Interview tip: mentioning `Protocol` shows you're current with modern, type-hinted Python."
+    },
+    {
+      "level": "intermediate",
+      "q": "What should `__add__` return for an unsupported type?",
+      "a": "Return the special singleton **`NotImplemented`** (not `None`, and don't raise an error yourself):\n\n```python\ndef __add__(self, other):\n    if not isinstance(other, Money):\n        return NotImplemented\n    return Money(self.r + other.r)\n```\n\nPython then tries the reflected method `other.__radd__(self)`, and if that also fails it raises a clear `TypeError: unsupported operand type(s)`. This lets other classes cooperate with yours.\n\n💡 Interview tip: mention `__radd__` and why `sum()` needs it (it starts from `0 + first_item`)."
+    },
+    {
+      "level": "intermediate",
+      "q": "How can you make your class work with `sum()`?",
+      "a": "`sum(items)` computes `0 + items[0] + items[1] + ...`. The first step is `0 + Money(...)`, which calls `int.__add__`; it returns `NotImplemented`, so Python calls `Money.__radd__(0)`. Implement `__radd__` to handle the starting 0:\n\n```python\ndef __radd__(self, other):\n    if other == 0:\n        return self\n    return self.__add__(other)\n```\n\nAlternatively, pass a start value: `sum(items, Money(0))`.\n\n💡 Interview tip: explaining *why* `sum` needs `__radd__` shows you understand reflected operators."
+    },
+    {
+      "level": "intermediate",
+      "q": "What is the difference between overriding and overloading in Python?",
+      "a": "- **Overriding**: a subclass replaces a parent's method with its own version of the same name. It's the main tool for runtime polymorphism, and Python fully supports it.\n- **Overloading**: several methods with the same name but different parameter lists in one class. Python doesn't support it: a later `def` replaces the earlier one.\n\nPython covers overloading needs with default arguments, `*args`, or `functools.singledispatchmethod` for type-based dispatch.\n\n💡 Interview tip: naming `singledispatch` is a strong answer to \"so how *would* you overload in Python?\"."
+    },
+    {
+      "level": "advanced",
+      "q": "What is `functools.total_ordering`?",
+      "a": "Defining all six comparison methods is tedious. `@total_ordering` generates the rest if you provide `__eq__` and **one** of `__lt__`, `__le__`, `__gt__` or `__ge__`:\n\n```python\nfrom functools import total_ordering\n\n@total_ordering\nclass Student:\n    def __init__(self, marks): self.marks = marks\n    def __eq__(self, o): return self.marks == o.marks\n    def __lt__(self, o): return self.marks < o.marks\n```\n\nNow `<=`, `>` and `>=` work, and `sorted(students)` works without a key. Dataclasses offer the same with `@dataclass(order=True)`.\n\n💡 Interview tip: mention the small performance cost and `dataclass(order=True)` as an alternative."
+    },
+    {
+      "level": "advanced",
+      "q": "What are virtual subclasses and `__subclasshook__` in ABCs?",
+      "a": "An ABC can accept classes as subclasses **without inheritance**:\n\n- `MyABC.register(SomeClass)` declares `SomeClass` a **virtual subclass**, so `isinstance(obj, MyABC)` returns True, but no methods are inherited or checked.\n- `__subclasshook__` lets the ABC decide automatically, for example \"any class with an `__iter__` method counts\".\n\nThis is how `collections.abc.Iterable` recognises your class as iterable just because it defines `__iter__`.\n\n💡 Interview tip: the `collections.abc.Iterable` example shows you know how the standard library uses this."
+    }
+  ],
+  "coding": [
+    {
+      "id": "poly-total-area",
+      "title": "Total area of shapes",
+      "difficulty": "easy",
+      "statement": "`Square` and `Circle` are given, but `Circle.area()` is missing. Implement it as `3.14159 * r * r` rounded to 2 places. `total_area(specs)` builds shapes from specs like `(\"square\", 2)` or `(\"circle\", 1)` and returns the total area rounded to 2 places, using polymorphism (no `if` on the type when summing).\n\n**Example:** `total_area([(\"square\", 2), (\"circle\", 1)])` returns `7.14`.",
+      "functionName": "total_area",
+      "starter": "class Square:\n    def __init__(self, side):\n        self.side = side\n\n    def area(self):\n        return self.side * self.side\n\n\nclass Circle:\n    def __init__(self, r):\n        self.r = r\n\n    def area(self):\n        \"\"\"Return 3.14159 * r * r rounded to 2 places.\"\"\"\n        return 0\n\n\ndef total_area(specs):\n    shapes = [Square(v) if kind == \"square\" else Circle(v) for kind, v in specs]\n    return round(sum(s.area() for s in shapes), 2)\n",
+      "tests": [
+        {
+          "input": "([('square', 2), ('circle', 1)],)",
+          "output": "7.14",
+          "hidden": false
+        },
+        {
+          "input": "([('circle', 2)],)",
+          "output": "12.57",
+          "hidden": false
+        },
+        {
+          "input": "([],)",
+          "output": "0",
+          "hidden": true
+        },
+        {
+          "input": "([('square', 3), ('square', 4)],)",
+          "output": "25",
+          "hidden": true
+        },
+        {
+          "input": "([('circle', 0), ('circle', 10), ('square', 1)],)",
+          "output": "315.16",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "`area` only needs one line: `return round(3.14159 * self.r * self.r, 2)`.",
+        "`total_area` already calls `s.area()` on every shape; each class supplies its own formula."
+      ],
+      "solution": "class Square:\n    def __init__(self, side):\n        self.side = side\n\n    def area(self):\n        return self.side * self.side\n\n\nclass Circle:\n    def __init__(self, r):\n        self.r = r\n\n    def area(self):\n        \"\"\"Return 3.14159 * r * r rounded to 2 places.\"\"\"\n        return round(3.14159 * self.r * self.r, 2)\n\n\ndef total_area(specs):\n    shapes = [Square(v) if kind == \"square\" else Circle(v) for kind, v in specs]\n    return round(sum(s.area() for s in shapes), 2)   # polymorphic call\n"
+    },
+    {
+      "id": "poly-money-add",
+      "title": "Adding money",
+      "difficulty": "medium",
+      "statement": "Complete `Money` so that `+` adds two `Money` objects, and `sum()` works on a list of them (implement `__radd__` to handle the starting `0`). `money_total(amounts)` converts each amount to `Money`, adds them with `sum()` and returns the rupee value.\n\n**Example:** `money_total([100, 250, 50])` returns `400`.",
+      "functionName": "money_total",
+      "starter": "class Money:\n    def __init__(self, rupees):\n        self.rupees = rupees\n\n    def __add__(self, other):\n        \"\"\"Return a new Money with the amounts added.\"\"\"\n        return NotImplemented\n\n    def __radd__(self, other):\n        \"\"\"Support sum(): 0 + Money.\"\"\"\n        return NotImplemented\n\n\ndef money_total(amounts):\n    total = sum(Money(a) for a in amounts)\n    return total.rupees if isinstance(total, Money) else total\n",
+      "tests": [
+        {
+          "input": "([100, 250, 50],)",
+          "output": "400",
+          "hidden": false
+        },
+        {
+          "input": "([999],)",
+          "output": "999",
+          "hidden": false
+        },
+        {
+          "input": "([],)",
+          "output": "0",
+          "hidden": true
+        },
+        {
+          "input": "([0, 0, 0],)",
+          "output": "0",
+          "hidden": true
+        },
+        {
+          "input": "([1500, 2499, 1],)",
+          "output": "4000",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "In `__add__`, return `Money(self.rupees + other.rupees)` when `other` is a `Money`.",
+        "`sum()` starts with `0 + first`, so `__radd__` should return `self` when `other == 0`, otherwise defer to `__add__`."
+      ],
+      "solution": "class Money:\n    def __init__(self, rupees):\n        self.rupees = rupees\n\n    def __add__(self, other):\n        \"\"\"Return a new Money with the amounts added.\"\"\"\n        if not isinstance(other, Money):\n            return NotImplemented\n        return Money(self.rupees + other.rupees)\n\n    def __radd__(self, other):\n        \"\"\"Support sum(): 0 + Money.\"\"\"\n        if other == 0:\n            return self             # sum() starts from 0\n        return self.__add__(other)\n\n\ndef money_total(amounts):\n    total = sum(Money(a) for a in amounts)\n    return total.rupees if isinstance(total, Money) else total\n"
+    },
+    {
+      "id": "poly-abstract-notifier",
+      "title": "Notifications via an interface",
+      "difficulty": "hard",
+      "statement": "`Notifier` is an abstract class with an abstract `send(message)` method and a normal method `notify(message)` that returns `f\"[{self.channel}] \" + self.send(message)`.\n\nComplete two concrete classes:\n\n- `SMS`: channel `\"SMS\"`; `send` returns the message cut to the first 20 characters.\n- `Email`: channel `\"EMAIL\"`; `send` returns `\"Subject: PyLearn | \" + message`.\n\n`broadcast(channels, message)` builds notifiers for names like `\"sms\"` and `\"email\"` and returns the list of `notify()` results. It also tries to instantiate `Notifier` itself, and appends `\"abstract\"` to the result when that raises `TypeError`.\n\n**Example:** `broadcast([\"sms\"], \"Your exam is tomorrow at 10 am\")` returns `[\"[SMS] Your exam is tomorro\", \"abstract\"]`.",
+      "functionName": "broadcast",
+      "starter": "from abc import ABC, abstractmethod\n\n\nclass Notifier(ABC):\n    channel = \"BASE\"\n\n    @abstractmethod\n    def send(self, message):\n        ...\n\n    def notify(self, message):\n        return f\"[{self.channel}] \" + self.send(message)\n\n\nclass SMS(Notifier):\n    \"\"\"Text message: send() returns the first 20 characters.\"\"\"\n    channel = \"SMS\"\n    # implement send()\n\n\nclass Email(Notifier):\n    \"\"\"Email: send() adds a subject line.\"\"\"\n    channel = \"EMAIL\"\n    # implement send()\n\n\ndef broadcast(channels, message):\n    kinds = {\"sms\": SMS, \"email\": Email}\n    results = [kinds[c]().notify(message) for c in channels]\n    try:\n        Notifier()\n    except TypeError:\n        results.append(\"abstract\")\n    return results\n",
+      "tests": [
+        {
+          "input": "([\"sms\"], \"Your exam is tomorrow at 10 am\")",
+          "output": "['[SMS] Your exam is tomorro', 'abstract']",
+          "hidden": false
+        },
+        {
+          "input": "([\"email\"], \"Fees due\")",
+          "output": "['[EMAIL] Subject: PyLearn | Fees due', 'abstract']",
+          "hidden": false
+        },
+        {
+          "input": "([], \"nothing\")",
+          "output": "['abstract']",
+          "hidden": true
+        },
+        {
+          "input": "([\"sms\", \"email\"], \"Hi\")",
+          "output": "['[SMS] Hi', '[EMAIL] Subject: PyLearn | Hi', 'abstract']",
+          "hidden": true
+        },
+        {
+          "input": "([\"sms\"], \"\")",
+          "output": "['[SMS] ', 'abstract']",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Each class needs `def send(self, message):`; without it, `SMS()` raises `TypeError` because `send` is still abstract.",
+        "SMS: `return message[:20]`. Email: `return \"Subject: PyLearn | \" + message`."
+      ],
+      "solution": "from abc import ABC, abstractmethod\n\n\nclass Notifier(ABC):\n    channel = \"BASE\"\n\n    @abstractmethod\n    def send(self, message):\n        ...\n\n    def notify(self, message):\n        return f\"[{self.channel}] \" + self.send(message)\n\n\nclass SMS(Notifier):\n    channel = \"SMS\"\n\n    def send(self, message):\n        return message[:20]                  # SMS length limit\n\n\nclass Email(Notifier):\n    channel = \"EMAIL\"\n\n    def send(self, message):\n        return \"Subject: PyLearn | \" + message\n\n\ndef broadcast(channels, message):\n    kinds = {\"sms\": SMS, \"email\": Email}\n    results = [kinds[c]().notify(message) for c in channels]\n    try:\n        Notifier()\n    except TypeError:\n        results.append(\"abstract\")\n    return results\n"
+    }
+  ],
+  "vedaHints": [
+    "Got 'Can't instantiate abstract class'? Ask me which abstract method is still missing.",
+    "Writing a long isinstance chain? I'll hint at how polymorphism can replace it.",
+    "Want `+` or `len()` to work on your class? Ask me which dunder method to start with.",
+    "Is `sum()` failing on your objects? I can nudge you toward `__radd__`."
+  ]
+}

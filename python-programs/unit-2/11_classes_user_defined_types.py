@@ -1,59 +1,89 @@
 """
 PyLearn - Unit II: Classes, Objects & Inheritance
 Topic 11: Classes as user-defined data types
-Sub-points: class syntax, attributes, methods, __init__, class vs instance attributes
+Sub-points: class syntax, Attributes and methods, __init__, Class vs instance attributes
 How to run: python 11_classes_user_defined_types.py
+These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/2/classes-user-defined-types).
 """
 
-# Example 1: A class is a new data type
-print("--- Example 1: BankAccount ---")
+# Example 1: Your first class: BankAccount
+print("--- Example 1: Your first class: BankAccount ---")
 class BankAccount:
-    bank_name = "PyLearn Bank"          # class attribute (shared)
-
-    def __init__(self, owner, balance=0):
-        self.owner = owner              # instance attributes
+    def __init__(self, holder, balance=0):
+        self.holder = holder
         self.balance = balance
 
     def deposit(self, amount):
         self.balance += amount
-        return self.balance
+        print(f"Deposited Rs {amount}. Balance: Rs {self.balance}")
+
+acc = BankAccount("Asha", 5000)
+print("Holder:", acc.holder, "| Balance:", acc.balance)
+acc.deposit(1500)
+acc.deposit(250)
+print("Final balance:", acc.balance)
+
+# Example 2: Methods that check rules
+print("--- Example 2: Methods that check rules ---")
+class BankAccount:
+    def __init__(self, holder, balance=0):
+        self.holder = holder
+        self.balance = balance
 
     def withdraw(self, amount):
+        if amount <= 0:
+            return "Amount must be positive"
         if amount > self.balance:
-            return "Insufficient balance"
+            return f"Declined: only Rs {self.balance} available"
         self.balance -= amount
-        return self.balance
+        return f"Withdrew Rs {amount}. Balance: Rs {self.balance}"
 
-acc = BankAccount("Riya", 1000)
-print(acc.deposit(500))
-print(acc.withdraw(2000))
-print(acc.withdraw(300))
-print(type(acc).__name__)
+acc = BankAccount("Ravi", 2000)
+print(acc.withdraw(500))
+print(acc.withdraw(5000))
+print(acc.withdraw(-50))
+print("Balance is still Rs", acc.balance)
 
-# Example 2: Class vs instance attributes
-print("--- Example 2: Shared vs own ---")
-a1 = BankAccount("A")
-a2 = BankAccount("B")
-print(a1.bank_name, a2.bank_name)
-BankAccount.bank_name = "New Bank"
-print(a1.bank_name, a2.bank_name)
+# Example 3: Class attributes vs instance attributes
+print("--- Example 3: Class attributes vs instance attributes ---")
+class BankAccount:
+    bank_name = "PyLearn Bank"      # shared by every account
+    interest_rate = 4.0
 
-# Example 3: Methods that use other methods
-print("--- Example 3: Rectangle ---")
-class Rectangle:
-    def __init__(self, w, h):
-        self.w, self.h = w, h
-    def area(self):
-        return self.w * self.h
-    def perimeter(self):
-        return 2 * (self.w + self.h)
-    def is_square(self):
-        return self.w == self.h
+    def __init__(self, holder, balance):
+        self.holder = holder         # different for each account
+        self.balance = balance
 
-r = Rectangle(4, 5)
-print(r.area(), r.perimeter(), r.is_square())
+    def yearly_interest(self):
+        return self.balance * BankAccount.interest_rate / 100
 
-# Example 4: Inspecting a class
-print("--- Example 4: Inspect ---")
-print([m for m in dir(Rectangle) if not m.startswith("_")])
-print(vars(r))
+a = BankAccount("Asha", 10000)
+b = BankAccount("Ravi", 5000)
+print(a.bank_name, "|", b.bank_name)
+print("Interest:", a.yearly_interest(), b.yearly_interest())
+
+BankAccount.interest_rate = 5.0       # change for everyone
+print("New interest:", a.yearly_interest(), b.yearly_interest())
+print(a.holder, "has", a.balance, "|", b.holder, "has", b.balance)
+
+# Example 4: A class is a new data type
+print("--- Example 4: A class is a new data type ---")
+class Ticket:
+    def __init__(self, passenger, origin, dest, fare):
+        self.passenger = passenger
+        self.origin = origin
+        self.dest = dest
+        self.fare = fare
+
+    def summary(self):
+        return f"{self.passenger}: {self.origin} -> {self.dest} (Rs {self.fare})"
+
+tickets = [
+    Ticket("Asha", "Pune", "Mumbai", 350),
+    Ticket("Ravi", "Delhi", "Agra", 520),
+    Ticket("Zoya", "Chennai", "Madurai", 640),
+]
+for t in tickets:
+    print(t.summary())
+print("Type:", type(tickets[0]).__name__, "| isinstance?", isinstance(tickets[0], Ticket))
+print("Total fares: Rs", sum(t.fare for t in tickets))

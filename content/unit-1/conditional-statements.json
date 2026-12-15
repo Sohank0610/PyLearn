@@ -1,0 +1,362 @@
+{
+  "id": "conditional-statements",
+  "unit": 1,
+  "title": "Conditional statements",
+  "hours": 1,
+  "subPoints": [
+    "if",
+    "if-else",
+    "nested if-else",
+    "elif"
+  ],
+  "theory": {
+    "intro": "Programs need to make **decisions**: pass or fail, discount or no discount, train ticket for an adult or a child. **Conditional statements** (`if`, `elif`, `else`) run a block of code only when a condition is `True`. Once you master them, your programs stop doing the same thing every time and start reacting to data.",
+    "sections": [
+      {
+        "heading": "The if statement",
+        "body": "An `if` statement checks a **condition**, an expression that is `True` or `False`. If it's true, the indented block below runs; if not, Python skips it and carries on.\n\n- The line ends with a **colon** `:`.\n- The block is **indented** (4 spaces). Every line at that indentation belongs to the `if`.\n- Conditions usually use comparison operators (`==`, `!=`, `<`, `>=`, ...) and can be combined with `and`, `or` and `not`.\n\nA plain `if` is perfect for optional extra actions, such as \"if the order is above ₹500, add free delivery\". When the condition is false, nothing special happens and the program simply continues.",
+        "code": "if condition:\n    statement_1     # runs only when condition is True\n    statement_2\nnext_statement      # always runs",
+        "diagram": "flowchart TD\n    A[Start] --> B{condition True?}\n    B -- Yes --> C[Run the if-block]\n    C --> D[Next statement]\n    B -- No --> D"
+      },
+      {
+        "heading": "if-else: choosing between two paths",
+        "body": "Add `else` when there are exactly **two outcomes** and one of them must happen: pass or fail, even or odd, eligible or not. Python runs the `if` block when the condition is true and the `else` block otherwise, never both and never neither.\n\n`else` has no condition of its own. It lines up with its `if` and ends with a colon. Keep the two branches short and focused; if both branches do almost the same work, move the shared lines outside the `if-else` so you don't repeat yourself.\n\nThink of `if-else` as a fork in the road: whichever way you go, you meet again at the first unindented line after the `else` block.",
+        "code": "if marks >= 35:\n    print(\"Pass\")\nelse:\n    print(\"Fail\")\nprint(\"Result declared\")   # runs after either branch",
+        "diagram": "flowchart TD\n    A[Start] --> B{marks >= 35?}\n    B -- Yes --> C[print Pass]\n    B -- No --> D[print Fail]\n    C --> E[Result declared]\n    D --> E"
+      },
+      {
+        "heading": "if-elif-else: many choices",
+        "body": "When there are **more than two** outcomes, chain conditions with `elif` (short for \"else if\"). Python checks them **top to bottom** and runs the **first** block whose condition is true, then skips the rest. The final `else` catches everything that didn't match.\n\nOrder matters. For grades, check the highest band first: `marks >= 90`, then `>= 75`, and so on. If you check `>= 35` first, a 95 would get the lowest passing grade, because that condition is already true.\n\nYou can have as many `elif` branches as you need, and the `else` is optional. Without it, nothing happens when no condition matches.",
+        "code": "if marks >= 90:\n    grade = \"O\"\nelif marks >= 75:\n    grade = \"A\"\nelif marks >= 35:\n    grade = \"P\"\nelse:\n    grade = \"F\""
+      },
+      {
+        "heading": "Nested if-else",
+        "body": "A conditional can sit **inside** another one. This is called **nesting**. The inner `if` is checked only when the outer condition is true. It models step-by-step decisions: \"If the person is 18 or older, then check whether they have a voter ID.\"\n\nEach level adds 4 more spaces of indentation, so deep nesting quickly becomes hard to read. Two practical tips:\n\n- Combine conditions with `and` when the inner block has no `else`: `if age >= 18 and has_id:`.\n- Handle the simple \"reject\" cases first and use `elif`/`else` for the rest, instead of nesting three or four levels deep.\n\nNesting is correct and sometimes the clearest choice, but flatter code is usually easier to test.",
+        "code": "if age >= 18:\n    if has_voter_id:\n        print(\"You can vote\")\n    else:\n        print(\"Get your voter ID first\")\nelse:\n    print(\"Too young to vote\")"
+      },
+      {
+        "heading": "Ternary expression and truthy values",
+        "body": "For a simple either-or **value**, Python has a one-line **conditional expression** (often called the ternary operator):\n\n`result = value_if_true if condition else value_if_false`\n\nFor example, `status = \"Pass\" if marks >= 35 else \"Fail\"`. Use it only for short choices; a full `if-else` is clearer for anything longer.\n\nConditions don't have to be comparisons. Python treats empty or zero values as **falsy**: `0`, `0.0`, `\"\"`, `[]`, `{}` and `None`. Everything else is **truthy**. So `if name:` means \"if name is not empty\", and `if not cart:` means \"if the cart is empty\". This makes checks short and readable.",
+        "code": "status = \"Pass\" if marks >= 35 else \"Fail\"\n\nname = \"\"\nif not name:\n    name = \"Guest\"     # empty string is falsy"
+      }
+    ],
+    "keyPoints": [
+      "`if` runs its indented block only when the condition is `True`.",
+      "`if-else` picks exactly one of two blocks.",
+      "`elif` chains are checked top to bottom, and only the first true branch runs.",
+      "Order `elif` conditions from most specific (highest) to least specific.",
+      "Nested `if` statements check a second condition only when the first is true.",
+      "The conditional expression `a if cond else b` chooses between two values on one line.",
+      "Empty strings, empty lists, `0` and `None` are falsy; most other values are truthy."
+    ],
+    "commonMistakes": [
+      "Using `=` instead of `==` in a condition: `if marks = 35:` is a `SyntaxError`.",
+      "Forgetting the colon at the end of `if`, `elif` or `else` lines.",
+      "Ordering grade checks from lowest to highest, so every passing student gets the lowest grade.",
+      "Writing `if x == 1 or 2:`, which is always true. Write `if x == 1 or x == 2:` or `if x in (1, 2):`.",
+      "Indenting `else` differently from its `if`, which breaks the pairing."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Free delivery check",
+      "code": "order_total = 640\ndelivery = 40\n\nif order_total >= 500:\n    delivery = 0\n    print(\"Yay! Free delivery unlocked.\")\n\nprint(\"Order total:\", order_total)\nprint(\"Delivery charge:\", delivery)\nprint(\"Amount to pay:\", order_total + delivery)",
+      "explain": "The condition `order_total >= 500` is `True` for ₹640, so the indented block runs: delivery becomes 0 and a message is printed. The last three lines are not indented, so they run whatever the order total is. Change `order_total` to 300 and run again to see the block being skipped.",
+      "runnable": true,
+      "expectedOutput": "Yay! Free delivery unlocked.\nOrder total: 640\nDelivery charge: 0\nAmount to pay: 640"
+    },
+    {
+      "title": "Marks to grade with elif",
+      "code": "def grade(marks):\n    if marks >= 90:\n        return \"O (Outstanding)\"\n    elif marks >= 75:\n        return \"A (Very good)\"\n    elif marks >= 60:\n        return \"B (Good)\"\n    elif marks >= 35:\n        return \"P (Pass)\"\n    else:\n        return \"F (Fail)\"\n\nfor m in [96, 81, 64, 35, 22]:\n    print(m, \"->\", grade(m))",
+      "explain": "Python checks each condition from the top and returns at the **first** true one. 81 fails `>= 90` but passes `>= 75`, so it gets A. Because the highest band is checked first, a 96 never falls into a lower band. The `else` catches everything below 35.",
+      "runnable": true,
+      "expectedOutput": "96 -> O (Outstanding)\n81 -> A (Very good)\n64 -> B (Good)\n35 -> P (Pass)\n22 -> F (Fail)"
+    },
+    {
+      "title": "Train ticket price with nested if",
+      "code": "def ticket_price(age, is_student):\n    base = 500\n    if age < 5:\n        return 0                      # infants travel free\n    else:\n        if age >= 60:\n            return base * 60 // 100   # 40% senior discount\n        elif is_student:\n            return base * 75 // 100   # 25% student discount\n        else:\n            return base\n\nprint(\"Age 3:\", ticket_price(3, False))\nprint(\"Age 65:\", ticket_price(65, False))\nprint(\"Age 19 student:\", ticket_price(19, True))\nprint(\"Age 30:\", ticket_price(30, False))",
+      "explain": "The outer `if` handles infants. Only for everyone else does the inner `if-elif-else` decide between senior, student and full fare. `base * 60 // 100` keeps the price a whole number of rupees. Each call follows exactly one path through the decision tree.",
+      "runnable": true,
+      "expectedOutput": "Age 3: 0\nAge 65: 300\nAge 19 student: 375\nAge 30: 500"
+    },
+    {
+      "title": "Ternary expression and truthy values",
+      "code": "marks = 48\nresult = \"Pass\" if marks >= 35 else \"Fail\"\nprint(\"Result:\", result)\n\nfor n in [7, 12]:\n    kind = \"even\" if n % 2 == 0 else \"odd\"\n    print(n, \"is\", kind)\n\nusername = \"\"\ncart = [\"notebook\", \"pen\"]\nprint(\"Hello,\", username if username else \"Guest\")\nif cart:\n    print(\"Items in cart:\", len(cart))",
+      "explain": "The conditional expression picks one of two values in a single line. An empty string is **falsy**, so `username if username else \"Guest\"` prints Guest. A non-empty list is **truthy**, so `if cart:` runs. This is the Pythonic way to ask \"is it empty?\".",
+      "runnable": true,
+      "expectedOutput": "Result: Pass\n7 is odd\n12 is even\nHello, Guest\nItems in cart: 2"
+    }
+  ],
+  "practice": [
+    {
+      "type": "mcq",
+      "q": "What does this print? `x = 15` then `if x > 10: print('A')` `elif x > 5: print('B')` `else: print('C')`",
+      "options": [
+        "A",
+        "B",
+        "A and B",
+        "C"
+      ],
+      "answer": "A",
+      "explain": "Only the **first** true branch runs. `x > 10` is already true, so the `elif` is never checked even though it's also true."
+    },
+    {
+      "type": "mcq",
+      "q": "Which line correctly checks whether `day` is `\"Sat\"` or `\"Sun\"`?",
+      "options": [
+        "if day == \"Sat\" or day == \"Sun\":",
+        "if day == \"Sat\" or \"Sun\":",
+        "if day = \"Sat\" or \"Sun\":",
+        "if day is \"Sat\" or \"Sun\":"
+      ],
+      "answer": "if day == \"Sat\" or day == \"Sun\":",
+      "explain": "In `day == \"Sat\" or \"Sun\"`, the right side is just `\"Sun\"`, a non-empty string that is always truthy. Each comparison must be written in full (or use `day in (\"Sat\", \"Sun\")`)."
+    },
+    {
+      "type": "mcq",
+      "q": "Which value is falsy in Python?",
+      "options": [
+        "[]",
+        "\"False\"",
+        "-1",
+        "[0]"
+      ],
+      "answer": "[]",
+      "explain": "An empty list is falsy. The string `\"False\"` is non-empty, `-1` is non-zero and `[0]` has one item, so all three are truthy."
+    },
+    {
+      "type": "mcq",
+      "q": "In a grading program, why should `if marks >= 90` come before `elif marks >= 35`?",
+      "options": [
+        "Otherwise high marks would match the lower band first",
+        "Python requires larger numbers first",
+        "elif only works with smaller numbers",
+        "It makes the program run faster"
+      ],
+      "answer": "Otherwise high marks would match the lower band first",
+      "explain": "Branches are checked top to bottom and only the first true one runs. A 95 is also `>= 35`, so the lower check would catch it first."
+    },
+    {
+      "type": "output",
+      "q": "What is printed?",
+      "code": "temp = 31\nif temp > 35:\n    print(\"Hot\")\nelif temp > 25:\n    print(\"Warm\")\nelse:\n    print(\"Cool\")",
+      "explain": "31 is not above 35, so the first branch is skipped. It is above 25, so `Warm` prints and the `else` is skipped.",
+      "answer": "Warm"
+    },
+    {
+      "type": "output",
+      "q": "What is the output?",
+      "code": "age = 16\nhas_permission = True\nif age >= 18:\n    print(\"Allowed\")\nelse:\n    if has_permission:\n        print(\"Allowed with parent\")\n    else:\n        print(\"Not allowed\")",
+      "explain": "The outer condition is false, so Python enters the outer `else`. Inside, `has_permission` is true, so the nested `if` prints `Allowed with parent`.",
+      "answer": "Allowed with parent"
+    },
+    {
+      "type": "output",
+      "q": "What does this print?",
+      "code": "items = []\nmessage = \"Cart has items\" if items else \"Cart is empty\"\nprint(message)",
+      "explain": "An empty list is falsy, so the conditional expression picks the value after `else`.",
+      "answer": "Cart is empty"
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the keyword for the middle branch.",
+      "code": "n = 0\nif n > 0:\n    print(\"positive\")\n____ n < 0:\n    print(\"negative\")\nelse:\n    print(\"zero\")",
+      "answer": "elif",
+      "explain": "`elif` adds another condition to the chain. Python checks it only if the `if` above was false."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the comparison operator so the code prints `Equal`.",
+      "code": "a = 7\nb = 7\nif a ____ b:\n    print(\"Equal\")",
+      "answer": "==",
+      "explain": "`==` compares two values. A single `=` assigns and isn't allowed in a condition."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the keyword that completes this one-line conditional expression.",
+      "code": "marks = 82\nlabel = \"Distinction\" if marks >= 75 ____ \"Pass\"\nprint(label)",
+      "answer": "else",
+      "explain": "The pattern is `value_if_true if condition else value_if_false`; the `else` part is required."
+    }
+  ],
+  "interview": [
+    {
+      "level": "basic",
+      "q": "What is the difference between `if-elif-else` and multiple separate `if` statements?",
+      "a": "In an `if-elif-else` chain, Python stops at the **first** true condition, so exactly one block runs. With several separate `if` statements, **every** condition is checked and **several** blocks can run.\n\n```python\nx = 95\nif x > 90: print(\"A\")\nif x > 50: print(\"pass\")   # also runs\n```\n\nUse a chain for mutually exclusive outcomes (grades) and separate `if`s for independent checks (send an email *and* update a log).\n\n💡 Interview tip: mention that the chain is also slightly faster, because it stops checking early."
+    },
+    {
+      "level": "basic",
+      "q": "Does Python have a switch statement?",
+      "a": "Before Python 3.10 there was no `switch`. People used `if-elif-else` chains or a dictionary that maps keys to values or functions. Python 3.10 added **structural pattern matching** with `match`/`case`:\n\n```python\nmatch day:\n    case \"Sat\" | \"Sun\":\n        print(\"Weekend\")\n    case _:\n        print(\"Weekday\")\n```\n\n`match` is more powerful than a classic switch: it can also unpack tuples, lists and objects.\n\n💡 Interview tip: mention both the dictionary-dispatch pattern and `match`; it shows you know the old and the new ways."
+    },
+    {
+      "level": "basic",
+      "q": "What is the ternary (conditional) expression in Python?",
+      "a": "It's a one-line `if-else` that produces a **value**:\n\n```python\nstatus = \"Adult\" if age >= 18 else \"Minor\"\n```\n\nThe order is `value_if_true if condition else value_if_false`, which is different from C's `cond ? a : b`. Only one of the two values is evaluated. Use it for short, simple choices; nesting several ternaries makes code hard to read.\n\n💡 Interview tip: point out the unusual order (value first, then the condition); it's a common slip in live coding."
+    },
+    {
+      "level": "basic",
+      "q": "What happens if no condition matches and there is no else?",
+      "a": "Nothing. Python skips every block in the chain and continues with the next statement after it. `else` is **optional**. The danger is that a variable assigned only inside the branches may never be created:\n\n```python\nif marks >= 35:\n    result = \"Pass\"\nprint(result)   # NameError when marks < 35\n```\n\nFix it with an `else` branch, or by giving the variable a default value before the `if`.\n\n💡 Interview tip: spotting this `NameError` risk in code review is a sign of an experienced developer."
+    },
+    {
+      "level": "intermediate",
+      "q": "Why is `if x == 1 or 2:` a bug?",
+      "a": "It's read as `(x == 1) or 2`. When `x == 1` is false, the expression becomes `2`, which is a non-zero number and therefore **truthy**, so the condition is **always true**. Write each comparison in full, or use membership:\n\n```python\nif x == 1 or x == 2: ...\nif x in (1, 2): ...      # cleaner\n```\n\n💡 Interview tip: explain *why* it's always true (truthiness of `2`), not just that it's wrong."
+    },
+    {
+      "level": "intermediate",
+      "q": "How do you avoid deeply nested if statements?",
+      "a": "- **Guard clauses / early return**: handle the invalid cases first and `return` (or `continue` in a loop) so the main logic isn't indented.\n- **Combine conditions** with `and`/`or` when there's no separate `else` branch.\n- Use **elif** instead of an `if` inside an `else`.\n- Use a **dictionary lookup** for value-to-result mappings.\n\n```python\ndef fee(age):\n    if age < 5:\n        return 0\n    if age >= 60:\n        return 300\n    return 500\n```\n\n💡 Interview tip: name the \"guard clause\" pattern explicitly; it's the term reviewers use."
+    },
+    {
+      "level": "intermediate",
+      "q": "What are chained comparisons?",
+      "a": "Python lets you chain comparison operators the way you write them in maths:\n\n```python\nif 18 <= age < 60:\n    print(\"Working age\")\n```\n\n`a < b < c` means `a < b and b < c`, but `b` is evaluated only **once**. Any comparison operators can be chained, for example `a == b == c`. It's clearer and avoids repeating the variable.\n\n💡 Interview tip: mention that `b` is evaluated only once, which matters if `b` is a function call."
+    },
+    {
+      "level": "intermediate",
+      "q": "Can you put an assignment inside an if condition?",
+      "a": "Not with `=`; that's a `SyntaxError`, which prevents the classic `if (x = 5)` bug from C. Since Python 3.8 you can use the **walrus operator** `:=`, which assigns and returns the value:\n\n```python\nif (n := len(marks)) > 5:\n    print(f\"{n} subjects\")\n```\n\nIt's useful when you need a computed value both in the condition and inside the block, without calculating it twice.\n\n💡 Interview tip: add a sentence on readability; use `:=` only when it clearly removes repetition."
+    },
+    {
+      "level": "advanced",
+      "q": "How does `match`/`case` differ from an if-elif chain?",
+      "a": "`match` performs **structural pattern matching**: besides comparing values, it can destructure data and bind names:\n\n```python\nmatch point:\n    case (0, 0):\n        print(\"Origin\")\n    case (x, 0):\n        print(f\"On the x-axis at {x}\")\n    case _:\n        print(\"Somewhere else\")\n```\n\nPatterns can match literals, sequences, mappings and class attributes, and take guards (`case x if x > 0:`). An `if` chain is better for range checks like grades; `match` shines when the *shape* of the data decides what to do.\n\n💡 Interview tip: say a bare name in a `case` *captures* a value instead of comparing; it's the classic gotcha."
+    },
+    {
+      "level": "advanced",
+      "q": "How can you replace a long if-elif chain with a dictionary?",
+      "a": "When each branch maps a key to a value or an action, a **dictionary** is shorter and faster (an O(1) lookup instead of checking each condition):\n\n```python\ndef add(a, b): return a + b\ndef sub(a, b): return a - b\n\nops = {\"+\": add, \"-\": sub}\nresult = ops.get(symbol, lambda a, b: None)(5, 3)\n```\n\n`.get()` with a default plays the role of the final `else`. It also makes adding a new case a one-line change. It doesn't fit range checks such as \"marks between 75 and 89\".\n\n💡 Interview tip: call it \"dispatch table\" or \"dictionary dispatch\"; interviewers recognise the term."
+    }
+  ],
+  "coding": [
+    {
+      "id": "cond-even-odd",
+      "title": "Even or odd",
+      "difficulty": "easy",
+      "statement": "Write a function `even_or_odd(n)` that returns `\"Even\"` if `n` is even and `\"Odd\"` otherwise.\n\n**Example:** `even_or_odd(14)` returns `\"Even\"`; `even_or_odd(7)` returns `\"Odd\"`.",
+      "functionName": "even_or_odd",
+      "starter": "def even_or_odd(n):\n    \"\"\"Return \"Even\" or \"Odd\".\"\"\"\n    return \"Odd\"\n",
+      "tests": [
+        {
+          "input": "(14,)",
+          "output": "'Even'",
+          "hidden": false
+        },
+        {
+          "input": "(7,)",
+          "output": "'Odd'",
+          "hidden": false
+        },
+        {
+          "input": "(0,)",
+          "output": "'Even'",
+          "hidden": true
+        },
+        {
+          "input": "(-3,)",
+          "output": "'Odd'",
+          "hidden": true
+        },
+        {
+          "input": "(1000000,)",
+          "output": "'Even'",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "A number is even when `n % 2 == 0`.",
+        "`-3 % 2` is `1` in Python, so the same test works for negative numbers."
+      ],
+      "solution": "def even_or_odd(n):\n    \"\"\"Return \"Even\" or \"Odd\".\"\"\"\n    if n % 2 == 0:      # no remainder when divided by 2\n        return \"Even\"\n    else:\n        return \"Odd\"\n"
+    },
+    {
+      "id": "cond-marks-grade",
+      "title": "Marks to grade",
+      "difficulty": "medium",
+      "statement": "Write `grade(marks)` that returns a grade for marks out of 100:\n\n| Marks | Grade |\n|---|---|\n| 90-100 | `\"O\"` |\n| 75-89 | `\"A\"` |\n| 60-74 | `\"B\"` |\n| 35-59 | `\"P\"` |\n| 0-34 | `\"F\"` |\n\nIf marks are below 0 or above 100, return `\"Invalid\"`.\n\n**Example:** `grade(82)` returns `\"A\"`.",
+      "functionName": "grade",
+      "starter": "def grade(marks):\n    \"\"\"Return the grade letter for marks out of 100.\"\"\"\n    return \"F\"\n",
+      "tests": [
+        {
+          "input": "(82,)",
+          "output": "'A'",
+          "hidden": false
+        },
+        {
+          "input": "(35,)",
+          "output": "'P'",
+          "hidden": false
+        },
+        {
+          "input": "(100,)",
+          "output": "'O'",
+          "hidden": true
+        },
+        {
+          "input": "(-5,)",
+          "output": "'Invalid'",
+          "hidden": true
+        },
+        {
+          "input": "(34,)",
+          "output": "'F'",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Check the invalid range first, then the grades from highest to lowest.",
+        "With an `elif` chain each condition only needs a lower bound, like `elif marks >= 75:`."
+      ],
+      "solution": "def grade(marks):\n    \"\"\"Return the grade letter for marks out of 100.\"\"\"\n    if marks < 0 or marks > 100:   # guard clause for bad input\n        return \"Invalid\"\n    elif marks >= 90:\n        return \"O\"\n    elif marks >= 75:\n        return \"A\"\n    elif marks >= 60:\n        return \"B\"\n    elif marks >= 35:\n        return \"P\"\n    else:\n        return \"F\"\n"
+    },
+    {
+      "id": "cond-leap-year",
+      "title": "Leap year",
+      "difficulty": "hard",
+      "statement": "Write `is_leap(year)` that returns `True` if `year` is a leap year in the Gregorian calendar:\n\n- divisible by 4 **and** not divisible by 100, **or**\n- divisible by 400.\n\n**Examples:** `is_leap(2024)` is `True`, `is_leap(1900)` is `False`, `is_leap(2000)` is `True`.",
+      "functionName": "is_leap",
+      "starter": "def is_leap(year):\n    \"\"\"Return True if year is a Gregorian leap year.\"\"\"\n    return year % 4 == 0\n",
+      "tests": [
+        {
+          "input": "(2024,)",
+          "output": "True",
+          "hidden": false
+        },
+        {
+          "input": "(2023,)",
+          "output": "False",
+          "hidden": false
+        },
+        {
+          "input": "(1900,)",
+          "output": "False",
+          "hidden": true
+        },
+        {
+          "input": "(2000,)",
+          "output": "True",
+          "hidden": true
+        },
+        {
+          "input": "(2100,)",
+          "output": "False",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Century years (divisible by 100) are leap years only if they're also divisible by 400.",
+        "One expression can do it: `(year % 4 == 0 and year % 100 != 0) or year % 400 == 0`."
+      ],
+      "solution": "def is_leap(year):\n    \"\"\"Return True if year is a Gregorian leap year.\"\"\"\n    if year % 400 == 0:        # 2000, 2400\n        return True\n    if year % 100 == 0:        # 1900, 2100 are not leap years\n        return False\n    return year % 4 == 0       # every 4th year otherwise\n"
+    }
+  ],
+  "vedaHints": [
+    "If more than one branch seems to match, ask me which one Python picks and why.",
+    "Paste your grade ladder and I'll hint at whether the order of conditions is right.",
+    "Ask me to turn a nested if into a flatter version, one step at a time.",
+    "Confused about truthy and falsy? Give me a value and I'll help you predict how `if` treats it."
+  ]
+}

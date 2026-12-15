@@ -79,6 +79,13 @@ def _pl_same(a, b):
         return a.keys() == b.keys() and all(_pl_same(a[k], b[k]) for k in a)
     return a == b
 
+def _pl_args(src):
+    """Test input is a Python literal: a tuple is the argument list ("([3, 1], 2)"), anything else one argument ("10")."""
+    if not src.strip():
+        return ()
+    v = ast.literal_eval(src)
+    return v if isinstance(v, tuple) else (v,)
+
 def _pl_figures():
     if "matplotlib.pyplot" not in sys.modules:
         return []
@@ -116,7 +123,7 @@ def _pl_run(code, stdin_json, keep, tests_json):
             res = []
             for t in spec["specs"]:
                 try:
-                    args = ast.literal_eval("(" + t["input"] + ",)") if t["input"].strip() else ()
+                    args = _pl_args(t["input"])
                     want = ast.literal_eval(t["output"])
                     sink = io.StringIO()
                     sys.stdout = sink

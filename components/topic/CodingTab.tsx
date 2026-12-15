@@ -33,6 +33,29 @@ const DIFF_STYLE: Record<CodingProblem["difficulty"], string> = {
 const emptyIds = (): string[] => [];
 const isStringArray = (v: unknown): v is string[] => Array.isArray(v) && v.every((s) => typeof s === "string");
 
+/** "([3, 1], 2)" -> "[3, 1], 2" so a test reads as fn([3, 1], 2); a bare literal ("10") is shown as is. */
+export function displayArgs(src: string): string {
+  const s = src.trim();
+  if (!s.startsWith("(") || !s.endsWith(")")) return s;
+  let depth = 0;
+  let quote = "";
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (quote) {
+      if (c === "\\") i++;
+      else if (c === quote) quote = "";
+      continue;
+    }
+    if (c === "'" || c === '"') quote = c;
+    else if (c === "(" || c === "[" || c === "{") depth++;
+    else if (c === ")" || c === "]" || c === "}") {
+      depth--;
+      if (depth === 0 && i < s.length - 1) return s; // outer parens close early: not one wrapping tuple
+    }
+  }
+  return s.slice(1, -1).trim().replace(/,$/, "");
+}
+
 function readSaved(key: string, fallback: string) {
   try {
     return window.localStorage.getItem(key) ?? fallback;
@@ -254,7 +277,7 @@ function ProblemView({
                         <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 font-mono text-xs text-foreground">
                           <dt className="font-sans font-bold">Input</dt>
                           <dd className="break-all">
-                            {problem.functionName}({t.input})
+                            {problem.functionName}({displayArgs(t.input)})
                           </dd>
                           <dt className="font-sans font-bold">Expected</dt>
                           <dd className="break-all">{t.output}</dd>
