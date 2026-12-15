@@ -88,3 +88,12 @@ Add `scripts/validate-content.ts` (run with `tsx`) and the npm script `validate:
 - [ ] The `.py` files in `python-programs/unit-1..3/` match the examples. `python python-programs/run_all.py` passes them.
 
 **Stop here** and wait for prompt 5.
+
+---
+
+## Tools added in phase 4 (use them for any topic content)
+- **Author topics as Python sources** in `content-src/unit_N/<slug_with_underscores>.py` using the helpers in `content-src/_dsl.py` (`sec`, `ex`, `mcq`, `out`, `fill`, `iv`, `prob`, `topic`). See any Unit I-III source as a template.
+- **Build:** `python content-src/build_all.py [slug ...]`. It runs every example in real Python and writes its true `expectedOutput`, computes the answers to "predict the output" questions, checks that each solution passes all its tests and each starter fails at least one, enforces the section 1 content rules, writes `content/unit-N/<slug>.json` **and** `python-programs/unit-N/NN_<slug>.py`, then runs that .py file to prove it matches the website.
+- **Validate:** `npm run validate:content` (Zod schema, counts, syllabus slugs, unique coding ids) and `python scripts/check_content.py`.
+- **Test inputs** are Python literals: a tuple is the argument list (`"([3, 1], 2)"`), anything else is one argument (`"10"`). Function calls such as `list('abc')` are not literals.
+- **Keep output identical in the browser:** never print temp paths, `sys.platform`, ids, the current date or sets of strings. Seed randomness. Keep example titles ASCII, because Windows pipes use cp1252.
