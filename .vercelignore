@@ -1,0 +1,18 @@
+# Uploaded by `vercel` from this folder: keep secrets and dev-only folders out
+.env
+.env.*
+!.env.example
+.venv
+venv
+__pycache__
+node_modules
+.next
+test-results
+playwright-report
+blob-report
+tests/e2e/.auth
+content-src/_cache
+design
+design-system/*.py
+prompts
+.claude
