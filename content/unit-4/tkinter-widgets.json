@@ -1,0 +1,517 @@
+{
+  "id": "tkinter-widgets",
+  "unit": 4,
+  "title": "Tkinter widgets",
+  "hours": 4,
+  "subPoints": [
+    "Frame",
+    "Button",
+    "Label",
+    "Entry"
+  ],
+  "theory": {
+    "intro": "Widgets are the building blocks of every window: **Labels** show text, **Entries** take typed input, **Buttons** trigger actions and **Frames** group everything neatly. In this topic you'll combine them into three real mini-apps (a login form, a calculator and a temperature converter) and learn the golden rule of GUI code: keep the **logic** in plain functions the buttons call.",
+    "sections": [
+      {
+        "heading": "Label: showing text",
+        "body": "A `Label` displays text (or an image) that the user can't edit. Common options:\n\n- `text`: what to show\n- `font`: a tuple such as `(\"Arial\", 14, \"bold\")`\n- `fg` and `bg`: text and background colour (`\"navy\"`, `\"#FFDD55\"`)\n- `width`, `anchor` (`\"w\"` for left-aligned) and `padx`/`pady`\n\nChange a label after creating it with `label.config(text=\"New text\")`, which is how you show results and error messages. For text that updates often, bind a `tk.StringVar` with `textvariable=` and call `var.set(...)`.\n\nLabels are also used as **form captions** (\"Username:\") next to entry boxes.",
+        "code": "title = tk.Label(root, text=\"PyLearn Login\", font=(\"Arial\", 16, \"bold\"), fg=\"white\", bg=\"navy\")\ntitle.pack(fill=\"x\")\nstatus = tk.Label(root, text=\"\")\nstatus.config(text=\"Welcome!\", fg=\"green\")"
+      },
+      {
+        "heading": "Button: running a callback",
+        "body": "A `Button` runs a function when clicked: `tk.Button(root, text=\"Submit\", command=submit)`. Remember to pass the function **name** without parentheses.\n\nThe callback usually:\n\n1. **reads** input from entries (`entry.get()`),\n2. calls a **logic function** that does the real work (validate, calculate, convert),\n3. **shows** the result in a label with `config()`.\n\nKeeping step 2 in a separate, plain Python function is the key design habit. That function doesn't touch any widget, so it can be tested without opening a window (this topic's coding questions test exactly those functions). Buttons accept the same styling options as labels, plus `state=\"disabled\"` to grey them out.",
+        "code": "def convert_c_to_f(c):          # logic: no widgets, easy to test\n    return round(c * 9 / 5 + 32, 1)\n\ndef on_convert():               # callback: read, compute, show\n    f = convert_c_to_f(float(entry.get()))\n    result.config(text=f\"{f} F\")\n\ntk.Button(root, text=\"Convert\", command=on_convert).pack()"
+      },
+      {
+        "heading": "Entry: reading, inserting and deleting text",
+        "body": "An `Entry` is a single-line text box. Its key methods:\n\n- `entry.get()` returns the typed text, **always as a string**, so convert with `int()` or `float()` for maths (and catch `ValueError` for bad input)\n- `entry.insert(index, text)` inserts text: `entry.insert(0, \"Asha\")` at the start, or `entry.insert(\"end\", \"7\")` at the end\n- `entry.delete(first, last)` removes text: `entry.delete(0, \"end\")` clears the box\n\nUseful options: `width` (in characters) and `show=\"*\"` to hide passwords. `entry.focus()` puts the cursor in the box so the user can type straight away, and `entry.bind(\"<Return>\", ...)` lets Enter submit the form.",
+        "code": "name = tk.Entry(root, width=25)\nname.insert(0, \"Asha\")            # pre-fill\nprint(name.get())                 # 'Asha'\nname.delete(0, \"end\")             # clear\npassword = tk.Entry(root, show=\"*\")"
+      },
+      {
+        "heading": "Frame: grouping and layout",
+        "body": "A `Frame` is an invisible (or bordered) container. You create widgets **inside** it by passing the frame as their parent: `tk.Button(keypad, text=\"7\")`.\n\nFrames help in three ways:\n\n- **Organisation**: a form frame, a button-row frame and a status frame make the window easy to reason about.\n- **Mixing layout managers**: the window can `pack()` its frames while each frame uses `grid()` inside, which is allowed because they are different containers.\n- **Styling**: `tk.Frame(root, bd=2, relief=\"groove\", padx=10, pady=10)` draws a border around a group.\n\nA calculator is a classic example: one frame for the display and one frame for a `grid()` of digit buttons.",
+        "code": "form = tk.Frame(root, padx=10, pady=10)\nform.pack()\ntk.Label(form, text=\"Username\").grid(row=0, column=0)\ntk.Entry(form).grid(row=0, column=1)\n\nbuttons = tk.Frame(root)\nbuttons.pack()\ntk.Button(buttons, text=\"Login\").pack(side=\"left\")"
+      }
+    ],
+    "keyPoints": [
+      "`Label` shows text; change it later with `config(text=...)`.",
+      "`Button(command=func)` runs `func` on click; pass the name, not `func()`.",
+      "`Entry.get()` always returns a string; convert it before doing maths.",
+      "`insert(0, text)` pre-fills an entry and `delete(0, \"end\")` clears it.",
+      "`show=\"*\"` hides typed passwords.",
+      "`Frame` groups widgets and lets different containers use different layout managers.",
+      "Keep logic in plain functions the callbacks call, so it can be tested without a window."
+    ],
+    "commonMistakes": [
+      "Doing maths on `entry.get()` directly; it's a string, so `\"5\" + 3` fails.",
+      "Not catching `ValueError` when the user types letters into a number box.",
+      "Putting all the logic inside the callback, which makes it impossible to test.",
+      "Forgetting to pass the frame as the parent, so the widget lands in the main window.",
+      "Clearing an entry with `delete(0)`, which removes only the first character; use `delete(0, \"end\")`."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Labels and buttons with colours",
+      "code": "import tkinter as tk\n\nroot = tk.Tk()\nroot.title(\"Greeting Board\")\nroot.geometry(\"320x180\")\n\nheader = tk.Label(root, text=\"Diwali Greetings\", font=(\"Arial\", 16, \"bold\"), fg=\"white\", bg=\"darkorange\")\nheader.pack(fill=\"x\")\nmessage = tk.Label(root, text=\"Press a button\", font=(\"Arial\", 12))\nmessage.pack(pady=20)\n\nrow = tk.Frame(root)\nrow.pack()\ntk.Button(row, text=\"Hindi\", command=lambda: message.config(text=\"Shubh Deepavali!\")).pack(side=\"left\", padx=5)\ntk.Button(row, text=\"English\", command=lambda: message.config(text=\"Happy Diwali!\")).pack(side=\"left\", padx=5)\n\nroot.mainloop()",
+      "explain": "The header label uses `font`, `fg` and `bg` options, and `fill=\"x\"` stretches it across the window. Each button's `command` is a small lambda that changes the message label with `config()`. The buttons sit side by side inside their own `Frame`.",
+      "runnable": false,
+      "preview": {
+        "title": "Greeting Board",
+        "width": 320,
+        "height": 180,
+        "widgets": [
+          {
+            "type": "label",
+            "text": "Diwali Greetings",
+            "row": 0,
+            "col": 0,
+            "colspan": 2
+          },
+          {
+            "type": "label",
+            "text": "Press a button",
+            "row": 1,
+            "col": 0,
+            "colspan": 2
+          },
+          {
+            "type": "button",
+            "text": "Hindi",
+            "row": 2,
+            "col": 0
+          },
+          {
+            "type": "button",
+            "text": "English",
+            "row": 2,
+            "col": 1
+          }
+        ]
+      },
+      "expectedOutput": "Opens a \"Greeting Board\" window with an orange \"Diwali Greetings\" header, the text \"Press a button\", and \"Hindi\" and \"English\" buttons. Clicking them changes the text to \"Shubh Deepavali!\" or \"Happy Diwali!\"."
+    },
+    {
+      "title": "Login form with Entry",
+      "code": "import tkinter as tk\n\nUSERS = {\"asha\": \"py123\", \"ravi\": \"learn2026\"}\n\ndef validate_login(user, pwd):\n    return USERS.get(user.strip().lower()) == pwd\n\ndef on_login():\n    if validate_login(user_box.get(), pass_box.get()):\n        status.config(text=\"Login successful\", fg=\"green\")\n    else:\n        status.config(text=\"Wrong username or password\", fg=\"red\")\n        pass_box.delete(0, \"end\")\n\nroot = tk.Tk()\nroot.title(\"PyLearn Login\")\ntk.Label(root, text=\"Username\").grid(row=0, column=0, padx=8, pady=6, sticky=\"w\")\nuser_box = tk.Entry(root, width=22)\nuser_box.grid(row=0, column=1)\ntk.Label(root, text=\"Password\").grid(row=1, column=0, padx=8, sticky=\"w\")\npass_box = tk.Entry(root, width=22, show=\"*\")\npass_box.grid(row=1, column=1)\ntk.Button(root, text=\"Login\", command=on_login).grid(row=2, column=0, columnspan=2, pady=8)\nstatus = tk.Label(root, text=\"\")\nstatus.grid(row=3, column=0, columnspan=2)\nroot.mainloop()",
+      "explain": "`validate_login` is pure logic: it gets two strings and returns True or False, so it can be tested without a window. The callback `on_login` reads both entries with `get()`, calls the logic, shows the result in the status label and clears the password box with `delete(0, \"end\")` on failure. `show=\"*\"` hides the password as it's typed.",
+      "runnable": false,
+      "preview": {
+        "title": "PyLearn Login",
+        "width": 300,
+        "height": 140,
+        "widgets": [
+          {
+            "type": "label",
+            "text": "Username",
+            "row": 0,
+            "col": 0
+          },
+          {
+            "type": "entry",
+            "text": "",
+            "row": 0,
+            "col": 1
+          },
+          {
+            "type": "label",
+            "text": "Password",
+            "row": 1,
+            "col": 0
+          },
+          {
+            "type": "entry",
+            "text": "******",
+            "row": 1,
+            "col": 1
+          },
+          {
+            "type": "button",
+            "text": "Login",
+            "row": 2,
+            "col": 0,
+            "colspan": 2
+          },
+          {
+            "type": "label",
+            "text": "Login successful",
+            "row": 3,
+            "col": 0,
+            "colspan": 2
+          }
+        ]
+      },
+      "expectedOutput": "Opens a \"PyLearn Login\" window with Username and Password boxes (the password shows as stars) and a Login button. Entering asha / py123 shows \"Login successful\" in green; anything else shows \"Wrong username or password\" in red and clears the password box."
+    },
+    {
+      "title": "Simple calculator",
+      "code": "import tkinter as tk\n\ndef calculate(a, op, b):\n    ops = {\"+\": a + b, \"-\": a - b, \"*\": a * b}\n    if op == \"/\":\n        return \"Cannot divide by zero\" if b == 0 else round(a / b, 2)\n    return ops[op]\n\ndef on_click(op):\n    try:\n        a, b = float(first.get()), float(second.get())\n    except ValueError:\n        result.config(text=\"Enter two numbers\")\n        return\n    result.config(text=f\"Result: {calculate(a, op, b)}\")\n\nroot = tk.Tk()\nroot.title(\"Calculator\")\nfirst, second = tk.Entry(root, width=10), tk.Entry(root, width=10)\nfirst.grid(row=0, column=0, columnspan=2, pady=6)\nsecond.grid(row=0, column=2, columnspan=2)\nfor col, op in enumerate(\"+-*/\"):\n    tk.Button(root, text=op, width=4, command=lambda op=op: on_click(op)).grid(row=1, column=col)\nresult = tk.Label(root, text=\"Result: \")\nresult.grid(row=2, column=0, columnspan=4, pady=6)\nroot.mainloop()",
+      "explain": "`calculate` does the arithmetic and handles division by zero. Each operator button is created in a loop and passes its own symbol to `on_click` through `lambda op=op:` (the default argument captures the current symbol). `on_click` converts both entries with `float()` and catches `ValueError` when the input isn't a number.",
+      "runnable": false,
+      "preview": {
+        "title": "Calculator",
+        "width": 260,
+        "height": 120,
+        "widgets": [
+          {
+            "type": "entry",
+            "text": "12",
+            "row": 0,
+            "col": 0,
+            "colspan": 2
+          },
+          {
+            "type": "entry",
+            "text": "5",
+            "row": 0,
+            "col": 2,
+            "colspan": 2
+          },
+          {
+            "type": "button",
+            "text": "+",
+            "row": 1,
+            "col": 0
+          },
+          {
+            "type": "button",
+            "text": "-",
+            "row": 1,
+            "col": 1
+          },
+          {
+            "type": "button",
+            "text": "*",
+            "row": 1,
+            "col": 2
+          },
+          {
+            "type": "button",
+            "text": "/",
+            "row": 1,
+            "col": 3
+          },
+          {
+            "type": "label",
+            "text": "Result: 60.0",
+            "row": 2,
+            "col": 0,
+            "colspan": 4
+          }
+        ]
+      },
+      "expectedOutput": "Opens a \"Calculator\" window with two number boxes, four operator buttons (+ - * /) and a result line. Entering 12 and 5 then clicking * shows \"Result: 60.0\"; dividing by 0 shows \"Result: Cannot divide by zero\"; letters show \"Enter two numbers\"."
+    },
+    {
+      "title": "Temperature converter",
+      "code": "import tkinter as tk\n\ndef convert_c_to_f(celsius):\n    return round(celsius * 9 / 5 + 32, 1)\n\ndef on_convert(event=None):\n    try:\n        c = float(entry.get())\n    except ValueError:\n        output.config(text=\"Please type a number\", fg=\"red\")\n        return\n    output.config(text=f\"{c} C = {convert_c_to_f(c)} F\", fg=\"black\")\n\nroot = tk.Tk()\nroot.title(\"Temperature Converter\")\nframe = tk.Frame(root, padx=12, pady=12)\nframe.pack()\ntk.Label(frame, text=\"Celsius:\").grid(row=0, column=0)\nentry = tk.Entry(frame, width=10)\nentry.grid(row=0, column=1, padx=5)\nentry.insert(0, \"37\")\nentry.bind(\"<Return>\", on_convert)       # Enter key also converts\ntk.Button(frame, text=\"Convert\", command=on_convert).grid(row=0, column=2)\noutput = tk.Label(frame, text=\"\")\noutput.grid(row=1, column=0, columnspan=3, pady=8)\nroot.mainloop()",
+      "explain": "The converter's logic lives in `convert_c_to_f`. The entry is pre-filled with `insert(0, \"37\")`, and both the button and the Enter key (`bind(\"<Return>\", ...)`) call `on_convert`. That's why it takes an optional `event` argument: `bind` passes one and `command` doesn't.",
+      "runnable": false,
+      "preview": {
+        "title": "Temperature Converter",
+        "width": 300,
+        "height": 110,
+        "widgets": [
+          {
+            "type": "label",
+            "text": "Celsius:",
+            "row": 0,
+            "col": 0
+          },
+          {
+            "type": "entry",
+            "text": "37",
+            "row": 0,
+            "col": 1
+          },
+          {
+            "type": "button",
+            "text": "Convert",
+            "row": 0,
+            "col": 2
+          },
+          {
+            "type": "label",
+            "text": "37.0 C = 98.6 F",
+            "row": 1,
+            "col": 0,
+            "colspan": 3
+          }
+        ]
+      },
+      "expectedOutput": "Opens a \"Temperature Converter\" window with a Celsius box pre-filled with 37 and a Convert button. Clicking Convert (or pressing Enter) shows \"37.0 C = 98.6 F\"; typing letters shows \"Please type a number\" in red."
+    }
+  ],
+  "practice": [
+    {
+      "type": "mcq",
+      "q": "What type of value does `entry.get()` return?",
+      "options": [
+        "Always a string",
+        "An int if the user typed digits",
+        "A float",
+        "Whatever type was inserted"
+      ],
+      "answer": "Always a string",
+      "explain": "Entry text is always a `str`. Convert it with `int()` or `float()` before doing arithmetic."
+    },
+    {
+      "type": "mcq",
+      "q": "Which call clears all the text in an Entry?",
+      "options": [
+        "entry.delete(0, \"end\")",
+        "entry.delete(0)",
+        "entry.clear()",
+        "entry.insert(0, \"\")"
+      ],
+      "answer": "entry.delete(0, \"end\")",
+      "explain": "`delete(first, last)` removes the range; `delete(0)` alone removes only the first character."
+    },
+    {
+      "type": "mcq",
+      "q": "Which Entry option hides a password as it's typed?",
+      "options": [
+        "show=\"*\"",
+        "hide=True",
+        "password=True",
+        "mask=\"*\""
+      ],
+      "answer": "show=\"*\"",
+      "explain": "`show` sets the character displayed instead of each typed character."
+    },
+    {
+      "type": "mcq",
+      "q": "Why keep calculations in a separate function instead of inside the button callback?",
+      "options": [
+        "So the logic can be tested and reused without opening a window",
+        "Tkinter doesn't allow maths in callbacks",
+        "It makes the window open faster",
+        "Callbacks can't call other functions"
+      ],
+      "answer": "So the logic can be tested and reused without opening a window",
+      "explain": "A pure function such as `convert_c_to_f(c)` has no widgets, so tests (and other programs) can call it directly."
+    },
+    {
+      "type": "output",
+      "q": "This is the logic a login button would call. What is printed?",
+      "code": "USERS = {\"asha\": \"py123\"}\ndef validate_login(user, pwd):\n    return USERS.get(user.strip().lower()) == pwd\nprint(validate_login(\" Asha \", \"py123\"), validate_login(\"asha\", \"PY123\"))",
+      "explain": "The username is cleaned with `strip().lower()`, so \" Asha \" matches. Passwords are compared exactly, so the uppercase one fails.",
+      "answer": "True False"
+    },
+    {
+      "type": "output",
+      "q": "Entry text is a string. What does this print?",
+      "code": "typed = \"25\"\nprint(typed * 2, int(typed) * 2)",
+      "explain": "Multiplying a string repeats it (`2525`), while converting it with `int()` first gives real arithmetic (50).",
+      "answer": "2525 50"
+    },
+    {
+      "type": "output",
+      "q": "Simulating an Entry with a list of characters: what is left after these edits?",
+      "code": "text = list(\"Ravi\")\ntext.insert(0, \"Mr \")\ndel text[0:3]\ntext.append(\"!\")\nprint(\"\".join(text))",
+      "explain": "Inserting at 0 and then deleting positions 0-2 removes the \"Mr \" again, so only `Ravi!` remains after appending `!`.",
+      "answer": "vi!"
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the method that reads what the user typed.",
+      "code": "import tkinter as tk\nroot = tk.Tk()\nname = tk.Entry(root)\nname.pack()\ndef greet():\n    print(\"Hello\", name.____())",
+      "answer": "get",
+      "explain": "`entry.get()` returns the current text in the box as a string."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the method that updates a label's text after it has been created.",
+      "code": "import tkinter as tk\nroot = tk.Tk()\nstatus = tk.Label(root, text=\"\")\nstatus.pack()\nstatus.____(text=\"Saved!\")",
+      "answer": "config",
+      "explain": "`config()` (also spelled `configure()`) changes widget options such as `text` and `fg` at any time."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the widget that groups the two buttons into one row.",
+      "code": "import tkinter as tk\nroot = tk.Tk()\nrow = tk.____(root)\nrow.pack()\ntk.Button(row, text=\"OK\").pack(side=\"left\")\ntk.Button(row, text=\"Cancel\").pack(side=\"left\")",
+      "answer": "Frame",
+      "explain": "A `Frame` is a container; widgets created with it as their parent are laid out inside it."
+    }
+  ],
+  "interview": [
+    {
+      "level": "basic",
+      "q": "What is the difference between a Label and an Entry?",
+      "a": "- A **Label** displays text or an image that the user **can't edit**. It's used for captions, titles and results.\n- An **Entry** is a single-line **input box** the user types into. Read it with `get()`, change it with `insert()` and `delete()`.\n\nFor multi-line input, use the `Text` widget instead. Both Label and Entry can be bound to a `StringVar` for automatic updates.\n\n💡 Interview tip: mention `Text` for multi-line input; it shows you know the wider widget set."
+    },
+    {
+      "level": "basic",
+      "q": "How do you read and validate a number typed into an Entry?",
+      "a": "`entry.get()` returns a string, so convert it inside a `try` block:\n\n```python\ndef on_submit():\n    try:\n        marks = int(marks_box.get())\n    except ValueError:\n        status.config(text=\"Marks must be a whole number\")\n        return\n    if not 0 <= marks <= 100:\n        status.config(text=\"Marks must be 0-100\")\n        return\n    save(marks)\n```\n\nShow a friendly message instead of letting the program crash.\n\n💡 Interview tip: validate type first, then range; describing both shows careful thinking."
+    },
+    {
+      "level": "basic",
+      "q": "What does a Frame do?",
+      "a": "A **Frame** is a container widget used to **group** other widgets. Benefits:\n\n- organises complex windows into logical sections\n- each frame can use its own geometry manager (pack outside, grid inside)\n- can add borders and padding (`bd`, `relief`, `padx`)\n- makes it easy to show, hide or swap whole sections (multi-screen apps)\n\n`LabelFrame` is a variant that draws a titled border.\n\n💡 Interview tip: the \"pack outside, grid inside\" pattern answers the follow-up about mixing managers."
+    },
+    {
+      "level": "basic",
+      "q": "How do you change a widget's appearance or text after creating it?",
+      "a": "Use `config()` (or its alias `configure()`):\n\n```python\nstatus.config(text=\"Saved\", fg=\"green\")\nbutton.config(state=\"disabled\")\n```\n\nYou can also read options with `widget[\"text\"]` or `widget.cget(\"text\")`. For values that change often, bind a `StringVar` and call `var.set(...)`.\n\n💡 Interview tip: mention disabling a button during processing to prevent double-submits; it's a real UX concern."
+    },
+    {
+      "level": "intermediate",
+      "q": "How do you make the Enter key submit a form?",
+      "a": "Bind the `<Return>` event on the entry (or the whole window) to the same function the button uses:\n\n```python\ndef submit(event=None):\n    ...\nentry.bind(\"<Return>\", submit)\ntk.Button(root, text=\"Submit\", command=submit)\n```\n\n`bind` passes an event object, while `command` passes nothing, so give the function an optional `event=None` parameter so it works for both.\n\n💡 Interview tip: the `event=None` detail is the part interviewers look for."
+    },
+    {
+      "level": "intermediate",
+      "q": "How would you build a calculator keypad without writing each button by hand?",
+      "a": "Loop over the labels and compute grid positions:\n\n```python\nkeys = \"789/456*123-0.=+\"\nfor i, key in enumerate(keys):\n    tk.Button(pad, text=key, width=4,\n              command=lambda k=key: press(k)).grid(row=i // 4, column=i % 4)\n```\n\n`divmod(i, 4)` gives the row and column, and `lambda k=key:` captures each key's own value. Evaluate expressions with your own parser rather than `eval()`, which can run arbitrary code.\n\n💡 Interview tip: warning against `eval()` for calculators shows security awareness."
+    },
+    {
+      "level": "intermediate",
+      "q": "Why should GUI logic be separated from widget code?",
+      "a": "- **Testability**: pure functions such as `validate_login(user, pwd)` can be unit-tested without a display.\n- **Reuse**: the same logic can power a web page, a CLI or an API.\n- **Readability**: callbacks become short \"read input, call logic, show output\" functions.\n- **Maintainability**: you can redesign the UI without touching the business rules.\n\nThis is the core idea behind MVC/MVP architectures.\n\n💡 Interview tip: name MVC; connecting a small Tkinter habit to a big architecture pattern impresses."
+    },
+    {
+      "level": "intermediate",
+      "q": "What is the difference between `insert(0, text)` and `insert(\"end\", text)` on an Entry?",
+      "a": "The first argument is the **index** where the text is inserted:\n\n- `insert(0, \"Mr \")` puts it at the **beginning**\n- `insert(\"end\", \"!\")` appends it at the **end**\n- `insert(3, \"-\")` inserts after the third character\n\n`\"insert\"` means the current cursor position. `delete(first, last)` uses the same indexes, so `delete(0, \"end\")` clears everything.\n\n💡 Interview tip: mentioning the `\"insert\"` index (cursor position) shows hands-on familiarity."
+    },
+    {
+      "level": "advanced",
+      "q": "How do you validate Entry input as the user types?",
+      "a": "Use the `validate` and `validatecommand` options with a registered callback:\n\n```python\ndef only_digits(proposed):\n    return proposed.isdigit() or proposed == \"\"\n\nvcmd = (root.register(only_digits), \"%P\")\ntk.Entry(root, validate=\"key\", validatecommand=vcmd)\n```\n\n`%P` passes the text the entry **would** contain after the keystroke; returning False rejects it. This is how you build a phone-number or PIN box that only accepts digits.\n\n💡 Interview tip: knowing `%P` and `root.register` is a strong signal of real Tkinter experience."
+    },
+    {
+      "level": "advanced",
+      "q": "What is ttk and why use it?",
+      "a": "`tkinter.ttk` provides **themed widgets** (`ttk.Button`, `ttk.Entry`, `ttk.Combobox`, `ttk.Treeview`, `ttk.Progressbar`) that look native on each operating system. Styling is done through `ttk.Style` instead of per-widget colours:\n\n```python\nfrom tkinter import ttk\nstyle = ttk.Style()\nstyle.configure(\"Big.TButton\", font=(\"Arial\", 14))\nttk.Button(root, text=\"Save\", style=\"Big.TButton\")\n```\n\nIt also adds widgets classic Tk lacks, such as `Combobox` and `Treeview` (tables).\n\n💡 Interview tip: `Treeview` for tabular data is a practical example that stands out."
+    }
+  ],
+  "coding": [
+    {
+      "id": "tkw-validate-login",
+      "title": "Validate a login",
+      "difficulty": "easy",
+      "statement": "This is the function your Login button's command would call. Write `validate_login(user, pwd)` that returns `True` only if the username (ignoring surrounding spaces and case) is `\"asha\"` with password `\"py123\"`, or `\"ravi\"` with password `\"learn2026\"`. Passwords are case-sensitive.\n\n**Example:** `validate_login(\" Asha \", \"py123\")` returns `True`.",
+      "functionName": "validate_login",
+      "starter": "USERS = {\"asha\": \"py123\", \"ravi\": \"learn2026\"}\n\n\ndef validate_login(user, pwd):\n    \"\"\"Return True if the username/password pair is valid.\"\"\"\n    return user in USERS\n",
+      "tests": [
+        {
+          "input": "(\" Asha \", \"py123\")",
+          "output": "True",
+          "hidden": false
+        },
+        {
+          "input": "(\"ravi\", \"wrong\")",
+          "output": "False",
+          "hidden": false
+        },
+        {
+          "input": "(\"\", \"\")",
+          "output": "False",
+          "hidden": true
+        },
+        {
+          "input": "(\"RAVI\", \"learn2026\")",
+          "output": "True",
+          "hidden": true
+        },
+        {
+          "input": "(\"asha\", \"PY123\")",
+          "output": "False",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Clean the username with `user.strip().lower()` before looking it up.",
+        "`USERS.get(clean_user) == pwd` is False for unknown users, because `get` returns None."
+      ],
+      "solution": "USERS = {\"asha\": \"py123\", \"ravi\": \"learn2026\"}\n\n\ndef validate_login(user, pwd):\n    \"\"\"Return True if the username/password pair is valid.\"\"\"\n    clean = user.strip().lower()          # \" Asha \" -> \"asha\"\n    return USERS.get(clean) == pwd        # unknown user -> None != pwd\n"
+    },
+    {
+      "id": "tkw-convert-temperature",
+      "title": "Temperature converter logic",
+      "difficulty": "medium",
+      "statement": "This is the function the converter's Convert button calls with the text from the Entry. Write `convert_text(text, to_unit)` where `to_unit` is `\"F\"` or `\"C\"`:\n\n- convert from the other unit: `F = C × 9/5 + 32`, `C = (F - 32) × 5/9`\n- return the result formatted as `\"<value> <unit>\"` with 1 decimal place, such as `\"98.6 F\"`\n- if `text` isn't a number, return `\"Please type a number\"`\n\n**Example:** `convert_text(\"37\", \"F\")` returns `\"98.6 F\"`.",
+      "functionName": "convert_text",
+      "starter": "def convert_text(text, to_unit):\n    \"\"\"Convert the number in text to to_unit ('F' or 'C') and format it.\"\"\"\n    return text\n",
+      "tests": [
+        {
+          "input": "(\"37\", \"F\")",
+          "output": "'98.6 F'",
+          "hidden": false
+        },
+        {
+          "input": "(\"212\", \"C\")",
+          "output": "'100.0 C'",
+          "hidden": false
+        },
+        {
+          "input": "(\"abc\", \"F\")",
+          "output": "'Please type a number'",
+          "hidden": true
+        },
+        {
+          "input": "(\" -40 \", \"C\")",
+          "output": "'-40.0 C'",
+          "hidden": true
+        },
+        {
+          "input": "(\"0\", \"F\")",
+          "output": "'32.0 F'",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Wrap `value = float(text)` in `try`/`except ValueError`; `float()` ignores surrounding spaces.",
+        "Format with an f-string: `f\"{result:.1f} {to_unit}\"`."
+      ],
+      "solution": "def convert_text(text, to_unit):\n    \"\"\"Convert the number in text to to_unit ('F' or 'C') and format it.\"\"\"\n    try:\n        value = float(text)              # Entry text is always a string\n    except ValueError:\n        return \"Please type a number\"\n    if to_unit == \"F\":\n        result = value * 9 / 5 + 32\n    else:\n        result = (value - 32) * 5 / 9\n    return f\"{result:.1f} {to_unit}\"\n"
+    },
+    {
+      "id": "tkw-calculator-text",
+      "title": "Calculator display logic",
+      "difficulty": "hard",
+      "statement": "A calculator's \"=\" button reads the display text, such as `\"12 * 5\"`, and shows the answer. Write `calculate_text(text)` that:\n\n- splits the text into exactly three parts: number, operator (`+ - * /`), number\n- returns the result as a string; whole-number results have no decimal point (`\"60\"`), others are rounded to 2 places (`\"3.33\"`)\n- returns `\"Cannot divide by zero\"` for division by zero, and `\"Error\"` for anything malformed (wrong number of parts, unknown operator, non-numbers)\n\nDon't use `eval()`: it would run any code typed into the box.\n\n**Example:** `calculate_text(\"12 * 5\")` returns `\"60\"`; `calculate_text(\"10 / 3\")` returns `\"3.33\"`.",
+      "functionName": "calculate_text",
+      "starter": "def calculate_text(text):\n    \"\"\"Evaluate 'a op b' safely and return the display text.\"\"\"\n    return \"Error\"\n",
+      "tests": [
+        {
+          "input": "(\"12 * 5\",)",
+          "output": "'60'",
+          "hidden": false
+        },
+        {
+          "input": "(\"10 / 3\",)",
+          "output": "'3.33'",
+          "hidden": false
+        },
+        {
+          "input": "(\"7 / 0\",)",
+          "output": "'Cannot divide by zero'",
+          "hidden": true
+        },
+        {
+          "input": "(\"2 ^ 3\",)",
+          "output": "'Error'",
+          "hidden": true
+        },
+        {
+          "input": "(\"1.5 + 2.5\",)",
+          "output": "'4'",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "`text.split()` should give 3 parts; convert the outer two with `float()` inside `try`.",
+        "After computing, use `result.is_integer()` to decide between `str(int(result))` and `str(round(result, 2))`."
+      ],
+      "solution": "def calculate_text(text):\n    \"\"\"Evaluate 'a op b' safely and return the display text.\"\"\"\n    parts = text.split()\n    if len(parts) != 3:\n        return \"Error\"\n    a_text, op, b_text = parts\n    try:\n        a, b = float(a_text), float(b_text)\n    except ValueError:\n        return \"Error\"\n    if op == \"+\":\n        result = a + b\n    elif op == \"-\":\n        result = a - b\n    elif op == \"*\":\n        result = a * b\n    elif op == \"/\":\n        if b == 0:\n            return \"Cannot divide by zero\"\n        result = a / b\n    else:\n        return \"Error\"                       # unknown operator\n    return str(int(result)) if result.is_integer() else str(round(result, 2))\n"
+    }
+  ],
+  "vedaHints": [
+    "Getting a TypeError adding numbers from an Entry? Ask me what type `get()` returns.",
+    "Want Enter to submit your form? I can hint at `bind(\"<Return>\", ...)`.",
+    "Is your callback getting long? Ask me how to pull the logic into a testable function.",
+    "Building a calculator? Ask me why `eval()` is risky and what to do instead."
+  ]
+}

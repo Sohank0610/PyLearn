@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { CheckCircle2, Copy, ExternalLink, Keyboard, Play, RotateCcw, Sparkles, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { colabUrl } from "@/lib/config";
 import { runPython, useRunnerState, type RunResult, type RunStatus } from "@/lib/pyodide/runner";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -150,13 +151,14 @@ export type CodeRunnerProps = {
   expectedOutput?: string;
   runnable?: boolean;
   colab?: string;
+  image?: string;
   stdin?: string[];
   fontSize?: number;
   /** called after every run; `ok` = no error and (if expectedOutput is set) output matches */
   onRun?: (ok: boolean, result: RunResult) => void;
 };
 
-export function CodeRunner({ code, title, expectedOutput, runnable = true, colab, stdin, fontSize = 14, onRun }: CodeRunnerProps) {
+export function CodeRunner({ code, title, expectedOutput, runnable = true, colab, image, stdin, fontSize = 14, onRun }: CodeRunnerProps) {
   const [value, setValue] = useState(code);
   const [input, setInput] = useState((stdin ?? []).join("\n"));
   const [showInput, setShowInput] = useState(!!stdin?.length);
@@ -193,10 +195,16 @@ export function CodeRunner({ code, title, expectedOutput, runnable = true, colab
         <CodeEditor value={code} readOnly ariaLabel={`${title} code (read only)`} fontSize={fontSize} />
         <div className="border-t-3 border-outline p-3">
           <p className="text-sm font-bold">This library can&apos;t run in the browser. Here&apos;s the real output:</p>
-          <pre className="mt-2 overflow-x-auto rounded-md bg-code-bg p-3 font-mono text-sm text-code-fg">{expectedOutput}</pre>
+          {expectedOutput ? (
+            <pre className="mt-2 max-h-96 overflow-auto rounded-md bg-code-bg p-3 font-mono text-sm whitespace-pre text-code-fg">{expectedOutput}</pre>
+          ) : null}
+          {image ? (
+            // eslint-disable-next-line @next/next/no-img-element -- pre-rendered plot from public/plots
+            <img src={image} alt={`Real output of ${title}`} width={800} loading="lazy" className="ink-2 mt-3 h-auto w-full max-w-2xl rounded-md" />
+          ) : null}
           {colab ? (
             <Button asChild variant="secondary" size="xs" className="mt-3">
-              <a href={colab} target="_blank" rel="noreferrer">
+              <a href={colabUrl(colab)} target="_blank" rel="noreferrer">
                 <ExternalLink aria-hidden="true" /> Open in Colab
               </a>
             </Button>

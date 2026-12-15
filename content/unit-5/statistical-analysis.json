@@ -1,0 +1,356 @@
+{
+  "id": "statistical-analysis",
+  "unit": 5,
+  "title": "Statistical analysis",
+  "hours": 2,
+  "subPoints": [
+    "NumPy",
+    "SciPy",
+    "Pandas",
+    "StatsModels"
+  ],
+  "theory": {
+    "intro": "Data analysis starts with four libraries: **NumPy** for fast arrays and maths, **Pandas** for tables (like Excel inside Python), **SciPy** for statistical tests, and **StatsModels** for regression models with detailed reports. All four run right here in your browser, so every example on this page is live. You'll analyse student marks, compare two classes and fit a simple model.",
+    "sections": [
+      {
+        "heading": "NumPy arrays and vectorisation",
+        "body": "A NumPy **array** (`np.array([78, 92, 65])`) stores numbers of one type in a compact block of memory. Its superpower is **vectorisation**: an operation applies to every element at once, with no Python loop:\n\n- `marks + 5` adds 5 grace marks to everyone\n- `marks * 1.1` scales all marks\n- `marks >= 35` gives an array of `True`/`False`, and `marks[marks >= 35]` keeps only passing marks (boolean indexing)\n\nVectorised code is shorter **and** 10-100x faster than loops, because the work happens in optimised C code. Arrays have a `shape` (`(3,)` for 3 values, `(2, 3)` for 2 rows x 3 columns) and a `dtype` (`int64`, `float64`). **Broadcasting** lets arrays of different shapes combine, such as subtracting a row of averages from every row of a table.",
+        "code": "import numpy as np\nmarks = np.array([78, 92, 65, 40, 88])\nmarks + 5                 # array([83, 97, 70, 45, 93])\nmarks[marks >= 70]        # array([78, 92, 88])\nmarks.shape, marks.dtype  # ((5,), dtype('int64'))"
+      },
+      {
+        "heading": "Descriptive statistics: mean, median, standard deviation",
+        "body": "Three numbers summarise most datasets:\n\n- **Mean** (`np.mean`): the average. Sensitive to outliers; one topper with 100 pulls it up.\n- **Median** (`np.median`): the middle value when sorted. Robust to outliers, which is why salaries and house prices are usually reported as medians.\n- **Standard deviation** (`np.std`): how spread out values are around the mean. A small std means marks are bunched together; a large one means they vary a lot.\n\nNote: `np.std` uses the **population** formula by default (`ddof=0`), while Pandas' `.std()` uses the **sample** formula (`ddof=1`), so the two can give slightly different answers for the same data. Also useful: `np.min`, `np.max`, `np.percentile(marks, 90)` and `np.corrcoef(x, y)` for correlation.",
+        "code": "np.mean(marks)            # 72.6\nnp.median(marks)          # 78.0\nround(np.std(marks), 2)   # population std\nnp.percentile(marks, 75)  # 88.0"
+      },
+      {
+        "heading": "Pandas: Series, DataFrame, read_csv, groupby, describe",
+        "body": "**Pandas** organises data in labelled structures:\n\n- a **Series** is one labelled column: `pd.Series([78, 92], index=[\"Asha\", \"Ravi\"])`\n- a **DataFrame** is a table of columns, like a spreadsheet\n\n`pd.read_csv(\"marks.csv\")` loads a CSV file. Here we pass an `io.StringIO` text buffer instead of a file, which works exactly the same and runs in the browser.\n\nEveryday operations:\n\n- `df.head()`, `df.shape` and `df.describe()` for a quick overview (count, mean, std, min, quartiles, max)\n- `df[\"maths\"]` to select a column and `df[df[\"maths\"] > 80]` to filter rows\n- `df.loc[row_label, col]` to select by label and `df.iloc[0, 1]` by position\n- `df.groupby(\"class\")[\"maths\"].mean()` to compare groups, like a pivot table",
+        "code": "import io\nimport pandas as pd\ncsv = \"name,class,maths\\nAsha,A,88\\nRavi,B,72\\nMeena,A,95\\n\"\ndf = pd.read_csv(io.StringIO(csv))\ndf.groupby(\"class\")[\"maths\"].mean()"
+      },
+      {
+        "heading": "SciPy and StatsModels: tests and models",
+        "body": "**SciPy's `stats` module** answers questions like \"Is Class A really better than Class B, or is the difference just luck?\". The **independent t-test** `stats.ttest_ind(a, b)` compares two group means and returns a **p-value**: the probability of seeing a difference this large if the groups were actually the same. A common rule: if **p < 0.05**, call the difference **statistically significant**.\n\n**StatsModels** fits statistical models with full reports. **OLS** (ordinary least squares) linear regression finds the best straight line `y = intercept + slope × x`, for example marks versus hours studied. `model.params` gives the intercept and slope, `model.rsquared` says how much of the variation the line explains (0 to 1), and `model.summary()` prints a detailed report with p-values for each coefficient.\n\nRemember: correlation and regression show **association**, not proof of cause.",
+        "code": "from scipy import stats\nt, p = stats.ttest_ind(class_a, class_b)\n\nimport statsmodels.api as sm\nX = sm.add_constant(hours)        # adds the intercept column\nmodel = sm.OLS(marks, X).fit()\nmodel.params, model.rsquared"
+      }
+    ],
+    "keyPoints": [
+      "NumPy arrays support vectorised maths: `marks + 5` updates every element without a loop.",
+      "Boolean indexing (`a[a > 50]`) filters arrays; broadcasting combines different shapes.",
+      "Mean is sensitive to outliers; the median is robust; std measures spread.",
+      "`np.std` uses ddof=0 (population); Pandas `.std()` uses ddof=1 (sample).",
+      "A DataFrame is a labelled table; `describe()` summarises every numeric column.",
+      "`groupby(...).mean()` compares groups; `loc` selects by label, `iloc` by position.",
+      "A t-test's p-value below 0.05 is commonly called statistically significant.",
+      "OLS regression gives an intercept, a slope and R² (how much variation is explained)."
+    ],
+    "commonMistakes": [
+      "Writing Python loops over NumPy arrays instead of using vectorised operations.",
+      "Comparing `np.std` and Pandas `.std()` results without knowing they use different ddof.",
+      "Forgetting `sm.add_constant(X)`, which forces the regression line through the origin.",
+      "Treating p < 0.05 as proof that one thing causes another.",
+      "Confusing `loc` (labels) with `iloc` (integer positions)."
+    ]
+  },
+  "examples": [
+    {
+      "title": "NumPy: vectorised marks processing",
+      "code": "import numpy as np\n\nmarks = np.array([78, 92, 65, 40, 88, 33, 71])\nprint(\"Marks:\", marks)\nprint(\"With 5 grace marks:\", marks + 5)\nprint(\"Passed (>= 35):\", marks[marks >= 35])\nprint(\"Number passed:\", int((marks >= 35).sum()), \"of\", marks.size)\n\nprint(\"Mean:\", round(float(marks.mean()), 2))\nprint(\"Median:\", float(np.median(marks)))\nprint(\"Std (population):\", round(float(marks.std()), 2))\nprint(\"Highest:\", int(marks.max()), \"| Lowest:\", int(marks.min()))\n\nscaled = (marks - marks.min()) / (marks.max() - marks.min())\nprint(\"Scaled 0-1:\", np.round(scaled, 2))",
+      "explain": "Every operation works on the whole array at once: `marks + 5` adds grace marks to everyone and `marks >= 35` builds a True/False mask used to filter the passing marks. `.sum()` on the mask counts the Trues. The last lines min-max scale the marks to the range 0-1, a common step before machine learning.",
+      "runnable": true,
+      "expectedOutput": "Marks: [78 92 65 40 88 33 71]\nWith 5 grace marks: [83 97 70 45 93 38 76]\nPassed (>= 35): [78 92 65 40 88 71]\nNumber passed: 6 of 7\nMean: 66.71\nMedian: 71.0\nStd (population): 21.02\nHighest: 92 | Lowest: 33\nScaled 0-1: [0.76 1.   0.54 0.12 0.93 0.   0.64]"
+    },
+    {
+      "title": "Pandas: reading a CSV and describing it",
+      "code": "import io\nimport pandas as pd\n\ncsv = \"name,class,maths,science\\nAsha,A,88,92\\nRavi,B,72,65\\nMeena,A,95,89\\nKabir,B,58,70\\nZoya,A,81,77\\nArjun,B,66,81\\n\"\ndf = pd.read_csv(io.StringIO(csv))\n\nprint(df)\nprint(\"Shape:\", df.shape)\nprint(df[[\"maths\", \"science\"]].describe().round(2))\nprint(\"Toppers in maths (> 80):\")\nprint(df[df[\"maths\"] > 80][[\"name\", \"maths\"]])",
+      "explain": "`io.StringIO` turns the CSV text into a file-like object, so `pd.read_csv` reads it exactly as it would read a real file. `describe()` gives count, mean, std (sample formula), min, quartiles and max for each numeric column. Filtering with `df[df[\"maths\"] > 80]` keeps only the rows where the condition is True.",
+      "runnable": true,
+      "expectedOutput": "    name class  maths  science\n0   Asha     A     88       92\n1   Ravi     B     72       65\n2  Meena     A     95       89\n3  Kabir     B     58       70\n4   Zoya     A     81       77\n5  Arjun     B     66       81\nShape: (6, 4)\n       maths  science\ncount   6.00     6.00\nmean   76.67    79.00\nstd    13.91    10.53\nmin    58.00    65.00\n25%    67.50    71.75\n50%    76.50    79.00\n75%    86.25    87.00\nmax    95.00    92.00\nToppers in maths (> 80):\n    name  maths\n0   Asha     88\n2  Meena     95\n4   Zoya     81"
+    },
+    {
+      "title": "groupby and a t-test with SciPy",
+      "code": "import io\nimport pandas as pd\nfrom scipy import stats\n\ncsv = \"name,class,maths\\nAsha,A,88\\nRavi,B,72\\nMeena,A,95\\nKabir,B,58\\nZoya,A,81\\nArjun,B,66\\nLata,A,90\\nDev,B,70\\n\"\ndf = pd.read_csv(io.StringIO(csv))\n\nsummary = df.groupby(\"class\")[\"maths\"].agg([\"mean\", \"min\", \"max\", \"count\"])\nprint(summary)\n\na = df[df[\"class\"] == \"A\"][\"maths\"]\nb = df[df[\"class\"] == \"B\"][\"maths\"]\nt, p = stats.ttest_ind(a, b)\nprint(f\"t = {t:.3f}, p-value = {p:.4f}\")\nprint(\"Significant difference?\", \"Yes\" if p < 0.05 else \"No\")",
+      "explain": "`groupby(\"class\")` splits the table by class, and `agg` computes several statistics per group at once. `stats.ttest_ind` then tests whether the two classes' mean maths marks differ by more than chance would explain. The p-value is well below 0.05, so we call the difference significant (with only 4 students per class, a real study would want more data).",
+      "runnable": true,
+      "expectedOutput": "       mean  min  max  count\nclass\nA      88.5   81   95      4\nB      66.5   58   72      4\nt = 5.185, p-value = 0.0020\nSignificant difference? Yes"
+    },
+    {
+      "title": "StatsModels: marks vs hours studied (OLS)",
+      "code": "import numpy as np\nimport statsmodels.api as sm\n\nhours = np.array([1, 2, 3, 4, 5, 6, 7, 8])\nmarks = np.array([35, 42, 50, 55, 63, 70, 74, 85])\n\nX = sm.add_constant(hours)            # column of 1s for the intercept\nmodel = sm.OLS(marks, X).fit()\n\nintercept, slope = model.params\nprint(f\"marks = {intercept:.2f} + {slope:.2f} x hours\")\nprint(\"R-squared:\", round(model.rsquared, 4))\nprint(\"Predicted marks for 9 hours:\", round(intercept + slope * 9, 1))\nprint(model.summary().tables[1])      # coefficient table only",
+      "explain": "`sm.add_constant` adds the intercept term, and `sm.OLS(...).fit()` finds the best-fitting line. Each extra hour of study is associated with about 6.9 more marks, and R² close to 1 means the line explains almost all the variation in this small dataset. We print only the coefficient table from `summary()`; the full report also includes a date and time, which change every run.",
+      "runnable": true,
+      "expectedOutput": "marks = 28.29 + 6.88 x hours\nR-squared: 0.9945\nPredicted marks for 9 hours: 90.2\n==============================================================================\n                 coef    std err          t      P>|t|      [0.025      0.975]\n------------------------------------------------------------------------------\nconst         28.2857      1.050     26.927      0.000      25.715      30.856\nx1             6.8810      0.208     33.078      0.000       6.372       7.390\n=============================================================================="
+    }
+  ],
+  "practice": [
+    {
+      "type": "mcq",
+      "q": "What does `np.array([10, 20, 30]) * 2` produce?",
+      "options": [
+        "array([20, 40, 60])",
+        "[10, 20, 30, 10, 20, 30]",
+        "array([10, 20, 30, 2])",
+        "An error"
+      ],
+      "answer": "array([20, 40, 60])",
+      "explain": "NumPy applies the operation to every element (vectorisation). Multiplying a plain Python list by 2 would repeat it instead."
+    },
+    {
+      "type": "mcq",
+      "q": "Which statistic is least affected by one extremely high value?",
+      "options": [
+        "Median",
+        "Mean",
+        "Standard deviation",
+        "Maximum"
+      ],
+      "answer": "Median",
+      "explain": "The median depends only on the middle position, so a single outlier barely moves it, unlike the mean and std."
+    },
+    {
+      "type": "mcq",
+      "q": "What is the difference between `df.loc` and `df.iloc`?",
+      "options": [
+        "loc selects by labels; iloc selects by integer positions",
+        "loc is faster; iloc is slower",
+        "loc selects columns; iloc selects rows",
+        "There is no difference"
+      ],
+      "answer": "loc selects by labels; iloc selects by integer positions",
+      "explain": "`df.loc[\"Asha\", \"maths\"]` uses index and column labels, while `df.iloc[0, 1]` uses 0-based positions."
+    },
+    {
+      "type": "mcq",
+      "q": "A t-test between two classes gives p = 0.003. What is the usual conclusion?",
+      "options": [
+        "The difference in means is statistically significant",
+        "The classes are identical",
+        "Class A caused the higher marks",
+        "The test failed"
+      ],
+      "answer": "The difference in means is statistically significant",
+      "explain": "p < 0.05 means a difference this large would be unlikely if the groups were the same. It doesn't prove what caused it."
+    },
+    {
+      "type": "output",
+      "q": "What is printed?",
+      "code": "import numpy as np\na = np.array([4, 8, 15, 16, 23, 42])\nprint(a[a % 2 == 0], int(a.sum()))",
+      "explain": "The mask `a % 2 == 0` keeps the even numbers (4, 8, 16, 42), and the sum of all six numbers is 108.",
+      "answer": "[ 4  8 16 42] 108"
+    },
+    {
+      "type": "output",
+      "q": "What is the output?",
+      "code": "import pandas as pd\ns = pd.Series([70, 85, 90], index=[\"Asha\", \"Ravi\", \"Zoya\"])\nprint(s[\"Ravi\"], s.idxmax(), round(s.mean(), 1))",
+      "explain": "Label indexing gives Ravi's 85, `idxmax()` returns the label of the largest value (Zoya) and the mean is 81.7.",
+      "answer": "85 Zoya 81.7"
+    },
+    {
+      "type": "output",
+      "q": "What does this print?",
+      "code": "import numpy as np\nm = np.array([[1, 2, 3], [4, 5, 6]])\nprint(m.shape, m.sum(axis=0), m.mean(axis=1))",
+      "explain": "The array has 2 rows and 3 columns. `axis=0` adds down the columns (5, 7, 9) and `axis=1` averages across each row (2.0 and 5.0).",
+      "answer": "(2, 3) [5 7 9] [2. 5.]"
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the function that gives the middle value of the sorted marks.",
+      "code": "import numpy as np\nmarks = np.array([50, 90, 70, 60, 80])\nprint(np.____(marks))",
+      "answer": "median",
+      "explain": "`np.median` sorts the values internally and returns the middle one, here 70."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the method that gives count, mean, std and quartiles for every numeric column.",
+      "code": "import pandas as pd\ndf = pd.DataFrame({\"maths\": [60, 70, 80], \"science\": [65, 75, 85]})\nprint(df.____())",
+      "answer": "describe",
+      "explain": "`describe()` returns a summary table: count, mean, std, min, 25%, 50%, 75% and max."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the method that groups the rows before taking the mean.",
+      "code": "import pandas as pd\ndf = pd.DataFrame({\"city\": [\"Pune\", \"Delhi\", \"Pune\"], \"sales\": [100, 80, 140]})\nprint(df.____(\"city\")[\"sales\"].mean())",
+      "answer": "groupby",
+      "explain": "`groupby(\"city\")` splits the rows by city, so `.mean()` gives each city's average sales."
+    }
+  ],
+  "interview": [
+    {
+      "level": "basic",
+      "q": "Why is NumPy faster than Python lists for numerical work?",
+      "a": "- **Contiguous memory**: a NumPy array stores raw numbers of one type side by side, while a list stores pointers to separate Python objects.\n- **Vectorisation**: operations run as optimised C loops over the whole array instead of a slow Python-level loop.\n- **No type checks per element**: the dtype is fixed, so there's no per-item type checking.\n- It uses SIMD instructions and BLAS libraries for linear algebra.\n\nTypical speed-ups are 10-100x.\n\n💡 Interview tip: say \"contiguous memory plus vectorised C loops\"; those two phrases cover the answer."
+    },
+    {
+      "level": "basic",
+      "q": "What is the difference between a Series and a DataFrame?",
+      "a": "- A **Series** is a one-dimensional labelled array: a single column with an index.\n- A **DataFrame** is a two-dimensional labelled table: several Series (columns) that share the same index.\n\n```python\ns = pd.Series([88, 72], index=[\"Asha\", \"Ravi\"])\ndf = pd.DataFrame({\"maths\": [88, 72], \"science\": [92, 65]})\ndf[\"maths\"]   # selecting one column returns a Series\n```\n\n💡 Interview tip: mention that each DataFrame column is a Series; it shows you understand the structure."
+    },
+    {
+      "level": "basic",
+      "q": "What is the difference between `loc` and `iloc`?",
+      "a": "- **`loc`** selects by **labels**: `df.loc[\"Asha\", \"maths\"]`, `df.loc[df[\"maths\"] > 80]`. Label slices **include** the end (`df.loc[\"a\":\"c\"]`).\n- **`iloc`** selects by **integer position**: `df.iloc[0, 1]`, `df.iloc[:3]`. Position slices **exclude** the end, like Python.\n\nUse `loc` for readable, label-based code and boolean filters, and `iloc` when you need \"the first 5 rows\" regardless of labels.\n\n💡 Interview tip: the inclusive-vs-exclusive slice difference is the detail interviewers check."
+    },
+    {
+      "level": "basic",
+      "q": "What do mean, median and standard deviation tell you?",
+      "a": "- **Mean**: the average value; affected strongly by outliers.\n- **Median**: the middle value; robust to outliers, so it's better for skewed data such as incomes.\n- **Standard deviation**: the typical distance of values from the mean, i.e. how spread out the data is.\n\nIf the mean is much larger than the median, the data is **right-skewed** (a few very high values).\n\n💡 Interview tip: the mean-vs-median skew observation shows you can interpret numbers, not just compute them."
+    },
+    {
+      "level": "intermediate",
+      "q": "What is broadcasting in NumPy?",
+      "a": "**Broadcasting** lets NumPy combine arrays of different shapes without copying data. Dimensions are compared from the right: they're compatible if they're equal or one of them is 1, and size-1 dimensions are stretched to match.\n\n```python\nmarks = np.array([[80, 70], [60, 90]])   # shape (2, 2)\navg = marks.mean(axis=0)                 # shape (2,)\nmarks - avg                               # subtracts each column's mean\n```\n\nIncompatible shapes raise `ValueError: operands could not be broadcast together`.\n\n💡 Interview tip: explain the \"compare from the right\" rule; it lets you predict any broadcast."
+    },
+    {
+      "level": "intermediate",
+      "q": "How do you handle missing values in Pandas?",
+      "a": "- **Detect**: `df.isna().sum()` counts missing values per column.\n- **Drop**: `df.dropna()` removes rows with any NaN (`subset=` limits which columns count).\n- **Fill**: `df.fillna(0)`, `df[\"marks\"].fillna(df[\"marks\"].median())`, or `ffill()` for time series.\n- **Interpolate**: `df.interpolate()` for numeric sequences.\n\nThe right choice depends on why the data is missing; dropping too many rows can bias the results.\n\n💡 Interview tip: saying \"it depends on why the data is missing\" shows analytical maturity."
+    },
+    {
+      "level": "intermediate",
+      "q": "What does a p-value mean?",
+      "a": "A **p-value** is the probability of getting results at least as extreme as yours **if the null hypothesis were true** (for a t-test: if the two group means were really equal). A small p-value (commonly < 0.05) means the observed difference would be unusual under that assumption, so you reject the null hypothesis.\n\nIt does **not** give the probability that the hypothesis is true, the size of the effect, or proof of causation. Always report the effect size alongside it.\n\n💡 Interview tip: stating what a p-value is *not* is what makes this answer strong."
+    },
+    {
+      "level": "intermediate",
+      "q": "What does `groupby` do, and what is split-apply-combine?",
+      "a": "`groupby` implements **split-apply-combine**:\n\n1. **Split** the rows into groups by one or more keys.\n2. **Apply** a function to each group (mean, sum, count, or a custom function).\n3. **Combine** the results into a new Series or DataFrame.\n\n```python\ndf.groupby(\"class\")[\"maths\"].agg([\"mean\", \"max\"])\ndf.groupby([\"city\", \"year\"])[\"sales\"].sum()\n```\n\nIt's the Pandas equivalent of SQL's `GROUP BY` or an Excel pivot table.\n\n💡 Interview tip: connecting `groupby` to SQL `GROUP BY` helps interviewers from both backgrounds."
+    },
+    {
+      "level": "advanced",
+      "q": "How do you interpret an OLS regression summary?",
+      "a": "Key parts of `model.summary()`:\n\n- **coef**: the intercept and slopes; each slope is the change in y per unit change in x.\n- **P>|t|**: the p-value for each coefficient; small values suggest the variable matters.\n- **[0.025 0.975]**: the 95% confidence interval for each coefficient.\n- **R-squared**: the share of variance explained; **adjusted R²** penalises adding useless variables.\n- **F-statistic**: tests whether the model as a whole is better than no predictors.\n\nAlso check the residuals for patterns, because OLS assumes linearity and constant variance.\n\n💡 Interview tip: mentioning adjusted R² and residual checks shows you go beyond reading the headline number."
+    },
+    {
+      "level": "advanced",
+      "q": "Why might `np.std` and Pandas `.std()` give different answers?",
+      "a": "They use different **degrees of freedom** by default:\n\n- `np.std(x)` uses `ddof=0`: divides by **n** (population standard deviation).\n- `pd.Series.std()` uses `ddof=1`: divides by **n - 1** (sample standard deviation, Bessel's correction).\n\nSample std is slightly larger and is the right choice when your data is a sample estimating a bigger population. Make them agree with `np.std(x, ddof=1)` or `s.std(ddof=0)`.\n\n💡 Interview tip: naming \"Bessel's correction\" earns extra credit."
+    }
+  ],
+  "coding": [
+    {
+      "id": "stats-normalize",
+      "title": "Min-max normalisation",
+      "difficulty": "easy",
+      "statement": "Write `normalize(scores)` that scales a list of numbers to the range 0-1 with `(x - min) / (max - min)`, rounding each result to 2 decimals. If all scores are equal (or the list is empty), return a list of `0.0`s of the same length.\n\n**Example:** `normalize([50, 75, 100])` returns `[0.0, 0.5, 1.0]`.",
+      "functionName": "normalize",
+      "starter": "def normalize(scores):\n    \"\"\"Scale scores to 0-1 (rounded to 2 places).\"\"\"\n    return scores\n",
+      "tests": [
+        {
+          "input": "([50, 75, 100],)",
+          "output": "[0.0, 0.5, 1.0]",
+          "hidden": false
+        },
+        {
+          "input": "([10, 20, 30, 40],)",
+          "output": "[0.0, 0.33, 0.67, 1.0]",
+          "hidden": false
+        },
+        {
+          "input": "([],)",
+          "output": "[]",
+          "hidden": true
+        },
+        {
+          "input": "([7, 7, 7],)",
+          "output": "[0.0, 0.0, 0.0]",
+          "hidden": true
+        },
+        {
+          "input": "([-5, 0, 5],)",
+          "output": "[0.0, 0.5, 1.0]",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Compute `low = min(scores)` and `high = max(scores)` once (handle the empty list first).",
+        "If `high == low`, every scaled value would divide by zero, so return zeros."
+      ],
+      "solution": "def normalize(scores):\n    \"\"\"Scale scores to 0-1 (rounded to 2 places).\"\"\"\n    if not scores:\n        return []\n    low, high = min(scores), max(scores)\n    if high == low:                          # avoid dividing by zero\n        return [0.0] * len(scores)\n    return [round((x - low) / (high - low), 2) for x in scores]\n"
+    },
+    {
+      "id": "stats-moving-average",
+      "title": "Moving average",
+      "difficulty": "medium",
+      "statement": "Write `moving_average(values, k)` that returns the average of every window of `k` consecutive values, rounded to 2 places. There are `len(values) - k + 1` windows. If `k` is less than 1 or larger than the list, return `[]`.\n\nMoving averages smooth noisy data such as daily sales or stock prices.\n\n**Example:** `moving_average([10, 20, 30, 40, 50], 3)` returns `[20.0, 30.0, 40.0]`.",
+      "functionName": "moving_average",
+      "starter": "def moving_average(values, k):\n    \"\"\"Return the averages of each window of k consecutive values.\"\"\"\n    return []\n",
+      "tests": [
+        {
+          "input": "([10, 20, 30, 40, 50], 3)",
+          "output": "[20.0, 30.0, 40.0]",
+          "hidden": false
+        },
+        {
+          "input": "([1, 2, 3, 4], 2)",
+          "output": "[1.5, 2.5, 3.5]",
+          "hidden": false
+        },
+        {
+          "input": "([5, 6], 3)",
+          "output": "[]",
+          "hidden": true
+        },
+        {
+          "input": "([4, 8, 6], 1)",
+          "output": "[4.0, 8.0, 6.0]",
+          "hidden": true
+        },
+        {
+          "input": "([100, 120, 90, 110, 130, 95], 4)",
+          "output": "[105.0, 112.5, 106.25]",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Loop `for i in range(len(values) - k + 1)` and average `values[i:i + k]`.",
+        "Return `[]` early when `k < 1 or k > len(values)`."
+      ],
+      "solution": "def moving_average(values, k):\n    \"\"\"Return the averages of each window of k consecutive values.\"\"\"\n    if k < 1 or k > len(values):\n        return []\n    return [round(sum(values[i:i + k]) / k, 2) for i in range(len(values) - k + 1)]\n"
+    },
+    {
+      "id": "stats-summary",
+      "title": "Five-number summary",
+      "difficulty": "hard",
+      "statement": "Write `summary(values)` that returns a dictionary with `count`, `mean`, `median` and `std` (population standard deviation, ddof=0), each float rounded to 2 places, using plain Python (no NumPy). For an empty list return `{\"count\": 0, \"mean\": None, \"median\": None, \"std\": None}`.\n\nThe median of an even-length list is the average of the two middle values.\n\n**Example:** `summary([2, 4, 4, 4, 5, 5, 7, 9])` returns `{\"count\": 8, \"mean\": 5.0, \"median\": 4.5, \"std\": 2.0}`.",
+      "functionName": "summary",
+      "starter": "def summary(values):\n    \"\"\"Return count, mean, median and population std (rounded to 2 places).\"\"\"\n    return {\"count\": len(values), \"mean\": None, \"median\": None, \"std\": None}\n",
+      "tests": [
+        {
+          "input": "([2, 4, 4, 4, 5, 5, 7, 9],)",
+          "output": "{'count': 8, 'mean': 5.0, 'median': 4.5, 'std': 2.0}",
+          "hidden": false
+        },
+        {
+          "input": "([10],)",
+          "output": "{'count': 1, 'mean': 10.0, 'median': 10.0, 'std': 0.0}",
+          "hidden": false
+        },
+        {
+          "input": "([],)",
+          "output": "{'count': 0, 'mean': None, 'median': None, 'std': None}",
+          "hidden": true
+        },
+        {
+          "input": "([3, 1, 2],)",
+          "output": "{'count': 3, 'mean': 2.0, 'median': 2.0, 'std': 0.82}",
+          "hidden": true
+        },
+        {
+          "input": "([88, 92, 65, 40, 78],)",
+          "output": "{'count': 5, 'mean': 72.6, 'median': 78.0, 'std': 18.78}",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Sort a copy for the median: the middle index is `n // 2`; for even `n`, average indices `n // 2 - 1` and `n // 2`.",
+        "Population std = `(sum((x - mean) ** 2 for x in values) / n) ** 0.5`."
+      ],
+      "solution": "def summary(values):\n    \"\"\"Return count, mean, median and population std (rounded to 2 places).\"\"\"\n    n = len(values)\n    if n == 0:\n        return {\"count\": 0, \"mean\": None, \"median\": None, \"std\": None}\n    mean = sum(values) / n\n    s = sorted(values)\n    mid = n // 2\n    median = s[mid] if n % 2 else (s[mid - 1] + s[mid]) / 2\n    std = (sum((x - mean) ** 2 for x in values) / n) ** 0.5   # ddof = 0\n    return {\"count\": n, \"mean\": round(mean, 2), \"median\": round(float(median), 2), \"std\": round(std, 2)}\n"
+    }
+  ],
+  "vedaHints": [
+    "Writing a loop over a NumPy array? Ask me how to do it with one vectorised line.",
+    "Confused by loc and iloc? Show me what you want to select and I'll hint which to use.",
+    "Got a p-value? Ask me how to explain it in one honest sentence.",
+    "Your std doesn't match Pandas? I can nudge you toward the ddof difference."
+  ]
+}

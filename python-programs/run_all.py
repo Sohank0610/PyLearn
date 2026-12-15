@@ -2,10 +2,12 @@
 PyLearn - run every topic program and report PASS / SKIP / FAIL.
 
 Usage:  python run_all.py            (skips Unit IV GUI files)
-        python run_all.py --gui      (also opens the Tkinter windows)
+        python run_all.py --gui      (also opens the Tkinter windows; close each one)
+        set PYLEARN_FAST=1 first to skip the slow deep-learning examples
 A file "passes" when it exits with code 0. It is marked SKIP (not FAIL)
 when it printed "SKIP:" because an optional Unit V library is missing.
 """
+import os
 import subprocess
 import sys
 import time
@@ -13,6 +15,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 include_gui = "--gui" in sys.argv
+# plots are drawn off-screen (no windows to close) and output is UTF-8 on every OS
+ENV = dict(os.environ, MPLBACKEND="Agg", PYTHONIOENCODING="utf-8")
 
 
 def main() -> int:
@@ -26,7 +30,7 @@ def main() -> int:
         start = time.perf_counter()
         try:
             proc = subprocess.run([sys.executable, f.name], cwd=f.parent, capture_output=True,
-                                  text=True, timeout=120, encoding="utf-8", errors="replace")
+                                  text=True, timeout=600, encoding="utf-8", errors="replace", env=ENV)
             ms = int((time.perf_counter() - start) * 1000)
             if proc.returncode != 0:
                 failed += 1

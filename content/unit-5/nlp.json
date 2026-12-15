@@ -1,0 +1,356 @@
+{
+  "id": "nlp",
+  "unit": 5,
+  "title": "Natural language processing",
+  "hours": 1.5,
+  "subPoints": [
+    "NLTK",
+    "spaCy",
+    "Gensim"
+  ],
+  "theory": {
+    "intro": "**Natural language processing (NLP)** teaches computers to work with human language: sorting customer reviews, filtering spam, powering search and translation. Text must first be broken into pieces and turned into numbers. You'll tokenise, remove stop words, stem and lemmatise, tag parts of speech, find names of people and places, build word vectors, and write a simple sentiment scorer in plain Python.",
+    "sections": [
+      {
+        "heading": "Tokenisation and stop words",
+        "body": "**Tokenisation** splits text into units called **tokens**, usually words and punctuation:\n\n`\"PyLearn is great!\"` → `[\"PyLearn\", \"is\", \"great\", \"!\"]`\n\nPlain `text.split()` breaks only on spaces, so `\"great!\"` keeps its punctuation. Proper tokenisers (NLTK's `wordpunct_tokenize`, spaCy or a regular expression such as `re.findall(r\"[a-z']+\", text.lower())`) handle punctuation, contractions and numbers.\n\n**Stop words** are very common words (`the`, `is`, `and`, `a`, `of`) that carry little meaning on their own. Removing them shrinks the data and lets important words stand out for tasks such as topic detection. But be careful: for sentiment, words like `not` matter (\"not good\"), so don't remove them blindly. **Lowercasing** is usually the first step, so \"Great\" and \"great\" count as the same word.",
+        "code": "import re\ntext = \"The movie was NOT good, but the songs were great!\"\ntokens = re.findall(r\"[a-z']+\", text.lower())\nstop_words = {\"the\", \"was\", \"but\", \"were\", \"a\", \"is\"}\ncontent = [t for t in tokens if t not in stop_words]\n# ['movie', 'not', 'good', 'songs', 'great']"
+      },
+      {
+        "heading": "Stemming vs lemmatisation",
+        "body": "Both reduce words to a base form, so \"playing\", \"played\" and \"plays\" are treated as one word.\n\n- **Stemming** chops off endings with simple rules. It's fast but crude: the **Porter stemmer** turns `studies` into `studi` and `happiness` into `happi`, which aren't real words. NLTK's `PorterStemmer` and `SnowballStemmer` need no downloads, so they run in your browser.\n- **Lemmatisation** uses a dictionary and the word's part of speech to return a real **lemma**: `studies` → `study`, `mice` → `mouse`, `was` → `be`. It's more accurate but slower and needs language data (spaCy models or NLTK's WordNet).\n\nUse stemming for quick search indexing and lemmatisation when meaning matters, as in chatbots and analytics.",
+        "code": "from nltk.stem import PorterStemmer\nstemmer = PorterStemmer()\n[stemmer.stem(w) for w in [\"studies\", \"running\", \"happiness\"]]\n# ['studi', 'run', 'happi']\n\n# spaCy lemmas: studies -> study, running -> run, was -> be"
+      },
+      {
+        "heading": "POS tagging and named entity recognition",
+        "body": "**Part-of-speech (POS) tagging** labels each token with its grammatical role: noun (`NOUN`), proper noun (`PROPN`), verb (`VERB`), adjective (`ADJ`) and so on. It helps lemmatisation, grammar checking and extracting key phrases such as \"noun + noun\" combinations.\n\n**Named entity recognition (NER)** finds real-world names in text and classifies them: people (`PERSON`), organisations (`ORG`), places (`GPE`), dates (`DATE`), money (`MONEY`). For example, in \"Sundar Pichai visited Bengaluru in March\", NER finds a person, a place and a date.\n\n**spaCy** does both with a pre-trained pipeline: `nlp = spacy.load(\"en_core_web_sm\")`, then `doc = nlp(text)` gives `token.pos_`, `token.lemma_` and `doc.ents`. spaCy and its models are too large for the browser, so the example shows real output with a Colab link.",
+        "code": "import spacy\nnlp = spacy.load(\"en_core_web_sm\")\ndoc = nlp(\"Sundar Pichai visited Bengaluru in March.\")\n[(t.text, t.pos_) for t in doc]\n[(e.text, e.label_) for e in doc.ents]"
+      },
+      {
+        "heading": "Bag of words and word embeddings",
+        "body": "Models need numbers, not text.\n\n- **Bag of words (BoW)** represents a document by **word counts**, ignoring order: \"good movie, good songs\" → `{good: 2, movie: 1, songs: 1}`. scikit-learn's `CountVectorizer` builds this for many documents, and **TF-IDF** down-weights words that appear everywhere. It's simple and works well for spam filters and topic classification.\n- **Word embeddings** represent each word as a dense vector (for example 50-300 numbers) learned from context, so words used similarly get similar vectors: `king - man + woman ≈ queen`. **Word2Vec** (in **Gensim**) learns them from a corpus.\n\nBoW can't tell that \"excellent\" and \"great\" are similar; embeddings can. Modern models (BERT, GPT) go further with contextual embeddings that change with the sentence.",
+        "code": "from collections import Counter\nCounter(\"good movie good songs\".split())   # bag of words\n\nfrom gensim.models import Word2Vec\nmodel = Word2Vec(sentences, vector_size=20, window=2, min_count=1, seed=1)\nmodel.wv.most_similar(\"python\")"
+      }
+    ],
+    "keyPoints": [
+      "Tokenisation splits text into tokens; lowercase first so words match.",
+      "Stop words are common words often removed, but keep negations like \"not\" for sentiment.",
+      "Stemming chops endings by rules (fast, may produce non-words); lemmatisation returns real dictionary forms.",
+      "POS tagging labels grammatical roles; NER finds people, places, organisations and dates.",
+      "Bag of words counts words and ignores order; TF-IDF down-weights very common words.",
+      "Word2Vec embeddings place similar words close together as vectors.",
+      "Rule-based sentiment scorers count positive and negative words and handle negation."
+    ],
+    "commonMistakes": [
+      "Splitting on spaces only, so punctuation stays attached to words.",
+      "Removing \"not\" as a stop word in sentiment analysis, which flips the meaning.",
+      "Expecting stems to be real words (`studi`, `happi`).",
+      "Forgetting to lowercase, so \"Good\" and \"good\" are counted separately.",
+      "Training Word2Vec on a tiny corpus and trusting its similarities too much."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Tokens, stop words, bag of words and a sentiment score",
+      "code": "import re\nfrom collections import Counter\n\nreview = \"The food was great and the service was quick, but the dessert was not good.\"\ntokens = re.findall(r\"[a-z']+\", review.lower())\nprint(\"Tokens:\", tokens)\n\nstop_words = {\"the\", \"was\", \"and\", \"but\", \"a\", \"an\", \"is\"}\ncontent = [t for t in tokens if t not in stop_words]\nprint(\"Without stop words:\", content)\nprint(\"Bag of words:\", dict(Counter(content)))\n\npositive, negative = {\"great\", \"good\", \"quick\", \"tasty\"}, {\"bad\", \"slow\", \"cold\"}\nscore = 0\nfor i, word in enumerate(tokens):\n    value = 1 if word in positive else -1 if word in negative else 0\n    if value and i > 0 and tokens[i - 1] == \"not\":\n        value = -value                      # \"not good\" counts as negative\n    score += value\nprint(\"Sentiment score:\", score, \"->\", \"positive\" if score > 0 else \"negative\" if score < 0 else \"neutral\")",
+      "explain": "A regular expression extracts lowercase word tokens without punctuation. Removing stop words leaves the meaningful words, and `Counter` turns them into a bag of words. The scorer adds +1 for positive words and -1 for negative ones, and flips a word's value when it follows \"not\", which is why \"not good\" lowers the score. We kept \"not\" in the token list on purpose.",
+      "runnable": true,
+      "expectedOutput": "Tokens: ['the', 'food', 'was', 'great', 'and', 'the', 'service', 'was', 'quick', 'but', 'the', 'dessert', 'was', 'not', 'good']\nWithout stop words: ['food', 'great', 'service', 'quick', 'dessert', 'not', 'good']\nBag of words: {'food': 1, 'great': 1, 'service': 1, 'quick': 1, 'dessert': 1, 'not': 1, 'good': 1}\nSentiment score: 1 -> positive"
+    },
+    {
+      "title": "NLTK tokenisers and stemmers (no downloads needed)",
+      "code": "from nltk.stem import PorterStemmer, SnowballStemmer\nfrom nltk.tokenize import TreebankWordTokenizer, wordpunct_tokenize\n\nsentence = \"Students aren't studying; they're playing cricket since 9 a.m.\"\nprint(\"split():\", sentence.split())\nprint(\"wordpunct:\", wordpunct_tokenize(sentence))\nprint(\"treebank:\", TreebankWordTokenizer().tokenize(sentence))\n\nporter, snowball = PorterStemmer(), SnowballStemmer(\"english\")\nwords = [\"studies\", \"studying\", \"played\", \"happiness\", \"generously\", \"running\"]\nfor w in words:\n    print(f\"{w:<11} porter: {porter.stem(w):<9} snowball: {snowball.stem(w)}\")",
+      "explain": "Different tokenisers make different choices: `split()` keeps punctuation attached, `wordpunct_tokenize` splits every punctuation mark, and the Treebank tokenizer splits contractions like \"aren't\" into \"are\" and \"n't\". The two stemmers chop word endings with rules, which is why some stems (\"studi\", \"happi\") aren't real words. These NLTK tools need no data downloads, so they run in your browser.",
+      "runnable": true,
+      "expectedOutput": "split(): ['Students', \"aren't\", 'studying;', \"they're\", 'playing', 'cricket', 'since', '9', 'a.m.']\nwordpunct: ['Students', 'aren', \"'\", 't', 'studying', ';', 'they', \"'\", 're', 'playing', 'cricket', 'since', '9', 'a', '.', 'm', '.']\ntreebank: ['Students', 'are', \"n't\", 'studying', ';', 'they', \"'re\", 'playing', 'cricket', 'since', '9', 'a.m', '.']\nstudies     porter: studi     snowball: studi\nstudying    porter: studi     snowball: studi\nplayed      porter: play      snowball: play\nhappiness   porter: happi     snowball: happi\ngenerously  porter: gener     snowball: generous\nrunning     porter: run       snowball: run"
+    },
+    {
+      "title": "spaCy: lemmas, POS tags and named entities",
+      "code": "import spacy\n\nnlp = spacy.load(\"en_core_web_sm\")\ndoc = nlp(\"Sundar Pichai met students at IIT Bombay in March and spoke about better AI tools worth $10 million.\")\n\nprint(f\"{'token':<10} {'lemma':<10} {'POS'}\")\nfor token in doc:\n    if not token.is_punct:\n        print(f\"{token.text:<10} {token.lemma_:<10} {token.pos_}\")\n\nprint(\"Named entities:\")\nfor ent in doc.ents:\n    print(f\"  {ent.text:<15} {ent.label_:<8} {spacy.explain(ent.label_)}\")",
+      "explain": "spaCy's small English pipeline tokenises the sentence, assigns each token a lemma (its dictionary form, so \"met\" becomes \"meet\") and a part of speech, and finds named entities. Look closely: this small, fast model gets the date, the money and IIT Bombay right, but labels \"Sundar Pichai\" as an organisation and \"AI\" as a place. Bigger models (`en_core_web_lg`, `en_core_web_trf`) make fewer mistakes, so always check NER output. spaCy can't run in the browser, so this is the real output from running it locally.",
+      "runnable": false,
+      "expectedOutput": "token      lemma      POS\nSundar     Sundar     PROPN\nPichai     Pichai     PROPN\nmet        meet       VERB\nstudents   student    NOUN\nat         at         ADP\nIIT        IIT        PROPN\nBombay     Bombay     PROPN\nin         in         ADP\nMarch      March      PROPN\nand        and        CCONJ\nspoke      speak      VERB\nabout      about      ADP\nbetter     well       ADJ\nAI         AI         PROPN\ntools      tool       NOUN\nworth      worth      ADJ\n$          $          SYM\n10         10         NUM\nmillion    million    NUM\nNamed entities:\n  Sundar Pichai   ORG      Companies, agencies, institutions, etc.\n  IIT Bombay      ORG      Companies, agencies, institutions, etc.\n  March           DATE     Absolute or relative dates or periods\n  AI              GPE      Countries, cities, states\n  $10 million     MONEY    Monetary values, including unit",
+      "colab": "python-programs/unit-5/27_nlp.ipynb"
+    },
+    {
+      "title": "Gensim Word2Vec on a tiny corpus",
+      "code": "from gensim.models import Word2Vec\n\ncorpus = [\n    \"python is a programming language\".split(),\n    \"java is a programming language\".split(),\n    \"python and java are popular languages\".split(),\n    \"cricket is a popular sport\".split(),\n    \"football is a popular sport\".split(),\n    \"students learn python and java\".split(),\n    \"students play cricket and football\".split(),\n] * 50                                         # repeat so the tiny corpus has enough examples\n\nmodel = Word2Vec(corpus, sg=1, vector_size=10, window=2, min_count=1, epochs=100, seed=1, workers=1)\nprint(\"Vector size for 'python':\", model.wv[\"python\"].shape)\nprint(\"Most similar to 'python':\", [(w, round(float(s), 2)) for w, s in model.wv.most_similar(\"python\", topn=3)])\nprint(\"Most similar to 'cricket':\", [(w, round(float(s), 2)) for w, s in model.wv.most_similar(\"cricket\", topn=3)])\nprint(\"similarity(python, java):\", round(float(model.wv.similarity(\"python\", \"java\")), 2))\nprint(\"similarity(python, cricket):\", round(float(model.wv.similarity(\"python\", \"cricket\")), 2))",
+      "explain": "Word2Vec (here the skip-gram variant, `sg=1`) learns a 10-number vector for every word from the words around it. Words used in similar contexts end up with similar vectors, so \"python\" lands close to \"java\" (both appear near \"programming language\") while \"cricket\" lands close to \"football\", and the python-cricket similarity is much lower. With such a tiny corpus the numbers are rough; real embeddings are trained on millions of sentences. Gensim can't run in the browser, so this is real output from running it locally.",
+      "runnable": false,
+      "expectedOutput": "Vector size for 'python': (10,)\nMost similar to 'python': [('java', 0.97), ('languages', 0.68), ('learn', 0.67)]\nMost similar to 'cricket': [('football', 0.97), ('play', 0.87), ('popular', 0.77)]\nsimilarity(python, java): 0.97\nsimilarity(python, cricket): 0.36",
+      "colab": "python-programs/unit-5/27_nlp.ipynb"
+    }
+  ],
+  "practice": [
+    {
+      "type": "mcq",
+      "q": "What does tokenisation do?",
+      "options": [
+        "Splits text into smaller units such as words",
+        "Translates text",
+        "Removes all punctuation from a file",
+        "Encrypts text"
+      ],
+      "answer": "Splits text into smaller units such as words",
+      "explain": "Tokens are the basic units (usually words and punctuation) that later NLP steps work with."
+    },
+    {
+      "type": "mcq",
+      "q": "Which is a key difference between stemming and lemmatisation?",
+      "options": [
+        "Lemmatisation returns real dictionary words; stemming may not",
+        "Stemming is always more accurate",
+        "Lemmatisation only works on numbers",
+        "There is no difference"
+      ],
+      "answer": "Lemmatisation returns real dictionary words; stemming may not",
+      "explain": "A stemmer may turn \"studies\" into \"studi\", while a lemmatiser returns \"study\"."
+    },
+    {
+      "type": "mcq",
+      "q": "In sentiment analysis, why shouldn't you always remove the word \"not\"?",
+      "options": [
+        "It reverses the meaning of the next word",
+        "It is too short",
+        "Tokenisers can't handle it",
+        "It is a proper noun"
+      ],
+      "answer": "It reverses the meaning of the next word",
+      "explain": "\"not good\" is negative; removing \"not\" would leave \"good\" and flip the sentiment."
+    },
+    {
+      "type": "mcq",
+      "q": "What does named entity recognition find?",
+      "options": [
+        "Names of people, places, organisations and dates",
+        "Every verb in a sentence",
+        "Spelling mistakes",
+        "The language of the text"
+      ],
+      "answer": "Names of people, places, organisations and dates",
+      "explain": "NER labels spans such as PERSON, ORG, GPE (places) and DATE."
+    },
+    {
+      "type": "output",
+      "q": "What is printed?",
+      "code": "text = \"Chai, please! Chai is life.\"\nprint(text.split())",
+      "explain": "`split()` breaks only on whitespace, so the commas and exclamation marks stay attached to the words.",
+      "answer": "['Chai,', 'please!', 'Chai', 'is', 'life.']"
+    },
+    {
+      "type": "output",
+      "q": "What is the output?",
+      "code": "import re\nfrom collections import Counter\nwords = re.findall(r\"[a-z]+\", \"Good food, GOOD service, good vibes\".lower())\nprint(Counter(words).most_common(2))",
+      "explain": "After lowercasing, \"good\" appears 3 times. The other words appear once each, and the first of them (\"food\") is listed second.",
+      "answer": "[('good', 3), ('food', 1)]"
+    },
+    {
+      "type": "output",
+      "q": "What does this print?",
+      "code": "stop = {\"is\", \"the\", \"a\"}\ntokens = [\"the\", \"movie\", \"is\", \"a\", \"hit\"]\nkept = [t for t in tokens if t not in stop]\nprint(kept, len(tokens) - len(kept))",
+      "explain": "The three stop words are removed, leaving `movie` and `hit`. 5 - 2 = 3 tokens were dropped.",
+      "answer": "['movie', 'hit'] 3"
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the string method that makes \"Great\" and \"great\" count as the same word.",
+      "code": "words = [\"Great\", \"great\", \"GREAT\"]\nprint(set(w.____() for w in words))",
+      "answer": "lower",
+      "explain": "Lowercasing every token before counting merges the different capitalisations into one word."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the collections class that builds a bag of words.",
+      "code": "from collections import ____\nprint(Counter(\"to be or not to be\".split()))",
+      "answer": "Counter",
+      "explain": "`Counter` counts how many times each token appears: a bag-of-words representation."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the NLTK stemmer class used here.",
+      "code": "from nltk.stem import PorterStemmer\nstemmer = ____()\nprint(stemmer.stem(\"running\"))",
+      "answer": "PorterStemmer",
+      "explain": "`PorterStemmer().stem(\"running\")` returns \"run\" by stripping the \"-ning\" ending with its rules."
+    }
+  ],
+  "interview": [
+    {
+      "level": "basic",
+      "q": "What is NLP and where is it used?",
+      "a": "**Natural language processing** enables computers to understand, analyse and generate human language. Applications:\n\n- sentiment analysis of reviews and social media\n- spam and fake-news detection\n- search engines and autocomplete\n- chatbots and virtual assistants\n- machine translation, such as Hindi ↔ English\n- extracting information from documents (resumes, invoices, legal contracts)\n\n💡 Interview tip: mention an Indian-language use case; multilingual NLP is a growing area employers value."
+    },
+    {
+      "level": "basic",
+      "q": "What is the difference between stemming and lemmatisation?",
+      "a": "Both reduce words to a base form:\n\n- **Stemming** strips suffixes with heuristic rules (Porter, Snowball). It's fast but may produce non-words: `studies` → `studi`.\n- **Lemmatisation** uses vocabulary and part-of-speech information to return the dictionary form: `studies` → `study`, `better` → `good`, `was` → `be`.\n\nStemming suits search indexing at scale; lemmatisation suits tasks where accurate meaning matters.\n\n💡 Interview tip: use `better → good` as the example; stemming can't do that, lemmatisation can."
+    },
+    {
+      "level": "basic",
+      "q": "What are stop words? Should you always remove them?",
+      "a": "Stop words are very frequent function words (`the`, `is`, `in`, `and`) that carry little topic information. Removing them reduces noise and dimensionality for tasks like topic classification and keyword extraction.\n\n**Not always**, though: for sentiment (\"not good\"), question answering, translation and modern transformer models, stop words carry meaning and are usually kept.\n\n💡 Interview tip: the \"not good\" counter-example is exactly what interviewers hope you'll raise."
+    },
+    {
+      "level": "basic",
+      "q": "What is tokenisation and why isn't `split()` enough?",
+      "a": "Tokenisation breaks text into tokens. `str.split()` only splits on whitespace, so it leaves punctuation attached (`\"great!\"`), mishandles contractions (`\"don't\"`) and fails for languages without spaces (Chinese, Japanese). Real tokenisers handle punctuation, numbers, URLs, emojis and contractions.\n\nModern models use **sub-word tokenisers** (BPE, WordPiece), which split rare words into pieces: `\"unbelievable\"` → `\"un\", \"believ\", \"able\"`.\n\n💡 Interview tip: mentioning sub-word tokenisation connects basic NLP to how LLMs actually work."
+    },
+    {
+      "level": "intermediate",
+      "q": "What is the difference between bag of words, TF-IDF and word embeddings?",
+      "a": "- **Bag of words**: a vector of raw word counts per document. Simple, sparse, ignores order and meaning.\n- **TF-IDF**: counts weighted by how rare a word is across documents, so distinctive words get higher weight than ubiquitous ones.\n- **Word embeddings** (Word2Vec, GloVe, fastText): dense vectors learned from context, where similar words have similar vectors.\n\nBoW and TF-IDF work well with linear models for classification; embeddings capture similarity and feed neural networks.\n\n💡 Interview tip: say \"sparse vs dense\"; it's the cleanest way to contrast them."
+    },
+    {
+      "level": "intermediate",
+      "q": "How does Word2Vec learn word vectors?",
+      "a": "Word2Vec trains a shallow neural network on a simple prediction task over a sliding window of words:\n\n- **Skip-gram**: predict the surrounding words from the centre word.\n- **CBOW**: predict the centre word from its surrounding words.\n\nThe learned weights become the word vectors. Words appearing in similar contexts get similar vectors (the \"distributional hypothesis\": you know a word by the company it keeps), which enables analogies like `king - man + woman ≈ queen`.\n\n💡 Interview tip: quoting the distributional hypothesis shows you understand *why* embeddings work."
+    },
+    {
+      "level": "intermediate",
+      "q": "What is named entity recognition, and how would you use it in a project?",
+      "a": "**NER** identifies spans of text that refer to real-world entities and classifies them: `PERSON`, `ORG`, `GPE` (countries and cities), `DATE`, `MONEY`, `PRODUCT` and so on.\n\nUses: extracting names and companies from resumes, pulling amounts and dates from invoices, linking news articles to companies for stock analysis, and anonymising personal data.\n\n```python\ndoc = nlp(\"Infosys opened an office in Pune in 2024.\")\n[(e.text, e.label_) for e in doc.ents]\n```\n\n💡 Interview tip: mention fine-tuning NER on domain data; generic models miss domain-specific entities."
+    },
+    {
+      "level": "intermediate",
+      "q": "How would you build a simple sentiment analyser?",
+      "a": "1. **Rule/lexicon-based**: a list of positive and negative words with scores, plus rules for negation (\"not good\") and intensifiers (\"very good\"). Tools like VADER do this well for social media.\n2. **Classic ML**: TF-IDF features with logistic regression or Naive Bayes, trained on labelled reviews.\n3. **Deep learning**: fine-tune a pre-trained transformer (DistilBERT) for the best accuracy.\n\nEvaluate with precision, recall and F1, and watch out for sarcasm and domain words.\n\n💡 Interview tip: present the three levels as a progression; it shows you can choose by budget and accuracy needs."
+    },
+    {
+      "level": "advanced",
+      "q": "What are contextual embeddings, and how do they differ from Word2Vec?",
+      "a": "Word2Vec gives each word **one fixed vector**, so \"bank\" means the same in \"river bank\" and \"bank loan\". **Contextual embeddings** from transformer models (BERT, GPT) compute a **different vector for each occurrence**, based on the whole sentence, using self-attention.\n\nThis captures word sense, word order and long-range dependencies, and is why transformers dominate modern NLP tasks: classification, NER, question answering and generation.\n\n💡 Interview tip: the \"bank\" example makes the difference instantly clear."
+    },
+    {
+      "level": "advanced",
+      "q": "What are the main steps of a typical NLP pipeline?",
+      "a": "1. **Collect and clean** text: remove HTML, normalise unicode, handle emojis and URLs.\n2. **Tokenise**, lowercase, and optionally remove stop words and lemmatise.\n3. **Vectorise**: bag of words, TF-IDF, embeddings or transformer encodings.\n4. **Model**: a classifier, sequence tagger or generator.\n5. **Evaluate** with suitable metrics (F1 for classification, BLEU for translation) and inspect errors.\n6. **Deploy and monitor** for data drift, such as new slang or new product names.\n\nWith transformers, steps 2-3 are handled by the model's own tokenizer.\n\n💡 Interview tip: mention data drift monitoring; it shows production awareness beyond notebooks."
+    }
+  ],
+  "coding": [
+    {
+      "id": "nlp-tokenize",
+      "title": "Tokenise text",
+      "difficulty": "easy",
+      "statement": "Write `tokenize(text)` that returns a list of lowercase word tokens containing only letters and apostrophes (use `re.findall`). Numbers and punctuation are dropped.\n\n**Example:** `tokenize(\"PyLearn is GREAT, isn't it?\")` returns `[\"pylearn\", \"is\", \"great\", \"isn't\", \"it\"]`.",
+      "functionName": "tokenize",
+      "starter": "import re\n\n\ndef tokenize(text):\n    \"\"\"Return lowercase word tokens (letters and apostrophes only).\"\"\"\n    return text.split()\n",
+      "tests": [
+        {
+          "input": "(\"PyLearn is GREAT, isn't it?\",)",
+          "output": "['pylearn', 'is', 'great', \"isn't\", 'it']",
+          "hidden": false
+        },
+        {
+          "input": "(\"Chai... chai!!\",)",
+          "output": "['chai', 'chai']",
+          "hidden": false
+        },
+        {
+          "input": "(\"\",)",
+          "output": "[]",
+          "hidden": true
+        },
+        {
+          "input": "(\"Room 101 opens at 9am\",)",
+          "output": "['room', 'opens', 'at', 'am']",
+          "hidden": true
+        },
+        {
+          "input": "(\"  spaces   everywhere \",)",
+          "output": "['spaces', 'everywhere']",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Lowercase first with `text.lower()`.",
+        "`re.findall(r\"[a-z']+\", ...)` returns every run of letters and apostrophes."
+      ],
+      "solution": "import re\n\n\ndef tokenize(text):\n    \"\"\"Return lowercase word tokens (letters and apostrophes only).\"\"\"\n    return re.findall(r\"[a-z']+\", text.lower())\n"
+    },
+    {
+      "id": "nlp-word-freq",
+      "title": "Top words without stop words",
+      "difficulty": "medium",
+      "statement": "Write `word_freq(text, n)` that tokenises the text into lowercase letter-only words, removes the stop words `{\"the\", \"a\", \"an\", \"is\", \"and\", \"of\", \"to\", \"in\"}`, and returns the `n` most common words as a list of `(word, count)` tuples, most frequent first. Ties keep the order in which words first appear.\n\n**Example:** `word_freq(\"The cat and the hat sat on the mat. The cat ran.\", 2)` returns `[(\"cat\", 2), (\"hat\", 1)]`.",
+      "functionName": "word_freq",
+      "starter": "import re\nfrom collections import Counter\n\nSTOP = {\"the\", \"a\", \"an\", \"is\", \"and\", \"of\", \"to\", \"in\"}\n\n\ndef word_freq(text, n):\n    \"\"\"Return the n most common non-stop words as (word, count) tuples.\"\"\"\n    return []\n",
+      "tests": [
+        {
+          "input": "(\"The cat and the hat sat on the mat. The cat ran.\", 2)",
+          "output": "[('cat', 2), ('hat', 1)]",
+          "hidden": false
+        },
+        {
+          "input": "(\"Python python PYTHON java\", 1)",
+          "output": "[('python', 3)]",
+          "hidden": false
+        },
+        {
+          "input": "(\"the a an is\", 3)",
+          "output": "[]",
+          "hidden": true
+        },
+        {
+          "input": "(\"good food good service good vibes great food\", 3)",
+          "output": "[('good', 3), ('food', 2), ('service', 1)]",
+          "hidden": true
+        },
+        {
+          "input": "(\"\", 5)",
+          "output": "[]",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Tokenise with `re.findall(r\"[a-z]+\", text.lower())` and keep only words not in `STOP`.",
+        "`Counter(words).most_common(n)` sorts by count and keeps first-appearance order for ties."
+      ],
+      "solution": "import re\nfrom collections import Counter\n\nSTOP = {\"the\", \"a\", \"an\", \"is\", \"and\", \"of\", \"to\", \"in\"}\n\n\ndef word_freq(text, n):\n    \"\"\"Return the n most common non-stop words as (word, count) tuples.\"\"\"\n    words = [w for w in re.findall(r\"[a-z]+\", text.lower()) if w not in STOP]\n    return Counter(words).most_common(n)       # ties keep insertion order\n"
+    },
+    {
+      "id": "nlp-sentiment",
+      "title": "Rule-based sentiment with negation",
+      "difficulty": "hard",
+      "statement": "Write `sentiment(text)` that returns `\"positive\"`, `\"negative\"` or `\"neutral\"`:\n\n- tokenise into lowercase letter/apostrophe words\n- positive words: `good, great, excellent, love, tasty, quick`, each worth +1\n- negative words: `bad, poor, terrible, hate, slow, cold`, each worth -1\n- if a sentiment word comes **right after** `not`, `never` or `no`, flip its value\n- if it comes right after `very`, double its value (and if `not very good` appears, treat it as `not` + double: -2)\n\nReturn based on the sign of the total score.\n\n**Example:** `sentiment(\"The food was not good and the service was very slow\")` returns `\"negative\"`.",
+      "functionName": "sentiment",
+      "starter": "import re\n\nPOSITIVE = {\"good\", \"great\", \"excellent\", \"love\", \"tasty\", \"quick\"}\nNEGATIVE = {\"bad\", \"poor\", \"terrible\", \"hate\", \"slow\", \"cold\"}\nNEGATIONS = {\"not\", \"never\", \"no\"}\n\n\ndef sentiment(text):\n    \"\"\"Return 'positive', 'negative' or 'neutral' using the word rules.\"\"\"\n    return \"neutral\"\n",
+      "tests": [
+        {
+          "input": "(\"The food was not good and the service was very slow\",)",
+          "output": "'negative'",
+          "hidden": false
+        },
+        {
+          "input": "(\"I love the tasty biryani\",)",
+          "output": "'positive'",
+          "hidden": false
+        },
+        {
+          "input": "(\"The train arrived at noon\",)",
+          "output": "'neutral'",
+          "hidden": true
+        },
+        {
+          "input": "(\"Not bad at all, the staff were never slow\",)",
+          "output": "'positive'",
+          "hidden": true
+        },
+        {
+          "input": "(\"Good dosa but not very good chutney\",)",
+          "output": "'negative'",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Loop with `enumerate(tokens)`; give each word +1, -1 or 0, then look at `tokens[i - 1]` (and `tokens[i - 2]`).",
+        "Apply `very` first (double), then a negation one or two words back flips the sign."
+      ],
+      "solution": "import re\n\nPOSITIVE = {\"good\", \"great\", \"excellent\", \"love\", \"tasty\", \"quick\"}\nNEGATIVE = {\"bad\", \"poor\", \"terrible\", \"hate\", \"slow\", \"cold\"}\nNEGATIONS = {\"not\", \"never\", \"no\"}\n\n\ndef sentiment(text):\n    \"\"\"Return 'positive', 'negative' or 'neutral' using the word rules.\"\"\"\n    tokens = re.findall(r\"[a-z']+\", text.lower())\n    score = 0\n    for i, word in enumerate(tokens):\n        value = 1 if word in POSITIVE else -1 if word in NEGATIVE else 0\n        if not value:\n            continue\n        prev = tokens[i - 1] if i >= 1 else \"\"\n        prev2 = tokens[i - 2] if i >= 2 else \"\"\n        if prev == \"very\":\n            value *= 2                               # intensifier\n            if prev2 in NEGATIONS:                   # \"not very good\"\n                value = -value\n        elif prev in NEGATIONS:\n            value = -value                           # \"not good\"\n        score += value\n    return \"positive\" if score > 0 else \"negative\" if score < 0 else \"neutral\"\n"
+    }
+  ],
+  "vedaHints": [
+    "Words with punctuation stuck to them? Ask me why `split()` isn't enough.",
+    "Is your sentiment scorer calling \"not good\" positive? I'll hint at handling negation.",
+    "Unsure whether to stem or lemmatise? Tell me your task and I'll suggest one.",
+    "Ask me how bag of words differs from word embeddings, with a tiny example."
+  ]
+}

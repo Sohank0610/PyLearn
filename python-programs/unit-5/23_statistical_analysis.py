@@ -1,46 +1,97 @@
 """
 PyLearn - Unit V: Python Libraries
-Topic 23: Statistical analysis - NumPy, SciPy, Pandas, StatsModels
-How to run: python 23_statistical_analysis.py   (pip install -r ../requirements-unit5.txt)
+Topic 23: Statistical analysis
+Sub-points: NumPy, SciPy, Pandas, StatsModels
+How to run: python 23_statistical_analysis.py   (examples whose libraries are missing print SKIP; set PYLEARN_FAST=1 to skip the slow ones)
+These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/5/statistical-analysis).
+Install the libraries with: pip install -r ../requirements-unit5.txt
 """
-import io
-import statistics
-from _optional import try_import
+import importlib.util
+import os
 
-marks = [78, 85, 92, 66, 70, 88, 95, 59]
+PIP_NAMES = {'numpy': 'numpy', 'pandas': 'pandas', 'scipy': 'scipy', 'statsmodels': 'statsmodels'}
+SLOW = set([])
 
-# Example 0: standard library baseline (always runs)
-print("--- Example 0: statistics (stdlib) ---")
-print("mean:", statistics.mean(marks), "median:", statistics.median(marks))
 
-np = try_import("numpy")
-if np:
-    print("--- Example 1: NumPy ---")
-    a = np.array(marks)
-    print("mean:", a.mean(), "std:", round(a.std(), 2))
-    print("above 80:", a[a > 80])
-    print("scaled:", np.round((a - a.min()) / (a.max() - a.min()), 2))
+def have(*modules):
+    """True if every module is installed; otherwise print how to get it and skip the example."""
+    if os.environ.get("PYLEARN_FAST") == "1" and SLOW.intersection(modules):
+        print("SKIP: slow example (PYLEARN_FAST=1 is set)")
+        return False
+    missing = [m for m in modules if importlib.util.find_spec(m) is None]
+    if missing:
+        print("SKIP: install with pip install " + " ".join(sorted({PIP_NAMES[m] for m in missing})))
+        return False
+    return True
 
-pd = try_import("pandas")
-if pd:
-    print("--- Example 2: Pandas ---")
-    csv = io.StringIO("name,section,marks\nAsha,A,78\nRavi,B,85\nMeena,A,92\nJohn,B,66\nSara,A,70\n")
-    df = pd.read_csv(csv)
-    print(df.groupby("section")["marks"].mean())
-    print(df.describe().loc[["mean", "max"]])
 
-scipy = try_import("scipy")
-if scipy:
+# Example 1: NumPy: vectorised marks processing
+print("--- Example 1: NumPy: vectorised marks processing ---")
+if have('numpy'):
+    import numpy as np
+
+    marks = np.array([78, 92, 65, 40, 88, 33, 71])
+    print("Marks:", marks)
+    print("With 5 grace marks:", marks + 5)
+    print("Passed (>= 35):", marks[marks >= 35])
+    print("Number passed:", int((marks >= 35).sum()), "of", marks.size)
+
+    print("Mean:", round(float(marks.mean()), 2))
+    print("Median:", float(np.median(marks)))
+    print("Std (population):", round(float(marks.std()), 2))
+    print("Highest:", int(marks.max()), "| Lowest:", int(marks.min()))
+
+    scaled = (marks - marks.min()) / (marks.max() - marks.min())
+    print("Scaled 0-1:", np.round(scaled, 2))
+
+# Example 2: Pandas: reading a CSV and describing it
+print("--- Example 2: Pandas: reading a CSV and describing it ---")
+if have('pandas'):
+    import io
+    import pandas as pd
+
+    csv = "name,class,maths,science\nAsha,A,88,92\nRavi,B,72,65\nMeena,A,95,89\nKabir,B,58,70\nZoya,A,81,77\nArjun,B,66,81\n"
+    df = pd.read_csv(io.StringIO(csv))
+
+    print(df)
+    print("Shape:", df.shape)
+    print(df[["maths", "science"]].describe().round(2))
+    print("Toppers in maths (> 80):")
+    print(df[df["maths"] > 80][["name", "maths"]])
+
+# Example 3: groupby and a t-test with SciPy
+print("--- Example 3: groupby and a t-test with SciPy ---")
+if have('pandas', 'scipy'):
+    import io
+    import pandas as pd
     from scipy import stats
-    print("--- Example 3: SciPy t-test ---")
-    t, p = stats.ttest_ind([78, 92, 70], [85, 66, 59])
-    print(f"t={t:.3f} p={p:.3f}")
 
-sm = try_import("statsmodels.api", "statsmodels")
-if sm and np:
-    print("--- Example 4: StatsModels OLS ---")
-    hours = np.array([1, 2, 3, 4, 5, 6])
-    score = np.array([50, 55, 65, 70, 78, 85])
-    model = sm.OLS(score, sm.add_constant(hours)).fit()
-    print("intercept, slope:", np.round(model.params, 2))
-    print("R-squared:", round(model.rsquared, 3))
+    csv = "name,class,maths\nAsha,A,88\nRavi,B,72\nMeena,A,95\nKabir,B,58\nZoya,A,81\nArjun,B,66\nLata,A,90\nDev,B,70\n"
+    df = pd.read_csv(io.StringIO(csv))
+
+    summary = df.groupby("class")["maths"].agg(["mean", "min", "max", "count"])
+    print(summary)
+
+    a = df[df["class"] == "A"]["maths"]
+    b = df[df["class"] == "B"]["maths"]
+    t, p = stats.ttest_ind(a, b)
+    print(f"t = {t:.3f}, p-value = {p:.4f}")
+    print("Significant difference?", "Yes" if p < 0.05 else "No")
+
+# Example 4: StatsModels: marks vs hours studied (OLS)
+print("--- Example 4: StatsModels: marks vs hours studied (OLS) ---")
+if have('numpy', 'statsmodels'):
+    import numpy as np
+    import statsmodels.api as sm
+
+    hours = np.array([1, 2, 3, 4, 5, 6, 7, 8])
+    marks = np.array([35, 42, 50, 55, 63, 70, 74, 85])
+
+    X = sm.add_constant(hours)            # column of 1s for the intercept
+    model = sm.OLS(marks, X).fit()
+
+    intercept, slope = model.params
+    print(f"marks = {intercept:.2f} + {slope:.2f} x hours")
+    print("R-squared:", round(model.rsquared, 4))
+    print("Predicted marks for 9 hours:", round(intercept + slope * 9, 1))
+    print(model.summary().tables[1])      # coefficient table only

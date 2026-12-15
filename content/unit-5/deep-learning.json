@@ -1,0 +1,357 @@
+{
+  "id": "deep-learning",
+  "unit": 5,
+  "title": "Deep learning",
+  "hours": 1.5,
+  "subPoints": [
+    "TensorFlow",
+    "PyTorch",
+    "Keras"
+  ],
+  "theory": {
+    "intro": "**Deep learning** uses **neural networks** (layers of simple connected units) to learn directly from raw data such as images, speech and text. It powers face unlock, Google Translate and chatbots. In this topic you'll build a neuron and a tiny network yourself with NumPy (live in your browser), then see real **Keras** and **PyTorch** code that trains on handwritten digits.",
+    "sections": [
+      {
+        "heading": "Neurons, weights and activation functions",
+        "body": "An artificial **neuron** takes several inputs, multiplies each by a **weight**, adds a **bias**, and passes the result through an **activation function**:\n\n`output = activation(w1·x1 + w2·x2 + ... + b)`\n\nThe weights say how important each input is, and **learning** means adjusting them. Common activations:\n\n- **ReLU** `max(0, z)`: the default for hidden layers; simple and fast.\n- **Sigmoid** `1 / (1 + e^-z)`: squashes values into 0-1, used for yes/no probabilities.\n- **Softmax**: turns a list of scores into probabilities that add up to 1, used in the output layer for multi-class problems.\n\nWithout a non-linear activation, stacking layers would collapse into one linear function, and the network could only learn straight-line patterns.",
+        "code": "import numpy as np\nx = np.array([0.5, 0.8])          # inputs\nw = np.array([0.4, -0.6])         # weights\nb = 0.1                           # bias\nz = w @ x + b                     # weighted sum\nrelu = max(0.0, z)\nsigmoid = 1 / (1 + np.exp(-z))"
+      },
+      {
+        "heading": "Layers and the forward pass",
+        "body": "Neurons are organised in **layers**:\n\n- the **input layer** receives the features (784 pixel values for a 28×28 image),\n- one or more **hidden layers** learn intermediate patterns (edges, then shapes),\n- the **output layer** produces predictions (10 probabilities, one per digit).\n\nIn a **dense** (fully connected) layer, every neuron connects to every input, so a layer is just a matrix multiplication plus a bias followed by an activation: `h = relu(X @ W + b)`. Passing data through all the layers is the **forward pass**.\n\n\"Deep\" simply means many hidden layers. Special layer types handle special data: **convolutional** layers for images, **recurrent** layers and **transformers** for sequences such as text.",
+        "code": "h = np.maximum(0, X @ W1 + b1)     # hidden layer with ReLU\nscores = h @ W2 + b2               # output layer\nprobs = np.exp(scores) / np.exp(scores).sum(axis=1, keepdims=True)  # softmax",
+        "diagram": "flowchart LR\n    I[Input layer: features] --> H1[Hidden layer: ReLU]\n    H1 --> H2[Hidden layer: ReLU]\n    H2 --> O[Output layer: softmax]\n    O --> L[Loss vs true label]\n    L -. backpropagation updates weights .-> H1"
+      },
+      {
+        "heading": "Loss, gradient descent, epochs and batches",
+        "body": "Training needs a way to measure mistakes and fix them:\n\n- The **loss function** scores how wrong the predictions are: **mean squared error** for numbers, **cross-entropy** for classification.\n- **Backpropagation** computes how much each weight contributed to the loss (its **gradient**).\n- **Gradient descent** nudges every weight a small step against its gradient. The step size is the **learning rate**: too big and training jumps around, too small and it crawls. **Adam** is a popular optimiser that adapts the step size automatically.\n\nData is processed in **batches** (for example 32 images at a time). One **epoch** means the model has seen every training example once; training usually runs for several epochs while you watch the validation loss to stop before overfitting.",
+        "code": "# one training step (conceptually)\npredictions = model(batch_x)\nloss = loss_fn(predictions, batch_y)\ngradients = compute_gradients(loss, weights)    # backpropagation\nweights = weights - learning_rate * gradients   # gradient descent"
+      },
+      {
+        "heading": "TensorFlow/Keras vs PyTorch",
+        "body": "Both are free, production-grade deep-learning frameworks that run on CPUs and GPUs.\n\n| | TensorFlow + Keras | PyTorch |\n|---|---|---|\n| Made by | Google | Meta (Facebook) |\n| Style | high-level: `Sequential`, `compile`, `fit` | Pythonic: you write the training loop |\n| Learning curve | quickest to start | a little more code, more control |\n| Popular in | production, mobile (TF Lite), web (TF.js) | research, most new papers, Hugging Face |\n| Debugging | eager mode, plus graph compilation | ordinary Python debugging |\n\n**Keras** (now multi-backend) lets you define, train and evaluate a model in about ten lines. **PyTorch** uses `nn.Module` classes and explicit loops, which makes custom ideas easy. Neither runs in the browser here because they're far too large, so PyTorch and Keras examples show real output with a Colab link.",
+        "code": "# Keras                                  # PyTorch\nmodel = keras.Sequential([...])          class Net(nn.Module): ...\nmodel.compile(optimizer=\"adam\", ...)     opt = torch.optim.Adam(net.parameters())\nmodel.fit(x, y, epochs=3)                for epoch in range(3): ...loss.backward(); opt.step()"
+      }
+    ],
+    "keyPoints": [
+      "A neuron computes `activation(weights · inputs + bias)`.",
+      "ReLU is the usual hidden-layer activation; softmax turns scores into class probabilities.",
+      "A dense layer is a matrix multiplication plus a bias followed by an activation.",
+      "The loss measures error; backpropagation finds gradients; gradient descent updates weights.",
+      "The learning rate controls the size of each update step.",
+      "An epoch is one full pass over the training data; a batch is a chunk processed at once.",
+      "Keras is high-level (`compile`/`fit`); PyTorch gives explicit control with `nn.Module` and loops."
+    ],
+    "commonMistakes": [
+      "Forgetting non-linear activations, so the network can only learn linear patterns.",
+      "Using too large a learning rate, which makes the loss jump around or explode.",
+      "Training for many epochs without watching validation loss, which leads to overfitting.",
+      "Not normalising inputs (for example leaving pixel values at 0-255 instead of 0-1).",
+      "In PyTorch, forgetting `optimizer.zero_grad()`, so gradients accumulate across steps."
+    ]
+  },
+  "examples": [
+    {
+      "title": "A single neuron with NumPy",
+      "code": "import numpy as np\n\ndef sigmoid(z):\n    return 1 / (1 + np.exp(-z))\n\n# Should a student be admitted? inputs: exam score, interview score (both 0-1)\nweights = np.array([2.0, 1.5])\nbias = -2.0\n\napplicants = np.array([[0.9, 0.8], [0.4, 0.3], [0.7, 0.6]])\nfor x in applicants:\n    z = weights @ x + bias            # weighted sum\n    relu = max(0.0, float(z))\n    prob = float(sigmoid(z))\n    decision = \"admit\" if prob >= 0.5 else \"reject\"\n    print(f\"inputs {x} -> z = {float(z):+.2f}, ReLU = {relu:.2f}, sigmoid = {prob:.3f} -> {decision}\")",
+      "explain": "The neuron multiplies each input by its weight, adds the bias, and squashes the result with an activation. ReLU keeps positive values and zeros out negatives; sigmoid turns the score into a probability between 0 and 1. Training would adjust `weights` and `bias` automatically; here we set them by hand to see the mechanics.",
+      "runnable": true,
+      "expectedOutput": "inputs [0.9 0.8] -> z = +1.00, ReLU = 1.00, sigmoid = 0.731 -> admit\ninputs [0.4 0.3] -> z = -0.75, ReLU = 0.00, sigmoid = 0.321 -> reject\ninputs [0.7 0.6] -> z = +0.30, ReLU = 0.30, sigmoid = 0.574 -> admit"
+    },
+    {
+      "title": "A tiny network: forward pass, softmax and loss",
+      "code": "import numpy as np\n\nrng = np.random.default_rng(0)\nX = np.array([[0.2, 0.7, 0.1], [0.9, 0.1, 0.3]])     # 2 examples, 3 features\ny = np.array([1, 0])                                 # true classes\n\nW1, b1 = rng.normal(size=(3, 4)), np.zeros(4)        # hidden layer: 4 neurons\nW2, b2 = rng.normal(size=(4, 3)), np.zeros(3)        # output layer: 3 classes\n\nhidden = np.maximum(0, X @ W1 + b1)                  # ReLU\nscores = hidden @ W2 + b2\nexp = np.exp(scores - scores.max(axis=1, keepdims=True))\nprobs = exp / exp.sum(axis=1, keepdims=True)         # softmax\n\nprint(\"Hidden layer shape:\", hidden.shape)\nprint(\"Probabilities:\\n\", np.round(probs, 3))\nprint(\"Each row sums to 1:\", np.allclose(probs.sum(axis=1), 1))\nloss = -np.log(probs[np.arange(len(y)), y]).mean()   # cross-entropy\nprint(\"Predicted classes:\", probs.argmax(axis=1), \"| Cross-entropy loss:\", round(float(loss), 3))",
+      "explain": "Each layer is a matrix multiplication plus a bias followed by an activation. Softmax converts the output scores into probabilities per class (subtracting the row maximum first keeps `exp` numerically stable). Cross-entropy is low when the true class gets a high probability. These weights are random, so the loss is high; training would lower it step by step.",
+      "runnable": true,
+      "expectedOutput": "Hidden layer shape: (2, 4)\nProbabilities:\n [[0.564 0.263 0.172]\n [0.394 0.363 0.243]]\nEach row sums to 1: True\nPredicted classes: [0 0] | Cross-entropy loss: 1.133"
+    },
+    {
+      "title": "Keras: MNIST digits in about 10 lines",
+      "code": "import tensorflow as tf\nfrom tensorflow import keras\n\ntf.keras.utils.set_random_seed(42)\n(x_train, y_train), (x_test, y_test) = keras.datasets.mnist.load_data()\nx_train, x_test = x_train / 255.0, x_test / 255.0          # scale pixels to 0-1\n\nmodel = keras.Sequential([\n    keras.Input(shape=(28, 28)),\n    keras.layers.Flatten(),\n    keras.layers.Dense(128, activation=\"relu\"),\n    keras.layers.Dense(10, activation=\"softmax\"),\n])\nmodel.compile(optimizer=\"adam\", loss=\"sparse_categorical_crossentropy\", metrics=[\"accuracy\"])\nhistory = model.fit(x_train, y_train, epochs=3, batch_size=64, verbose=0)\nfor epoch, (loss, acc) in enumerate(zip(history.history[\"loss\"], history.history[\"accuracy\"]), 1):\n    print(f\"epoch {epoch}: loss {loss:.4f}, accuracy {acc:.4f}\")\ntest_loss, test_acc = model.evaluate(x_test, y_test, verbose=0)\nprint(f\"Test accuracy: {test_acc:.4f} on {len(x_test)} unseen images\")\nprint(\"Parameters:\", model.count_params())",
+      "explain": "MNIST has 60,000 training images of handwritten digits (28×28 pixels). The model flattens each image into 784 numbers, passes them through a 128-neuron ReLU layer, and outputs 10 softmax probabilities. `compile` chooses the optimiser and loss, `fit` trains for 3 epochs in batches of 64, and `evaluate` checks the 10,000 test images. TensorFlow can't run in the browser, so this is real output from running it locally; your numbers may differ slightly.",
+      "runnable": false,
+      "expectedOutput": "epoch 1: loss 0.2955, accuracy 0.9175\nepoch 2: loss 0.1307, accuracy 0.9620\nepoch 3: loss 0.0906, accuracy 0.9740\nTest accuracy: 0.9721 on 10000 unseen images\nParameters: 101770",
+      "colab": "python-programs/unit-5/26_deep_learning.ipynb"
+    },
+    {
+      "title": "PyTorch: tensors, nn.Module and a training loop",
+      "code": "import torch\nfrom torch import nn\n\ntorch.manual_seed(0)\nX = torch.rand(200, 2) * 10                        # hours studied, hours slept\ny = (X[:, 0] + 0.5 * X[:, 1] > 8).float().unsqueeze(1)   # 1 = passed\n\nclass PassPredictor(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.layers = nn.Sequential(nn.Linear(2, 8), nn.ReLU(), nn.Linear(8, 1))\n    def forward(self, x):\n        return self.layers(x)\n\nmodel = PassPredictor()\nloss_fn = nn.BCEWithLogitsLoss()\noptimizer = torch.optim.Adam(model.parameters(), lr=0.05)\nfor epoch in range(1, 201):\n    optimizer.zero_grad()                          # clear old gradients\n    loss = loss_fn(model(X), y)\n    loss.backward()                                # backpropagation\n    optimizer.step()                               # update the weights\n    if epoch % 50 == 0:\n        accuracy = ((model(X) > 0).float() == y).float().mean().item()\n        print(f\"epoch {epoch}: loss {loss.item():.4f}, accuracy {accuracy:.3f}\")\nprint(\"Prediction for 9 h study, 6 h sleep:\", \"pass\" if model(torch.tensor([[9.0, 6.0]])).item() > 0 else \"fail\")",
+      "explain": "Tensors are PyTorch's arrays. `PassPredictor` subclasses `nn.Module` and defines its layers and its `forward` pass. Every epoch runs the classic loop: clear gradients, compute the loss, `backward()` to get gradients, `step()` to update the weights. The loss falls and accuracy climbs as the network learns the pass/fail rule. PyTorch can't run in the browser, so this is real output from running it locally.",
+      "runnable": false,
+      "expectedOutput": "epoch 50: loss 0.2882, accuracy 0.875\nepoch 100: loss 0.0775, accuracy 0.990\nepoch 150: loss 0.0455, accuracy 0.995\nepoch 200: loss 0.0329, accuracy 1.000\nPrediction for 9 h study, 6 h sleep: pass",
+      "colab": "python-programs/unit-5/26_deep_learning.ipynb"
+    }
+  ],
+  "practice": [
+    {
+      "type": "mcq",
+      "q": "What does an activation function add to a neural network?",
+      "options": [
+        "Non-linearity, so the network can learn complex patterns",
+        "More training data",
+        "Faster file loading",
+        "A way to store weights"
+      ],
+      "answer": "Non-linearity, so the network can learn complex patterns",
+      "explain": "Without non-linear activations, stacked layers reduce to a single linear function."
+    },
+    {
+      "type": "mcq",
+      "q": "What is an epoch?",
+      "options": [
+        "One complete pass over the whole training dataset",
+        "One weight update",
+        "One layer of the network",
+        "One batch of 32 examples"
+      ],
+      "answer": "One complete pass over the whole training dataset",
+      "explain": "Each epoch contains many batches; after one epoch the model has seen every training example once."
+    },
+    {
+      "type": "mcq",
+      "q": "Which activation is usually used in the output layer for 10-class digit recognition?",
+      "options": [
+        "Softmax",
+        "ReLU",
+        "Linear",
+        "Step"
+      ],
+      "answer": "Softmax",
+      "explain": "Softmax turns the 10 output scores into probabilities that add up to 1."
+    },
+    {
+      "type": "mcq",
+      "q": "What happens if the learning rate is far too high?",
+      "options": [
+        "The loss jumps around or explodes instead of decreasing",
+        "Training becomes extremely slow but stable",
+        "The model stops using activations",
+        "Nothing changes"
+      ],
+      "answer": "The loss jumps around or explodes instead of decreasing",
+      "explain": "Huge steps overshoot the minimum of the loss, so training diverges."
+    },
+    {
+      "type": "output",
+      "q": "What is printed?",
+      "code": "def relu(z):\n    return max(0, z)\nvalues = [-3, 0, 2.5, -0.1, 7]\nprint([relu(v) for v in values])",
+      "explain": "ReLU keeps positive numbers and replaces negative ones with 0 (and 0 stays 0).",
+      "answer": "[0, 0, 2.5, 0, 7]"
+    },
+    {
+      "type": "output",
+      "q": "What is the output?",
+      "code": "import math\nscores = [2.0, 1.0, 0.1]\nexps = [math.exp(s) for s in scores]\nprobs = [round(e / sum(exps), 2) for e in exps]\nprint(probs, round(sum(probs)))",
+      "explain": "Softmax gives the largest score the largest probability. The probabilities add up to 1 (shown rounded).",
+      "answer": "[0.66, 0.24, 0.1] 1"
+    },
+    {
+      "type": "output",
+      "q": "A dataset has 60,000 images and the batch size is 100. What is printed?",
+      "code": "samples, batch_size, epochs = 60000, 100, 3\nsteps_per_epoch = samples // batch_size\nprint(steps_per_epoch, steps_per_epoch * epochs)",
+      "explain": "Each epoch takes 60000 / 100 = 600 batches (weight updates), so 3 epochs make 1800 updates.",
+      "answer": "600 1800"
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the method that starts training a compiled Keras model.",
+      "code": "# model = keras.Sequential([...])\n# model.compile(optimizer=\"adam\", loss=\"sparse_categorical_crossentropy\")\nmodel.____(x_train, y_train, epochs=5)",
+      "answer": "fit",
+      "explain": "`model.fit` runs the training loop over the data for the given number of epochs."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the PyTorch call that computes gradients by backpropagation.",
+      "code": "# optimizer.zero_grad()\n# loss = loss_fn(model(X), y)\nloss.____()\n# optimizer.step()",
+      "answer": "backward",
+      "explain": "`loss.backward()` fills each parameter's `.grad`; `optimizer.step()` then updates the weights."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the NumPy function that applies ReLU to an array.",
+      "code": "import numpy as np\nz = np.array([-2.0, 0.5, 3.0])\nprint(np.____(0, z))",
+      "answer": "maximum",
+      "explain": "`np.maximum(0, z)` compares element by element, keeping positives and replacing negatives with 0."
+    }
+  ],
+  "interview": [
+    {
+      "level": "basic",
+      "q": "What is the difference between machine learning and deep learning?",
+      "a": "**Deep learning** is a subset of machine learning that uses **multi-layer neural networks**.\n\n- Classic ML (linear models, trees, XGBoost) usually needs **hand-crafted features** and works brilliantly on tabular data with modest dataset sizes.\n- Deep learning **learns features automatically** from raw data (pixels, audio, text), needs much more data and compute (often GPUs), and dominates images, speech and language.\n\n💡 Interview tip: say \"for tabular data I'd try gradient boosting first\"; it shows practical judgement."
+    },
+    {
+      "level": "basic",
+      "q": "What is an activation function? Name common ones.",
+      "a": "An activation function transforms a neuron's weighted sum and introduces **non-linearity**:\n\n- **ReLU** `max(0, z)`: the default for hidden layers; fast, but neurons can \"die\" at 0.\n- **Sigmoid**: outputs 0-1; used for binary outputs; suffers from vanishing gradients when deep.\n- **Tanh**: outputs -1 to 1, centred at zero.\n- **Softmax**: converts a vector of scores into probabilities for multi-class output.\n- **Leaky ReLU / GELU**: variants used in modern networks and transformers.\n\n💡 Interview tip: explain *why* non-linearity matters (stacked linear layers collapse into one)."
+    },
+    {
+      "level": "basic",
+      "q": "What is the difference between an epoch, a batch and an iteration?",
+      "a": "- **Batch**: a subset of training examples processed together (for example 32).\n- **Iteration (step)**: one weight update, computed from one batch.\n- **Epoch**: one full pass over the entire training set.\n\nWith 10,000 examples and a batch size of 100, one epoch is 100 iterations. Smaller batches give noisier but more frequent updates; larger batches use the GPU more efficiently.\n\n💡 Interview tip: working through the numeric example out loud shows you truly understand it."
+    },
+    {
+      "level": "basic",
+      "q": "What is a loss function?",
+      "a": "A loss function measures **how wrong** the model's predictions are; training tries to minimise it.\n\n- **Mean squared error (MSE)**: regression, such as predicting prices.\n- **Binary cross-entropy**: two-class problems.\n- **Categorical / sparse categorical cross-entropy**: multi-class classification (one-hot vs integer labels).\n\nThe loss guides learning through its gradients; metrics such as accuracy are for humans and aren't optimised directly.\n\n💡 Interview tip: distinguishing \"loss is optimised, metrics are reported\" is a sharp point."
+    },
+    {
+      "level": "intermediate",
+      "q": "Explain backpropagation in simple terms.",
+      "a": "After a forward pass computes the loss, **backpropagation** works backwards through the network using the **chain rule** of calculus to compute the gradient of the loss with respect to every weight: how much the loss would change if that weight changed slightly. An optimiser (SGD, Adam) then moves each weight a little in the direction that reduces the loss.\n\nFrameworks do this automatically (**autograd**): in PyTorch, `loss.backward()` computes all the gradients.\n\n💡 Interview tip: saying \"the chain rule applied layer by layer\" is the concise core of the answer."
+    },
+    {
+      "level": "intermediate",
+      "q": "TensorFlow or PyTorch: which would you choose and why?",
+      "a": "Both are excellent; the choice depends on context:\n\n- **PyTorch**: Pythonic and easy to debug, dominant in research and most new models, with the Hugging Face ecosystem built around it.\n- **TensorFlow/Keras**: very quick to prototype with `Sequential` and `fit`, mature deployment options (TF Serving, TF Lite for mobile, TF.js for browsers), common in established industry pipelines.\n\nKeras 3 can even run on top of PyTorch or JAX. Concepts transfer directly between them.\n\n💡 Interview tip: answer with criteria (team, deployment target, ecosystem) rather than a favourite."
+    },
+    {
+      "level": "intermediate",
+      "q": "How do you prevent overfitting in neural networks?",
+      "a": "- **More data** and **data augmentation** (flips, crops and rotations for images)\n- **Dropout**: randomly switch off neurons during training\n- **Weight regularisation** (L2 / weight decay)\n- **Early stopping**: stop when the validation loss stops improving\n- **Smaller models** or fewer epochs\n- **Batch normalisation** (it also stabilises training)\n- **Transfer learning**: start from a pre-trained model\n\nAlways monitor training versus validation curves.\n\n💡 Interview tip: name early stopping with a Keras callback (`EarlyStopping(patience=3)`); it's concrete."
+    },
+    {
+      "level": "intermediate",
+      "q": "What does the optimizer do, and why is Adam popular?",
+      "a": "The optimizer decides **how to update weights** from their gradients. Plain **SGD** moves each weight by `learning_rate × gradient`. **Momentum** adds a running average of past gradients to smooth the path. **Adam** combines momentum with per-parameter adaptive learning rates, so it trains well with little tuning; the default `lr=0.001` often just works.\n\nSGD with momentum sometimes generalises slightly better for large vision models, so both are used.\n\n💡 Interview tip: mention that Adam is a good default but that the learning rate is still the key hyperparameter."
+    },
+    {
+      "level": "advanced",
+      "q": "What are vanishing and exploding gradients?",
+      "a": "In deep networks, gradients are multiplied through many layers during backpropagation:\n\n- If factors are mostly **< 1** (as with saturated sigmoid/tanh), gradients **vanish** and early layers stop learning.\n- If factors are mostly **> 1**, gradients **explode**, giving huge, unstable updates (NaN losses).\n\nRemedies: ReLU-family activations, careful weight initialisation (He/Xavier), batch or layer normalisation, residual connections (ResNets) and gradient clipping, which is common for RNNs.\n\n💡 Interview tip: linking residual connections to vanishing gradients shows you know *why* ResNets work."
+    },
+    {
+      "level": "advanced",
+      "q": "What is transfer learning and when would you use it?",
+      "a": "**Transfer learning** reuses a model pre-trained on a large dataset (ImageNet for images, BERT/GPT-style models for text) as the starting point for a new task. Typically you freeze the early layers (general features such as edges or grammar) and **fine-tune** the top layers on your smaller dataset.\n\nIt's ideal when you have limited labelled data or compute: classifying crop diseases from a few thousand photos, for example, works far better than training from scratch.\n\n💡 Interview tip: mention freezing vs fine-tuning layers; that's the practical decision interviewers ask about."
+    }
+  ],
+  "coding": [
+    {
+      "id": "dl-relu",
+      "title": "ReLU activation",
+      "difficulty": "easy",
+      "statement": "Write `relu(xs)` that applies the ReLU activation `max(0, x)` to every number in the list and returns a new list.\n\n**Example:** `relu([-2, 0, 3.5])` returns `[0, 0, 3.5]`.",
+      "functionName": "relu",
+      "starter": "def relu(xs):\n    \"\"\"Apply max(0, x) to every value.\"\"\"\n    return xs\n",
+      "tests": [
+        {
+          "input": "([-2, 0, 3.5],)",
+          "output": "[0, 0, 3.5]",
+          "hidden": false
+        },
+        {
+          "input": "([1, 2, 3],)",
+          "output": "[1, 2, 3]",
+          "hidden": false
+        },
+        {
+          "input": "([],)",
+          "output": "[]",
+          "hidden": true
+        },
+        {
+          "input": "([-0.5, -10],)",
+          "output": "[0, 0]",
+          "hidden": true
+        },
+        {
+          "input": "([100, -100, 0.01],)",
+          "output": "[100, 0, 0.01]",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "A list comprehension can apply the rule to each value.",
+        "`max(0, x)` returns `0` for negatives and `x` otherwise."
+      ],
+      "solution": "def relu(xs):\n    \"\"\"Apply max(0, x) to every value.\"\"\"\n    return [max(0, x) for x in xs]\n"
+    },
+    {
+      "id": "dl-softmax",
+      "title": "Softmax probabilities",
+      "difficulty": "medium",
+      "statement": "Write `softmax(xs)` that converts a list of scores into probabilities: `exp(x_i) / sum(exp(x_j))`, rounded to 3 places. Subtract the largest score from every score first, which gives the same result but avoids overflow for big numbers. Return `[]` for an empty list.\n\n**Example:** `softmax([1, 2, 3])` returns `[0.09, 0.245, 0.665]`.",
+      "functionName": "softmax",
+      "starter": "import math\n\n\ndef softmax(xs):\n    \"\"\"Return softmax probabilities rounded to 3 places.\"\"\"\n    total = sum(xs)\n    return [x / total for x in xs]\n",
+      "tests": [
+        {
+          "input": "([1, 2, 3],)",
+          "output": "[0.09, 0.245, 0.665]",
+          "hidden": false
+        },
+        {
+          "input": "([0, 0],)",
+          "output": "[0.5, 0.5]",
+          "hidden": false
+        },
+        {
+          "input": "([],)",
+          "output": "[]",
+          "hidden": true
+        },
+        {
+          "input": "([10, 0],)",
+          "output": "[1.0, 0.0]",
+          "hidden": true
+        },
+        {
+          "input": "([1000, 999, 998],)",
+          "output": "[0.665, 0.245, 0.09]",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Compute `m = max(xs)` and `exps = [math.exp(x - m) for x in xs]`.",
+        "Divide each value in `exps` by `sum(exps)` and round to 3 places."
+      ],
+      "solution": "import math\n\n\ndef softmax(xs):\n    \"\"\"Return softmax probabilities rounded to 3 places.\"\"\"\n    if not xs:\n        return []\n    m = max(xs)                                   # stability: largest exponent is e^0 = 1\n    exps = [math.exp(x - m) for x in xs]\n    total = sum(exps)\n    return [round(e / total, 3) for e in exps]\n"
+    },
+    {
+      "id": "dl-perceptron",
+      "title": "Train a perceptron",
+      "difficulty": "hard",
+      "statement": "Write `perceptron(X, y, epochs, lr)` that trains a single neuron with a step activation:\n\n- start with all weights `0.0` and bias `0.0`\n- for each epoch, for each example `(x, target)` in order: predict `1` if `w · x + b > 0`, else `0`; compute `error = target - prediction`; then update `w_i += lr * error * x_i` and `b += lr * error`\n\nReturn `(weights rounded to 2 places as a list, bias rounded to 2 places)`.\n\n**Example:** learning the AND gate, `perceptron([[0, 0], [0, 1], [1, 0], [1, 1]], [0, 0, 0, 1], 10, 0.1)` returns `([0.2, 0.1], -0.2)`.",
+      "functionName": "perceptron",
+      "starter": "def perceptron(X, y, epochs, lr):\n    \"\"\"Train a step-activation neuron; return (weights, bias) rounded to 2 places.\"\"\"\n    return [0.0] * len(X[0]), 0.0\n",
+      "tests": [
+        {
+          "input": "([[0, 0], [0, 1], [1, 0], [1, 1]], [0, 0, 0, 1], 10, 0.1)",
+          "output": "([0.2, 0.1], -0.2)",
+          "hidden": false
+        },
+        {
+          "input": "([[0, 0], [0, 1], [1, 0], [1, 1]], [0, 1, 1, 1], 10, 0.1)",
+          "output": "([0.1, 0.1], 0.0)",
+          "hidden": false
+        },
+        {
+          "input": "([[0, 0], [0, 1], [1, 0], [1, 1]], [0, 0, 0, 1], 1, 0.1)",
+          "output": "([0.1, 0.1], 0.1)",
+          "hidden": true
+        },
+        {
+          "input": "([[2], [-1], [3], [-2]], [1, 0, 1, 0], 5, 0.5)",
+          "output": "([1.0], 0.5)",
+          "hidden": true
+        },
+        {
+          "input": "([[0, 0], [0, 1], [1, 0], [1, 1]], [0, 0, 0, 1], 0, 0.1)",
+          "output": "([0.0, 0.0], 0.0)",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "The weighted sum is `sum(w_i * x_i for w_i, x_i in zip(w, x)) + b`.",
+        "Update only by the error: when the prediction is right, `error` is 0 and nothing changes."
+      ],
+      "solution": "def perceptron(X, y, epochs, lr):\n    \"\"\"Train a step-activation neuron; return (weights, bias) rounded to 2 places.\"\"\"\n    w = [0.0] * len(X[0])\n    b = 0.0\n    for _ in range(epochs):\n        for x, target in zip(X, y):\n            z = sum(wi * xi for wi, xi in zip(w, x)) + b\n            prediction = 1 if z > 0 else 0               # step activation\n            error = target - prediction\n            w = [wi + lr * error * xi for wi, xi in zip(w, x)]\n            b += lr * error\n    return [round(wi, 2) for wi in w], round(b, 2)\n"
+    }
+  ],
+  "vedaHints": [
+    "Confused by activations? Ask me to compare ReLU, sigmoid and softmax with one example each.",
+    "Not sure what an epoch or batch is? Give me your dataset size and I'll help you count.",
+    "Loss not going down? Ask me about the learning rate and other things to check.",
+    "Choosing between Keras and PyTorch? Tell me your goal and I'll hint which fits."
+  ]
+}

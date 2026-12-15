@@ -4,9 +4,12 @@ Topic sources live in content-src/unit_N/<slug_with_underscores>.py and define T
 Also checks that no practice/interview question or coding id repeats across topics.
 """
 import importlib.util
+import os
 import re
 import sys
 from pathlib import Path
+
+os.environ.setdefault("MPLBACKEND", "Agg")   # plt.show() must never open a window during a build
 
 sys.path.insert(0, str(Path(__file__).parent))
 from _build import ROOT, ContentError, build  # noqa: E402

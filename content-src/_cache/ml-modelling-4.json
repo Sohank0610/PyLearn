@@ -1,0 +1,4 @@
+{
+ "hash": "e2d457bacda52202037caafc932f0a3a4d18298471f5c1748a9618b1c895d9e4",
+ "output": "XGBoost test accuracy: 0.933\npetal length (cm)    importance 0.524\npetal width (cm)     importance 0.049\nsepal width (cm)     importance 0.000\nsepal length (cm)    importance -0.007\n0.5244 ± 0.1037  petal length (cm)\n0.0489 ± 0.0333  petal width (cm)\n     0 ± 0.0000  sepal width (cm)\n-0.0067 ± 0.0204  sepal length (cm)"
+}

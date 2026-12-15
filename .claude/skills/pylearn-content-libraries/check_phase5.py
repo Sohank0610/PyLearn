@@ -14,9 +14,9 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]          # .claude/skills/<name>/ -> project root
-PATHS = ['content/unit-4/tkinter-intro.json', 'content/unit-4/tkinter-widgets.json', 'content/unit-5/statistical-analysis.json', 'content/unit-5/data-visualization.json', 'content/unit-5/ml-modelling.json', 'content/unit-5/deep-learning.json', 'content/unit-5/nlp.json', 'python-programs/run_all.py', 'python-programs/requirements-unit5.txt', 'python-programs/README.md']
+PATHS = ['content/unit-4/tkinter-intro.json', 'content/unit-4/tkinter-widgets.json', 'content/unit-5/statistical-analysis.json', 'content/unit-5/data-visualization.json', 'content/unit-5/ml-modelling.json', 'content/unit-5/deep-learning.json', 'content/unit-5/nlp.json', 'python-programs/run_all.py', 'python-programs/requirements-unit5.txt', 'python-programs/README.md', 'lib/config.ts', 'scripts/copy-programs.mjs', 'content-src/unit_5/nlp.py']
 GREPS = [('content/unit-5/deep-learning.json', '"runnable": false')]                                    # (file, text that must appear)
-COMMANDS = ['npm run validate:content', 'python python-programs/run_all.py', 'npm run build']
+COMMANDS = ['npm run validate:content', 'python python-programs/run_all.py', 'npm run build', 'npm run lint', 'npm run typecheck']
 NO_STATIC = ''                             # text that must NOT appear in .next/static
 LIVE_PAGES = ["/", "/learn", "/login"]
 

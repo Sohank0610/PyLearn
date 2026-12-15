@@ -1,0 +1,4 @@
+{
+ "hash": "f814aeb5111c98750c7643c48044f2660f5bf58643ea4c4c1e93be7c9a1ed020",
+ "output": "Vector size for 'python': (10,)\nMost similar to 'python': [('java', 0.97), ('languages', 0.68), ('learn', 0.67)]\nMost similar to 'cricket': [('football', 0.97), ('play', 0.87), ('popular', 0.77)]\nsimilarity(python, java): 0.97\nsimilarity(python, cricket): 0.36"
+}

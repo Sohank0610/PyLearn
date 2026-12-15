@@ -44,9 +44,10 @@ PHASES = [
          paths=[f"content/unit-{u}/{s}.json" for u, s in [
              (4, "tkinter-intro"), (4, "tkinter-widgets"), (5, "statistical-analysis"), (5, "data-visualization"),
              (5, "ml-modelling"), (5, "deep-learning"), (5, "nlp")]] +
-               ["python-programs/run_all.py", "python-programs/requirements-unit5.txt", "python-programs/README.md"],
+               ["python-programs/run_all.py", "python-programs/requirements-unit5.txt", "python-programs/README.md",
+                "lib/config.ts", "scripts/copy-programs.mjs", "content-src/unit_5/nlp.py"],
          greps=[("content/unit-5/deep-learning.json", "\"runnable\": false")],
-         cmds=["npm run validate:content", "python python-programs/run_all.py", "npm run build"]),
+         cmds=["npm run validate:content", "python python-programs/run_all.py", "npm run build", "npm run lint", "npm run typecheck"]),
     dict(n=6, name="pylearn-veda-tutor", file="06_veda_ai_tutor.md",
          desc="Build Veda, PyLearn's login-only AI tutor: streaming /api/veda (claude-sonnet-5-5 / claude-haiku-5-5), tutor system prompt, quick actions (explain, debug, hint, quiz, ELI10), floating Ask Veda button (Ctrl+K), demo mode without API key, rate limit. Use for 'Veda', 'AI assistant', 'AI tutor', 'phase 6'.",
          paths=["app/api/veda/route.ts", "lib/veda/prompts.ts", "lib/veda/demoReplies.ts",

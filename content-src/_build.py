@@ -194,21 +194,90 @@ def input(prompt=""):
 '''
 
 
+# Third-party import name -> pip package (Unit V programs check these before each example).
+PIP = {
+    "numpy": "numpy", "pandas": "pandas", "scipy": "scipy", "statsmodels": "statsmodels",
+    "matplotlib": "matplotlib", "seaborn": "seaborn", "plotly": "plotly", "sklearn": "scikit-learn",
+    "xgboost": "xgboost", "eli5": "eli5", "nltk": "nltk", "spacy": "spacy", "gensim": "gensim",
+    "tensorflow": "tensorflow", "keras": "tensorflow", "torch": "torch",
+}
+SLOW = {"tensorflow", "keras", "torch", "xgboost", "eli5", "spacy", "gensim"}
+CACHE = ROOT / "content-src" / "_cache"
+
+
+def third_party(code: str) -> list[str]:
+    mods = re.findall(r"^\s*(?:import|from)\s+([A-Za-z_]\w*)", code, re.M)
+    return sorted({m for m in mods if m in PIP})
+
+
+def has_multiline_string(code: str) -> bool:
+    import tokenize
+    try:
+        for tok in tokenize.generate_tokens(io.StringIO(code).readline):
+            if tok.type == tokenize.STRING and tok.start[0] != tok.end[0]:
+                return True
+    except tokenize.TokenError:
+        return True
+    return False
+
+
+def file_stem(t: dict, order: int) -> str:
+    return f"{order:02d}_{t['id'].replace('-', '_')}"
+
+
+GUARD = """import importlib.util
+import os
+
+PIP_NAMES = {pip!r}
+SLOW = set({slow!r})
+
+
+def have(*modules):
+    \"\"\"True if every module is installed; otherwise print how to get it and skip the example.\"\"\"
+    if os.environ.get("PYLEARN_FAST") == "1" and SLOW.intersection(modules):
+        print("SKIP: slow example (PYLEARN_FAST=1 is set)")
+        return False
+    missing = [m for m in modules if importlib.util.find_spec(m) is None]
+    if missing:
+        print("SKIP: install with pip install " + " ".join(sorted({{PIP_NAMES[m] for m in missing}})))
+        return False
+    return True
+
+"""
+
+
 def program_text(t: dict, order: int, sub_points: list[str]) -> str:
-    fname = f"{order:02d}_{t['id'].replace('-', '_')}.py"
+    fname = file_stem(t, order) + ".py"
+    unit = t["unit"]
+    how = f"python {fname}"
+    if unit == 4:
+        how += "   (opens a desktop window for each example; close it to see the next)"
+    if unit == 5:
+        how += "   (examples whose libraries are missing print SKIP; set PYLEARN_FAST=1 to skip the slow ones)"
     head = (
-        f'"""\nPyLearn - Unit {["", "I", "II", "III", "IV", "V"][t["unit"]]}: {UNIT_NAMES[t["unit"]]}\n'
+        f'"""\nPyLearn - Unit {["", "I", "II", "III", "IV", "V"][unit]}: {UNIT_NAMES[unit]}\n'
         f"Topic {order}: {t['title']}\nSub-points: {', '.join(sub_points)}\n"
-        f"How to run: python {fname}\n"
-        f"These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/{t['unit']}/{t['id']}).\n"
-        f'"""\n'
+        f"How to run: {how}\n"
+        f"These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/{unit}/{t['id']}).\n"
     )
+    if unit == 5:
+        head += "Install the libraries with: pip install -r ../requirements-unit5.txt\n"
+    head += '"""\n'
     parts = [head]
+    if unit == 5:
+        used = sorted({m for ex in t["examples"] for m in third_party(ex["code"])})
+        parts.append(GUARD.format(pip={m: PIP[m] for m in used}, slow=sorted(SLOW.intersection(used))))
     for i, ex in enumerate(t["examples"], 1):
         parts.append(f"\n# Example {i}: {ex['title']}\nprint(\"--- Example {i}: {ex['title']} ---\")\n")
         if ex.get("stdin"):
             parts.append(FAKE_INPUT.format(values=ex["stdin"]))
-        parts.append(ex["code"].strip("\n") + "\n")
+        code = ex["code"].strip("\n")
+        mods = third_party(code) if unit == 5 else []
+        if mods:
+            parts.append(f"if have({', '.join(repr(m) for m in mods)}):\n")
+            parts.append("\n".join(("    " + line) if line.strip() else "" for line in code.split("\n")) + "\n")
+        else:
+            parts.append(code + "\n")
         if ex.get("stdin"):
             parts.append("del input  # back to the real input()\n")
     return "".join(parts)
@@ -223,21 +292,151 @@ def expected_program_output(t: dict) -> str:
     return norm("\n".join(chunks))
 
 
+def notebook(t: dict, order: int) -> dict:
+    """A Colab notebook with the topic's examples (Unit V 'Open in Colab' links)."""
+    def md(text):
+        return {"cell_type": "markdown", "metadata": {}, "source": text}
+
+    def code(text):
+        return {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": text}
+
+    used = sorted({m for ex in t["examples"] for m in third_party(ex["code"])})
+    cells = [md(f"# PyLearn - {t['title']}\n\nUnit V examples from pylearn.vercel.app/learn/5/{t['id']}. Run each cell with Shift+Enter.")]
+    extra = [PIP[m] for m in used if m in ("gensim", "eli5")]
+    setup = []
+    if extra:
+        setup.append(f"!pip install -q {' '.join(sorted(set(extra)))}")
+    if "spacy" in used:
+        setup.append("!python -m spacy download en_core_web_sm -q")
+    if setup:
+        cells.append(code("\n".join(setup)))
+    for i, ex in enumerate(t["examples"], 1):
+        cells.append(md(f"## Example {i}: {ex['title']}\n\n{ex['explain']}"))
+        cells.append(code(ex["code"]))
+    return {
+        "nbformat": 4, "nbformat_minor": 5,
+        "metadata": {"kernelspec": {"name": "python3", "display_name": "Python 3"}, "language_info": {"name": "python"}},
+        "cells": cells,
+    }
+
+
+def split_sections(output: str) -> dict[int, str]:
+    sections, current, buf = {}, None, []
+    for line in norm(output).split("\n"):
+        m = re.match(r"^--- Example (\d+): .* ---$", line)
+        if m:
+            if current is not None:
+                sections[current] = norm("\n".join(buf))
+            current, buf = int(m.group(1)), []
+        else:
+            buf.append(line)
+    if current is not None:
+        sections[current] = norm("\n".join(buf))
+    return sections
+
+
+# ---------------------------------------------------------------- images
+
+def compress_png(src: Path, dest: Path, max_kb: int = 80):
+    from PIL import Image
+    img = Image.open(src).convert("RGB")
+    if img.width != 800:
+        img = img.resize((800, round(img.height * 800 / img.width)), Image.LANCZOS)
+    for colors in (128, 96, 64, 48, 32):
+        q = img.quantize(colors=colors, method=Image.Quantize.FASTOCTREE)
+        q.save(dest, optimize=True)
+        if dest.stat().st_size <= max_kb * 1024:
+            return
+    raise ContentError(f"{dest.name} is still over {max_kb} KB")
+
+
+def run_local(code: str, stdin, image_dest: Path | None) -> str:
+    """Run a non-browser example here (Unit V env), capturing a matplotlib/plotly figure if asked."""
+    import warnings
+    warnings.filterwarnings("ignore")
+    figs = []
+    restore = None
+    try:
+        import plotly.basedatatypes as bd
+        orig = bd.BaseFigure.show
+        bd.BaseFigure.show = lambda self, *a, **k: figs.append(self)
+        restore = (bd, orig)
+    except ImportError:
+        pass
+    try:
+        output = run(code, stdin)
+        if image_dest is not None:
+            tmp = image_dest.with_suffix(".raw.png")
+            if figs:
+                figs[-1].write_image(str(tmp), width=800, height=480, scale=1)
+            else:
+                import matplotlib.pyplot as plt
+                if not plt.get_fignums():
+                    raise ContentError("image requested but the code drew no figure")
+                fig = plt.figure(plt.get_fignums()[-1])
+                fig.savefig(tmp, dpi=800 / fig.get_figwidth(), bbox_inches=None)
+            compress_png(tmp, image_dest)
+            tmp.unlink()
+        return output
+    finally:
+        try:
+            import matplotlib.pyplot as plt
+            plt.close("all")
+        except ImportError:
+            pass
+        if restore:
+            restore[0].BaseFigure.show = restore[1]
+
+
 # ---------------------------------------------------------------- build
 
 def build(t: dict, *, order: int, sub_points: list[str], write: bool = True) -> dict:
     problems: list[str] = []
     warnings: list[str] = []
     slug = t["id"]
+    unit = t["unit"]
+    stem = file_stem(t, order)
+    CACHE.mkdir(exist_ok=True)
 
-    for ex in t["examples"]:
+    for n, ex in enumerate(t["examples"], 1):
         ex.setdefault("runnable", True)
-        if ex["runnable"]:
-            try:
+        local = ex.pop("_local", False)
+        want_image = ex.pop("_image", False)
+        gui_output = ex.pop("_output", None)
+        if unit == 5 and has_multiline_string(ex["code"]):
+            problems.append(f"example '{ex['title']}' has a multi-line string (breaks the indented .py guard); use \\n escapes")
+        image_dest = ROOT / "public" / "plots" / f"unit-{unit}" / f"{slug}-{n}.png" if want_image else None
+        try:
+            if ex["runnable"]:
                 ex["expectedOutput"] = run(ex["code"], ex.get("stdin"))
-            except Exception as e:  # noqa: BLE001
-                problems.append(f"example '{ex['title']}' raised {type(e).__name__}: {e}")
-                ex["expectedOutput"] = ""
+                if image_dest:
+                    image_dest.parent.mkdir(parents=True, exist_ok=True)
+                    run_local(ex["code"], ex.get("stdin"), image_dest)
+            elif local:
+                key = __import__("hashlib").sha256((ex["code"] + repr(ex.get("stdin")) + repr(want_image)).encode()).hexdigest()
+                cache_file = CACHE / f"{slug}-{n}.json"
+                cached = json.loads(cache_file.read_text(encoding="utf-8")) if cache_file.exists() else {}
+                if cached.get("hash") == key and (not image_dest or image_dest.exists()):
+                    ex["expectedOutput"] = cached["output"]
+                else:
+                    print(f"  running {slug} example {n} locally ...", flush=True)
+                    if image_dest:
+                        image_dest.parent.mkdir(parents=True, exist_ok=True)
+                    ex["expectedOutput"] = run_local(ex["code"], ex.get("stdin"), image_dest)
+                    cache_file.write_text(json.dumps({"hash": key, "output": ex["expectedOutput"]}, ensure_ascii=False, indent=1), encoding="utf-8")
+                if unit == 5 and not ex.get("colab"):
+                    ex["colab"] = f"python-programs/unit-5/{stem}.ipynb"
+            else:
+                if gui_output is None:
+                    raise ContentError("non-runnable example needs local=True or output=...")
+                ex["expectedOutput"] = gui_output
+            if image_dest:
+                ex["image"] = f"/plots/unit-{unit}/{image_dest.name}"
+        except Exception as e:  # noqa: BLE001
+            problems.append(f"example '{ex['title']}' raised {type(e).__name__}: {e}")
+            ex.setdefault("expectedOutput", "")
+        if unit == 4 and not ex.get("preview"):
+            problems.append(f"Unit IV example '{ex['title']}' needs a window preview")
     for p in t["practice"]:
         if p["type"] == "output":
             try:
@@ -274,18 +473,29 @@ def build(t: dict, *, order: int, sub_points: list[str], write: bool = True) -> 
         raise ContentError(f"{slug}:\n  - " + "\n  - ".join(problems))
 
     if write:
-        out = ROOT / "content" / f"unit-{t['unit']}" / f"{slug}.json"
+        out = ROOT / "content" / f"unit-{unit}" / f"{slug}.json"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(ordered, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-        prog = ROOT / "python-programs" / f"unit-{t['unit']}" / f"{order:02d}_{slug.replace('-', '_')}.py"
-        prog.write_text(program_text(ordered, order, sub_points), encoding="utf-8")
-        proc = subprocess.run([sys.executable, prog.name], cwd=prog.parent, capture_output=True, text=True,
-                              encoding="utf-8", errors="replace", timeout=60)
-        if proc.returncode != 0:
-            raise ContentError(f"{slug}: {prog.name} failed: {proc.stderr.strip().splitlines()[-1:]}")
-        if norm(proc.stdout) != expected_program_output(ordered):
-            raise ContentError(f"{slug}: {prog.name} output differs from the website examples")
+        prog = ROOT / "python-programs" / f"unit-{unit}" / f"{stem}.py"
+        text = program_text(ordered, order, sub_points)
+        prog.write_text(text, encoding="utf-8")
+        compile(text, str(prog), "exec")
+        if unit == 5:
+            (prog.parent / f"{stem}.ipynb").write_text(json.dumps(notebook(ordered, order), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        if unit != 4:   # Unit IV opens windows; it is compiled, not run
+            env = dict(__import__("os").environ, MPLBACKEND="Agg", PYLEARN_FAST="1", PYTHONIOENCODING="utf-8")
+            proc = subprocess.run([sys.executable, prog.name], cwd=prog.parent, capture_output=True, text=True,
+                                  encoding="utf-8", errors="replace", timeout=300, env=env)
+            if proc.returncode != 0:
+                raise ContentError(f"{slug}: {prog.name} failed: {proc.stderr.strip().splitlines()[-1:]}")
+            if unit == 5:
+                got = split_sections(proc.stdout)
+                for n, ex in enumerate(ordered["examples"], 1):
+                    if ex["runnable"] and got.get(n) != norm(ex["expectedOutput"]):
+                        raise ContentError(f"{slug}: {prog.name} example {n} output differs from the website")
+            elif norm(proc.stdout) != expected_program_output(ordered):
+                raise ContentError(f"{slug}: {prog.name} output differs from the website examples")
 
     for w in warnings:
         print(f"  warn {slug}: {w}")

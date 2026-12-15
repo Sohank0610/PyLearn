@@ -1,0 +1,476 @@
+{
+  "id": "tkinter-intro",
+  "unit": 4,
+  "title": "GUI introduction and Tkinter programming",
+  "hours": 4,
+  "subPoints": [
+    "Event-driven programming",
+    "Tk() and mainloop()",
+    "pack, grid, place"
+  ],
+  "theory": {
+    "intro": "A **GUI** (graphical user interface) lets people use a program with windows, buttons and text boxes instead of typing commands. Python ships with **Tkinter**, a GUI toolkit that works on Windows, macOS and Linux with nothing extra to install. In this topic you'll open your first window, learn how event-driven programs work, and arrange widgets with `pack`, `grid` and `place`.",
+    "sections": [
+      {
+        "heading": "What is a GUI and event-driven programming?",
+        "body": "The programs you've written so far run **top to bottom** and finish. A GUI program is different: it shows a window and then **waits** for the user. Nothing happens until an **event** occurs: a button click, a key press, the mouse moving or the window being closed.\n\nFor each event you care about, you write a **callback** function, and Tkinter calls it when that event happens. This style is called **event-driven programming**. The waiting is done by the **event loop**, `mainloop()`, which runs until the window is closed.\n\nEveryday apps such as calculators, billing software at a shop counter and railway ticket kiosks all work this way: draw the screen, wait for input, react, wait again.",
+        "code": "# sequential program        # event-driven program\nread input                  build the window\ncompute                     register callbacks\nprint result                mainloop()  -> wait for events\n(end)                       callback runs when a button is clicked",
+        "diagram": "flowchart TD\n    A[Create window and widgets] --> B[Start mainloop]\n    B --> C{Event happened?}\n    C -- Button click --> D[Run the callback]\n    D --> C\n    C -- Window closed --> E[Program ends]"
+      },
+      {
+        "heading": "Your first window: Tk(), title, geometry, mainloop",
+        "body": "Every Tkinter program follows the same skeleton:\n\n1. `import tkinter as tk`\n2. `root = tk.Tk()` creates the **main window** (often called the root).\n3. `root.title(\"...\")` sets the text in the title bar.\n4. `root.geometry(\"400x300\")` sets the size as width x height in pixels. Add `+x+y` to position it on the screen: `\"400x300+100+50\"`.\n5. Create widgets and place them in the window.\n6. `root.mainloop()` starts the event loop. Code after this line runs only after the window is closed.\n\nForgetting `mainloop()` is the most common beginner mistake: the window flashes and disappears (or never appears), because the program reaches its end immediately.",
+        "code": "import tkinter as tk\n\nroot = tk.Tk()\nroot.title(\"My First Window\")\nroot.geometry(\"400x300\")\nroot.mainloop()"
+      },
+      {
+        "heading": "Widgets and the widget -> geometry manager flow",
+        "body": "A **widget** is any element on screen: `Label` (text), `Button`, `Entry` (single-line input), `Frame` (a container), `Text`, `Checkbutton`, `Listbox` and more.\n\nShowing a widget always takes **two steps**:\n\n1. **Create** it, passing its parent window first: `label = tk.Label(root, text=\"Hello\")`.\n2. **Place** it with a geometry manager: `label.pack()`.\n\nA widget that is created but never placed is **invisible**. Options such as `text`, `font`, `fg` (text colour), `bg` (background), `width` and `padx` control how a widget looks, and you can change them later with `widget.config(text=\"New\")`.\n\nCallbacks connect widgets to your code: `tk.Button(root, text=\"Go\", command=on_click)` calls `on_click()` when clicked. Pass the function's **name**, without parentheses.",
+        "code": "label = tk.Label(root, text=\"Namaste!\", font=(\"Arial\", 16), fg=\"navy\")\nlabel.pack()                      # step 2: place it\n\ndef on_click():\n    label.config(text=\"Clicked!\")\n\ntk.Button(root, text=\"Click me\", command=on_click).pack()"
+      },
+      {
+        "heading": "pack vs grid vs place",
+        "body": "Tkinter has three **geometry managers** that decide where widgets go:\n\n| Manager | How it works | Best for |\n|---|---|---|\n| `pack()` | stacks widgets top to bottom (or side by side with `side=\"left\"`) | simple vertical or horizontal layouts |\n| `grid()` | puts widgets in rows and columns: `grid(row=0, column=1)` | forms, calculators, tables |\n| `place()` | exact pixel position: `place(x=20, y=40)` | rare cases such as overlays |\n\nUseful options: `padx`/`pady` add space, `sticky=\"w\"` aligns a grid cell to the left, and `columnspan=2` lets a widget span two columns.\n\n**Never mix `pack` and `grid` in the same container**; Tkinter can freeze trying to satisfy both. Use separate `Frame`s if parts of the window need different managers.",
+        "code": "tk.Label(root, text=\"Name\").grid(row=0, column=0, sticky=\"w\")\ntk.Entry(root).grid(row=0, column=1)\ntk.Button(root, text=\"Save\").grid(row=1, column=0, columnspan=2)"
+      }
+    ],
+    "keyPoints": [
+      "A GUI program builds a window, then waits for events in `mainloop()`.",
+      "Event-driven programming: callbacks run when events (clicks, keys) happen.",
+      "`tk.Tk()` creates the main window; `title()` and `geometry(\"WxH\")` configure it.",
+      "Showing a widget takes two steps: create it with a parent, then place it.",
+      "`command=func` (no parentheses) connects a button to a callback.",
+      "`pack` stacks, `grid` uses rows and columns, `place` uses exact positions.",
+      "Never mix `pack` and `grid` in the same container."
+    ],
+    "commonMistakes": [
+      "Forgetting `root.mainloop()`, so the window closes immediately or never appears.",
+      "Creating a widget but never calling `pack()`, `grid()` or `place()`, so it stays invisible.",
+      "Writing `command=on_click()`, which calls the function once at start-up instead of on click.",
+      "Mixing `pack` and `grid` inside the same window or frame.",
+      "Naming your file `tkinter.py`, which hides the real module."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Your first window",
+      "code": "import tkinter as tk\n\nroot = tk.Tk()                      # the main window\nroot.title(\"PyLearn - First Window\")\nroot.geometry(\"360x200\")            # width x height\n\nwelcome = tk.Label(root, text=\"Namaste, Tkinter!\", font=(\"Arial\", 18))\nwelcome.pack(pady=30)               # create, then place\n\ntk.Label(root, text=\"Close this window to end the program.\").pack()\n\nroot.mainloop()                     # wait for events until closed",
+      "explain": "`tk.Tk()` creates the window, `title()` and `geometry()` set its title bar and size, and each `Label` is created and then placed with `pack()`. `mainloop()` keeps the window open and responsive until you close it.",
+      "runnable": false,
+      "preview": {
+        "title": "PyLearn - First Window",
+        "width": 360,
+        "height": 200,
+        "widgets": [
+          {
+            "type": "label",
+            "text": "Namaste, Tkinter!",
+            "row": 0,
+            "col": 0
+          },
+          {
+            "type": "label",
+            "text": "Close this window to end the program.",
+            "row": 1,
+            "col": 0
+          }
+        ]
+      },
+      "expectedOutput": "Opens a 360 x 200 window titled \"PyLearn - First Window\" showing \"Namaste, Tkinter!\" in large text with a smaller hint below it. The program ends when you close the window."
+    },
+    {
+      "title": "Events: a click counter",
+      "code": "import tkinter as tk\n\nroot = tk.Tk()\nroot.title(\"Click Counter\")\nroot.geometry(\"300x180\")\n\ncount = 0\nlabel = tk.Label(root, text=\"Clicks: 0\", font=(\"Arial\", 16))\nlabel.pack(pady=20)\n\ndef on_click():                     # the callback\n    global count\n    count += 1\n    label.config(text=f\"Clicks: {count}\")\n\ntk.Button(root, text=\"Click me\", command=on_click).pack()\nroot.mainloop()",
+      "explain": "`command=on_click` registers the callback without calling it. Each click makes Tkinter run `on_click()`, which updates the counter and changes the label's text with `config()`. The program never loops itself; `mainloop()` waits and dispatches the events.",
+      "runnable": false,
+      "preview": {
+        "title": "Click Counter",
+        "width": 300,
+        "height": 180,
+        "widgets": [
+          {
+            "type": "label",
+            "text": "Clicks: 0",
+            "row": 0,
+            "col": 0
+          },
+          {
+            "type": "button",
+            "text": "Click me",
+            "row": 1,
+            "col": 0
+          }
+        ]
+      },
+      "expectedOutput": "Opens a \"Click Counter\" window with the text \"Clicks: 0\" and a \"Click me\" button. Each click increases the number shown: Clicks: 1, Clicks: 2, ..."
+    },
+    {
+      "title": "pack: stacking widgets",
+      "code": "import tkinter as tk\n\nroot = tk.Tk()\nroot.title(\"pack() demo\")\nroot.geometry(\"320x220\")\n\ntk.Label(root, text=\"Top\", bg=\"lightblue\", width=20).pack(pady=5)\ntk.Label(root, text=\"Middle\", bg=\"lightgreen\", width=20).pack(pady=5)\n\nbottom = tk.Frame(root)\nbottom.pack(pady=10)\ntk.Button(bottom, text=\"Left\").pack(side=\"left\", padx=5)\ntk.Button(bottom, text=\"Right\").pack(side=\"left\", padx=5)\n\nroot.mainloop()",
+      "explain": "By default `pack()` stacks widgets from top to bottom in the order they're packed. The two buttons live in their own `Frame` and use `side=\"left\"`, so they sit next to each other. `pady` and `padx` add breathing space around widgets.",
+      "runnable": false,
+      "preview": {
+        "title": "pack() demo",
+        "width": 320,
+        "height": 220,
+        "widgets": [
+          {
+            "type": "label",
+            "text": "Top",
+            "row": 0,
+            "col": 0,
+            "colspan": 2
+          },
+          {
+            "type": "label",
+            "text": "Middle",
+            "row": 1,
+            "col": 0,
+            "colspan": 2
+          },
+          {
+            "type": "button",
+            "text": "Left",
+            "row": 2,
+            "col": 0
+          },
+          {
+            "type": "button",
+            "text": "Right",
+            "row": 2,
+            "col": 1
+          }
+        ]
+      },
+      "expectedOutput": "Opens a \"pack() demo\" window with a blue \"Top\" label, a green \"Middle\" label below it, and a row with \"Left\" and \"Right\" buttons side by side at the bottom."
+    },
+    {
+      "title": "grid: a registration form layout",
+      "code": "import tkinter as tk\n\nroot = tk.Tk()\nroot.title(\"Student Registration\")\nroot.geometry(\"340x170\")\n\nfields = [\"Name\", \"Roll No\", \"Course\"]\nfor row, field in enumerate(fields):\n    tk.Label(root, text=field).grid(row=row, column=0, sticky=\"w\", padx=10, pady=5)\n    tk.Entry(root, width=25).grid(row=row, column=1, pady=5)\n\ntk.Button(root, text=\"Register\").grid(row=3, column=0, columnspan=2, pady=10)\n\nroot.mainloop()",
+      "explain": "`grid()` places widgets in rows and columns, which is perfect for forms. A loop creates one row per field: a label in column 0 (aligned left with `sticky=\"w\"`) and an entry box in column 1. The button spans both columns with `columnspan=2`.",
+      "runnable": false,
+      "preview": {
+        "title": "Student Registration",
+        "width": 340,
+        "height": 170,
+        "widgets": [
+          {
+            "type": "label",
+            "text": "Name",
+            "row": 0,
+            "col": 0
+          },
+          {
+            "type": "entry",
+            "text": "",
+            "row": 0,
+            "col": 1
+          },
+          {
+            "type": "label",
+            "text": "Roll No",
+            "row": 1,
+            "col": 0
+          },
+          {
+            "type": "entry",
+            "text": "",
+            "row": 1,
+            "col": 1
+          },
+          {
+            "type": "label",
+            "text": "Course",
+            "row": 2,
+            "col": 0
+          },
+          {
+            "type": "entry",
+            "text": "",
+            "row": 2,
+            "col": 1
+          },
+          {
+            "type": "button",
+            "text": "Register",
+            "row": 3,
+            "col": 0,
+            "colspan": 2
+          }
+        ]
+      },
+      "expectedOutput": "Opens a \"Student Registration\" window with three labelled input boxes (Name, Roll No, Course) in a neat two-column grid, and a \"Register\" button centred below them."
+    }
+  ],
+  "practice": [
+    {
+      "type": "mcq",
+      "q": "What does `root.mainloop()` do?",
+      "options": [
+        "Starts the event loop that keeps the window open and handles events",
+        "Creates the main window",
+        "Closes the window",
+        "Draws all widgets once and exits"
+      ],
+      "answer": "Starts the event loop that keeps the window open and handles events",
+      "explain": "`mainloop()` waits for events such as clicks and dispatches them to callbacks until the window is closed."
+    },
+    {
+      "type": "mcq",
+      "q": "Which geometry manager places widgets in rows and columns?",
+      "options": [
+        "grid()",
+        "pack()",
+        "place()",
+        "frame()"
+      ],
+      "answer": "grid()",
+      "explain": "`grid(row=..., column=...)` arranges widgets in a table-like layout, ideal for forms and calculators."
+    },
+    {
+      "type": "mcq",
+      "q": "Why is `command=save()` wrong for a Button?",
+      "options": [
+        "It calls save() immediately and passes its result, not the function",
+        "Buttons can't have commands",
+        "It should be command='save'",
+        "save must be a class"
+      ],
+      "answer": "It calls save() immediately and passes its result, not the function",
+      "explain": "The parentheses run the function while the window is being built. Pass the function itself: `command=save`."
+    },
+    {
+      "type": "mcq",
+      "q": "You created `tk.Label(root, text=\"Hi\")` but nothing appears. What is missing?",
+      "options": [
+        "A geometry manager call such as .pack()",
+        "root.title()",
+        "A font",
+        "import os"
+      ],
+      "answer": "A geometry manager call such as .pack()",
+      "explain": "Widgets are invisible until they are placed with `pack()`, `grid()` or `place()`."
+    },
+    {
+      "type": "output",
+      "q": "Tkinter calls callbacks for you. This plain-Python version imitates three button clicks. What is printed?",
+      "code": "clicks = []\ndef on_click(name):\n    clicks.append(name)\nfor button in [\"Save\", \"Save\", \"Exit\"]:\n    on_click(button)\nprint(len(clicks), clicks[-1])",
+      "explain": "Each simulated event calls the callback once, so there are 3 recorded clicks and the last one was `Exit`.",
+      "answer": "3 Exit"
+    },
+    {
+      "type": "output",
+      "q": "A geometry string has the form `WIDTHxHEIGHT+X+Y`. What does this print?",
+      "code": "geometry = \"400x300+120+80\"\nsize, x, y = geometry.split(\"+\")\nwidth, height = size.split(\"x\")\nprint(int(width) * int(height), int(x) + int(y))",
+      "explain": "The window is 400 x 300 = 120000 pixels in area, positioned at x=120, y=80, so x + y is 200.",
+      "answer": "120000 200"
+    },
+    {
+      "type": "output",
+      "q": "This builds the (row, column) positions a 2-column grid form would use. What is printed?",
+      "code": "fields = [\"Name\", \"Roll\", \"City\"]\ncells = [(i, 0) for i in range(len(fields))] + [(i, 1) for i in range(len(fields))]\nprint(cells[:2], cells[-1])",
+      "explain": "Labels go in column 0 on rows 0-2 and entries in column 1, so the list starts with (0, 0), (1, 0) and ends with (2, 1).",
+      "answer": "[(0, 0), (1, 0)] (2, 1)"
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the method that sets the window size to 400 by 300 pixels.",
+      "code": "import tkinter as tk\nroot = tk.Tk()\nroot.____(\"400x300\")\nroot.mainloop()",
+      "answer": "geometry",
+      "explain": "`geometry(\"WIDTHxHEIGHT\")` sets the size of the window in pixels."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the method that places the label using the simplest stacking manager.",
+      "code": "import tkinter as tk\nroot = tk.Tk()\ntk.Label(root, text=\"Hello\").____()\nroot.mainloop()",
+      "answer": "pack",
+      "explain": "`pack()` stacks widgets one below another, which is the quickest way to make a widget visible."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the option that connects the button to the function `greet`.",
+      "code": "import tkinter as tk\nroot = tk.Tk()\ndef greet():\n    print(\"Namaste!\")\ntk.Button(root, text=\"Greet\", ____=greet).pack()\nroot.mainloop()",
+      "answer": "command",
+      "explain": "The `command` option takes a function (without parentheses) that Tkinter calls when the button is clicked."
+    }
+  ],
+  "interview": [
+    {
+      "level": "basic",
+      "q": "What is Tkinter?",
+      "a": "**Tkinter** is Python's standard GUI library. It's a wrapper around the **Tk** toolkit, comes bundled with Python on Windows and macOS (on Linux it may need `sudo apt install python3-tk`), and works on all major platforms. It provides windows, widgets (labels, buttons, entries, frames, menus, canvases) and geometry managers.\n\nIt's ideal for small desktop tools, college projects and prototypes. For complex, modern-looking apps, developers often use PyQt/PySide, Kivy or a web front end.\n\n💡 Interview tip: mention `ttk` (themed widgets) for a more native look; it shows you know beyond the basics."
+    },
+    {
+      "level": "basic",
+      "q": "What is event-driven programming?",
+      "a": "In **event-driven programming**, the flow of the program is decided by **events** (clicks, key presses, timers, network messages) rather than a fixed top-to-bottom sequence. The program sets up **handlers (callbacks)** and then runs an **event loop** that waits for events and calls the matching handler.\n\nIn Tkinter, `mainloop()` is the event loop and `command=` or `bind()` register handlers. GUIs, web servers and games all use this model.\n\n💡 Interview tip: contrast it with sequential programs in one sentence; it makes the concept crisp."
+    },
+    {
+      "level": "basic",
+      "q": "What is the role of `mainloop()`?",
+      "a": "`mainloop()` starts Tkinter's **event loop**. It keeps the window on screen, redraws it when needed, listens for user events and calls the registered callbacks. It **blocks**: code written after it runs only after the window is closed.\n\nWithout it, the script reaches its end and the window disappears immediately. Long-running work inside a callback freezes the loop, so the window stops responding.\n\n💡 Interview tip: mentioning that blocking callbacks freeze the UI shows practical experience."
+    },
+    {
+      "level": "basic",
+      "q": "What are the three geometry managers in Tkinter?",
+      "a": "- **pack**: stacks widgets vertically or horizontally (`side=\"left\"`), with padding and fill options. Quick for simple layouts.\n- **grid**: places widgets in a table of rows and columns (`row`, `column`, `sticky`, `columnspan`). Best for forms.\n- **place**: absolute positioning with `x`, `y` (or relative `relx`, `rely`). Rarely needed and hard to keep responsive.\n\nDon't mix `pack` and `grid` in the same container; use frames to combine them.\n\n💡 Interview tip: say *why* not to mix them (they fight over sizing and can hang the app); it's a common follow-up."
+    },
+    {
+      "level": "intermediate",
+      "q": "How do you pass arguments to a button's callback?",
+      "a": "`command` takes a function with no arguments, so wrap the call in a **lambda** (or use `functools.partial`):\n\n```python\ndef add_digit(d):\n    display.insert(\"end\", d)\n\nfor d in \"123\":\n    tk.Button(root, text=d, command=lambda d=d: add_digit(d)).pack()\n```\n\nThe default argument `d=d` captures the **current** value in each loop iteration. Without it, every button would use the last value of `d` (late binding).\n\n💡 Interview tip: explaining the `d=d` late-binding trick is what separates good answers from average ones."
+    },
+    {
+      "level": "intermediate",
+      "q": "What is the difference between `command=` and `bind()`?",
+      "a": "- `command=` is a widget option for its **main action** (a button click, a checkbutton toggle). The callback takes no arguments.\n- `widget.bind(\"<Event>\", handler)` attaches a handler to **any event**: keys (`\"<Return>\"`), mouse (`\"<Button-1>\"`, `\"<Enter>\"`), focus and more. The handler receives an **event object** with details such as `event.x` and `event.keysym`.\n\n```python\nentry.bind(\"<Return>\", lambda event: submit())\n```\n\n💡 Interview tip: the \"press Enter to submit\" example with `bind` is practical and memorable."
+    },
+    {
+      "level": "intermediate",
+      "q": "Why does a Tkinter window freeze during a long task, and how do you fix it?",
+      "a": "Callbacks run **on the same thread** as the event loop. While a callback is busy (downloading a file, a long calculation), `mainloop()` can't process redraws or clicks, so the window shows \"Not responding\".\n\nFixes:\n- split work into small steps scheduled with `root.after(ms, func)`\n- run the heavy work in a **background thread** and send results back to the GUI thread (via `after` or a `queue`), because Tkinter widgets must only be touched from the main thread.\n\n💡 Interview tip: stating \"only the main thread may update widgets\" shows real GUI experience."
+    },
+    {
+      "level": "intermediate",
+      "q": "What is `root.after()` used for?",
+      "a": "`root.after(ms, func, *args)` schedules `func` to run once after `ms` milliseconds, **without blocking** the event loop. Calling it again inside `func` creates a repeating timer:\n\n```python\ndef tick():\n    clock.config(text=time.strftime(\"%H:%M:%S\"))\n    root.after(1000, tick)\ntick()\n```\n\nIt's used for clocks, animations, polling and auto-closing windows. `after_cancel(id)` stops a scheduled call. Never use `time.sleep()` in a GUI; it freezes the window.\n\n💡 Interview tip: contrast `after` with `sleep`; that comparison is exactly what interviewers check."
+    },
+    {
+      "level": "advanced",
+      "q": "How would you structure a larger Tkinter application?",
+      "a": "- Put the app in a **class** (often subclassing `tk.Tk` or `tk.Frame`), so widgets and state live on `self` instead of globals.\n- Separate **logic** from the **UI**: pure functions (validation, calculations) in their own module, so they can be unit-tested without a window.\n- Use **frames per screen** and switch between them with `tkraise()`.\n- Use `ttk` widgets and styles for a consistent look, and `tk.StringVar`/`IntVar` to bind values to widgets.\n\nThis is a simple form of the MVC (model-view-controller) idea.\n\n💡 Interview tip: emphasise \"logic in testable functions\"; it's the same principle as this topic's coding questions."
+    },
+    {
+      "level": "advanced",
+      "q": "What are Tkinter variable classes like StringVar?",
+      "a": "`tk.StringVar`, `IntVar`, `DoubleVar` and `BooleanVar` hold a value that widgets can **bind** to with `textvariable=` or `variable=`. When the variable changes, every bound widget updates automatically, and vice versa:\n\n```python\nname = tk.StringVar(value=\"Asha\")\ntk.Entry(root, textvariable=name).pack()\ntk.Label(root, textvariable=name).pack()   # mirrors the entry\nname.trace_add(\"write\", lambda *a: print(name.get()))\n```\n\n`trace_add` runs a callback whenever the value changes, which is useful for live validation.\n\n💡 Interview tip: mention `trace_add` for live validation; it shows you've built real forms."
+    }
+  ],
+  "coding": [
+    {
+      "id": "tk-geometry-string",
+      "title": "Build a geometry string",
+      "difficulty": "easy",
+      "statement": "`root.geometry()` takes a string like `\"400x300+100+50\"` (width x height + x + y). Write `geometry_string(width, height, x, y)` that builds it. This is the value your code would pass to `root.geometry(...)`.\n\n**Example:** `geometry_string(400, 300, 100, 50)` returns `\"400x300+100+50\"`.",
+      "functionName": "geometry_string",
+      "starter": "def geometry_string(width, height, x, y):\n    \"\"\"Return the Tkinter geometry string 'WxH+X+Y'.\"\"\"\n    return f\"{width}x{height}\"\n",
+      "tests": [
+        {
+          "input": "(400, 300, 100, 50)",
+          "output": "'400x300+100+50'",
+          "hidden": false
+        },
+        {
+          "input": "(800, 600, 0, 0)",
+          "output": "'800x600+0+0'",
+          "hidden": false
+        },
+        {
+          "input": "(1, 1, 0, 0)",
+          "output": "'1x1+0+0'",
+          "hidden": true
+        },
+        {
+          "input": "(1920, 1080, 10, 20)",
+          "output": "'1920x1080+10+20'",
+          "hidden": true
+        },
+        {
+          "input": "(360, 200, 999, 1)",
+          "output": "'360x200+999+1'",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "An f-string can join all four numbers: `f\"{width}x{height}+...\"`.",
+        "The order is width, height, x, y with `x`, `+`, `+` in between."
+      ],
+      "solution": "def geometry_string(width, height, x, y):\n    \"\"\"Return the Tkinter geometry string 'WxH+X+Y'.\"\"\"\n    return f\"{width}x{height}+{x}+{y}\"\n"
+    },
+    {
+      "id": "tk-center-window",
+      "title": "Centre a window on the screen",
+      "difficulty": "medium",
+      "statement": "To open a window in the middle of the screen, you need its top-left position. Write `center_geometry(screen_w, screen_h, win_w, win_h)` that returns the geometry string `\"WxH+X+Y\"` with `X = (screen_w - win_w) // 2` and `Y = (screen_h - win_h) // 2`. If the window is bigger than the screen, use 0 for that coordinate.\n\nIn a real app you'd call it as `root.geometry(center_geometry(root.winfo_screenwidth(), root.winfo_screenheight(), 400, 300))`.\n\n**Example:** `center_geometry(1920, 1080, 400, 300)` returns `\"400x300+760+390\"`.",
+      "functionName": "center_geometry",
+      "starter": "def center_geometry(screen_w, screen_h, win_w, win_h):\n    \"\"\"Return 'WxH+X+Y' that centres the window on the screen.\"\"\"\n    return f\"{win_w}x{win_h}+0+0\"\n",
+      "tests": [
+        {
+          "input": "(1920, 1080, 400, 300)",
+          "output": "'400x300+760+390'",
+          "hidden": false
+        },
+        {
+          "input": "(1366, 768, 360, 200)",
+          "output": "'360x200+503+284'",
+          "hidden": false
+        },
+        {
+          "input": "(800, 600, 800, 600)",
+          "output": "'800x600+0+0'",
+          "hidden": true
+        },
+        {
+          "input": "(800, 600, 1000, 300)",
+          "output": "'1000x300+0+150'",
+          "hidden": true
+        },
+        {
+          "input": "(1280, 720, 1, 1)",
+          "output": "'1x1+639+359'",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Compute `x = (screen_w - win_w) // 2` and the same for `y`.",
+        "Use `max(0, ...)` so an oversized window starts at 0."
+      ],
+      "solution": "def center_geometry(screen_w, screen_h, win_w, win_h):\n    \"\"\"Return 'WxH+X+Y' that centres the window on the screen.\"\"\"\n    x = max(0, (screen_w - win_w) // 2)    # never off-screen to the left\n    y = max(0, (screen_h - win_h) // 2)\n    return f\"{win_w}x{win_h}+{x}+{y}\"\n"
+    },
+    {
+      "id": "tk-grid-positions",
+      "title": "Plan a grid layout",
+      "difficulty": "hard",
+      "statement": "A button panel places widgets with `grid()`, filling each row left to right before moving to the next. Write `grid_positions(names, columns)` that returns a list of `(name, row, column)` tuples for the given widget names. If `columns` is less than 1, return an empty list.\n\nThis is the plan a calculator keypad loop would use: `tk.Button(...).grid(row=row, column=col)`.\n\n**Example:** `grid_positions([\"7\", \"8\", \"9\", \"/\"], 3)` returns `[(\"7\", 0, 0), (\"8\", 0, 1), (\"9\", 0, 2), (\"/\", 1, 0)]`.",
+      "functionName": "grid_positions",
+      "starter": "def grid_positions(names, columns):\n    \"\"\"Return (name, row, column) for each widget, filling rows left to right.\"\"\"\n    return [(name, 0, 0) for name in names]\n",
+      "tests": [
+        {
+          "input": "(['7', '8', '9', '/'], 3)",
+          "output": "[('7', 0, 0), ('8', 0, 1), ('9', 0, 2), ('/', 1, 0)]",
+          "hidden": false
+        },
+        {
+          "input": "(['OK', 'Cancel'], 2)",
+          "output": "[('OK', 0, 0), ('Cancel', 0, 1)]",
+          "hidden": false
+        },
+        {
+          "input": "([], 4)",
+          "output": "[]",
+          "hidden": true
+        },
+        {
+          "input": "(['a', 'b', 'c'], 1)",
+          "output": "[('a', 0, 0), ('b', 1, 0), ('c', 2, 0)]",
+          "hidden": true
+        },
+        {
+          "input": "(['x', 'y'], 0)",
+          "output": "[]",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "With `enumerate`, the index `i` gives `row = i // columns` and `col = i % columns`.",
+        "Guard against `columns < 1` first to avoid dividing by zero."
+      ],
+      "solution": "def grid_positions(names, columns):\n    \"\"\"Return (name, row, column) for each widget, filling rows left to right.\"\"\"\n    if columns < 1:\n        return []\n    # divmod gives (row, column) for each position i\n    return [(name, *divmod(i, columns)) for i, name in enumerate(names)]\n"
+    }
+  ],
+  "vedaHints": [
+    "Window disappears instantly? Ask me what your program is missing at the end.",
+    "Widget not showing? I'll hint at the second step every widget needs.",
+    "Button runs its function at start-up? Ask me about `command=func` vs `command=func()`.",
+    "Not sure whether to use pack or grid? Describe your layout and I'll suggest one."
+  ]
+}

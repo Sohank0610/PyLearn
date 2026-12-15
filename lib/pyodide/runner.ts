@@ -14,7 +14,8 @@ export type { RunResult, RunStatus, TestResult, TestSpec, PyError } from "./prot
 
 export type RunOptions = {
   stdin?: string[];
-  /** counted from the moment the code starts running (runtime and package downloads are not counted) */
+  /** counted from the moment the code starts running (runtime and package downloads are not counted);
+   *  raised to 30 s for code that imports matplotlib, pandas, scipy, scikit-learn, statsmodels or nltk */
   timeoutMs?: number;
   packages?: string[];
   /** Playground only: keep variables between runs */
@@ -88,8 +89,13 @@ export function prefetchPython() {
   getWorker().postMessage({ type: "init" } satisfies WorkerRequest);
 }
 
+/** Importing big scientific libraries (first matplotlib import builds a font cache) takes seconds by itself. */
+const HEAVY_IMPORT = /^\s*(?:import|from)\s+(matplotlib|sklearn|scipy|statsmodels|pandas|seaborn|nltk)\b/m;
+
 function send(code: string, opts: RunOptions, tests?: { functionName: string; specs: TestSpec[] }): Promise<RunResult> {
-  const { stdin = [], timeoutMs = 8000, packages = [], keepGlobals = false } = opts;
+  const { stdin = [], packages = [], keepGlobals = false } = opts;
+  const base = opts.timeoutMs ?? 8000;
+  const timeoutMs = HEAVY_IMPORT.test(code) ? Math.max(base, 30000) : base;
   const task = () =>
     new Promise<RunResult>((resolve) => {
       const id = nextId++;

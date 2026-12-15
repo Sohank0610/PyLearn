@@ -1,0 +1,361 @@
+{
+  "id": "ml-modelling",
+  "unit": 5,
+  "title": "Data modelling and machine learning",
+  "hours": 1.5,
+  "subPoints": [
+    "Scikit-learn",
+    "XGBoost",
+    "ELI5"
+  ],
+  "theory": {
+    "intro": "**Machine learning (ML)** lets a program learn patterns from examples instead of following hand-written rules: predict a flat's price from its size, or a flower's species from its petal measurements. **scikit-learn** is the standard Python ML library and it runs in your browser here. You'll follow the full workflow, compare three models, measure them properly, and see how **XGBoost** and **ELI5** fit in.",
+    "sections": [
+      {
+        "heading": "The ML workflow",
+        "body": "Almost every ML project follows the same steps:\n\n1. **Collect and clean data**: rows are examples, columns are **features** (`X`), and the answer you want to predict is the **target** (`y`).\n2. **Split** into a training set and a test set.\n3. **Choose a model** and **train** it: `model.fit(X_train, y_train)`.\n4. **Predict** on unseen data: `model.predict(X_test)`.\n5. **Evaluate** with a suitable metric: accuracy, precision, recall or error.\n6. **Improve** by trying other models, tuning settings or engineering better features, then deploy.\n\n**Regression** predicts a number (price, marks). **Classification** predicts a category (pass/fail, spam/not spam, flower species). scikit-learn gives every model the same `fit`/`predict` interface, so swapping models is a one-line change.",
+        "code": "from sklearn.model_selection import train_test_split\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\nmodel.fit(X_train, y_train)\npredictions = model.predict(X_test)",
+        "diagram": "flowchart LR\n    A[Data: X features, y target] --> B[Train/test split]\n    B --> C[fit on training set]\n    C --> D[predict on test set]\n    D --> E[Evaluate: accuracy, error]\n    E --> F{Good enough?}\n    F -- No --> C\n    F -- Yes --> G[Deploy]"
+      },
+      {
+        "heading": "Train/test split and overfitting",
+        "body": "A model must be judged on data it has **never seen**. If you test on the training data, a model can simply memorise the answers and look perfect while failing on new data. That is **overfitting**.\n\n`train_test_split(X, y, test_size=0.25, random_state=42)` holds back 25% of rows for testing. `random_state` makes the split repeatable, and `stratify=y` keeps the class proportions the same in both parts.\n\nSigns and fixes:\n\n- **Overfitting**: high training score, much lower test score. Use a simpler model, more data or regularisation, or limit tree depth.\n- **Underfitting**: low scores on both. Use a more flexible model or better features.\n\nThis balance is the **bias-variance trade-off**. **Cross-validation** (`cross_val_score`) repeats the split several times for a more reliable estimate.",
+        "code": "from sklearn.tree import DecisionTreeClassifier\ndeep = DecisionTreeClassifier(random_state=0).fit(X_train, y_train)\nprint(deep.score(X_train, y_train), deep.score(X_test, y_test))  # 1.0 vs lower = overfit"
+      },
+      {
+        "heading": "Three classic models",
+        "body": "- **LinearRegression** fits a straight line (or plane) to predict a number: `price = a + b1 × size + b2 × rooms`. Its coefficients show how much each feature moves the prediction.\n- **LogisticRegression** is, despite its name, a **classifier**. It estimates the probability of each class (`predict_proba`) and picks the most likely one. It's fast and interpretable, and a strong baseline.\n- **DecisionTreeClassifier** learns a flowchart of yes/no questions (\"petal length < 2.45 cm?\"). Easy to explain, but deep trees overfit; `max_depth` limits them.\n\nThe **iris** dataset (150 flowers, 4 measurements, 3 species) is built into scikit-learn (`load_iris()`), which makes it ideal for practice. Many models also benefit from **feature scaling** (`StandardScaler`), so that features measured in large units don't dominate.",
+        "code": "from sklearn.linear_model import LinearRegression, LogisticRegression\nfrom sklearn.tree import DecisionTreeClassifier\nfor model in [LogisticRegression(max_iter=500), DecisionTreeClassifier(max_depth=3)]:\n    model.fit(X_train, y_train)\n    print(type(model).__name__, model.score(X_test, y_test))"
+      },
+      {
+        "heading": "Evaluating classifiers: accuracy and the confusion matrix",
+        "body": "**Accuracy** = correct predictions ÷ all predictions. It's misleading when classes are imbalanced: a model that always says \"not fraud\" is 99% accurate if only 1% of transactions are fraud, yet it catches none.\n\nThe **confusion matrix** shows, for each true class, how the predictions were distributed. For a yes/no problem it holds four counts: true positives, false positives, false negatives and true negatives. From those:\n\n- **Precision** = TP ÷ (TP + FP): of the items flagged as positive, how many really were. It matters when false alarms are costly (spam filters).\n- **Recall** = TP ÷ (TP + FN): of the real positives, how many were caught. It matters when misses are costly (disease screening).\n- **F1** is the harmonic mean of precision and recall.\n\n`classification_report` prints them all per class.",
+        "code": "from sklearn.metrics import accuracy_score, confusion_matrix, classification_report\naccuracy_score(y_test, predictions)\nconfusion_matrix(y_test, predictions)\nprint(classification_report(y_test, predictions))"
+      },
+      {
+        "heading": "XGBoost and ELI5",
+        "body": "**XGBoost** (\"extreme gradient boosting\") builds hundreds of small decision trees **one after another**, each one correcting the errors of the trees before it. It's a favourite in Kaggle competitions and industry for tabular data (credit scoring, churn prediction), and its `XGBClassifier` follows the familiar `fit`/`predict` interface.\n\nPowerful models can feel like black boxes. **ELI5** (\"Explain Like I'm 5\") explains them: **permutation importance** shuffles one feature at a time and measures how much the score drops. A big drop means the model relies on that feature heavily. scikit-learn has the same idea built in as `sklearn.inspection.permutation_importance`.\n\nNeither XGBoost nor ELI5 runs in the browser, so PyLearn shows their real output from running the code locally, with a Colab notebook to try them yourself.",
+        "code": "from xgboost import XGBClassifier\nmodel = XGBClassifier(n_estimators=100, max_depth=3, learning_rate=0.1)\nmodel.fit(X_train, y_train)\n\nimport eli5\nfrom eli5.sklearn import PermutationImportance\nperm = PermutationImportance(model, random_state=1).fit(X_test, y_test)"
+      }
+    ],
+    "keyPoints": [
+      "ML learns patterns from examples: features `X` predict a target `y`.",
+      "Regression predicts numbers; classification predicts categories.",
+      "Always evaluate on a held-out test set (`train_test_split`) to detect overfitting.",
+      "Every scikit-learn model uses `fit(X, y)`, then `predict(X)` and `score(X, y)`.",
+      "Accuracy can mislead on imbalanced data; check the confusion matrix, precision and recall.",
+      "XGBoost chains many small trees, each fixing the last one's errors.",
+      "Permutation importance (ELI5) shows which features a model relies on."
+    ],
+    "commonMistakes": [
+      "Evaluating on the training data, which hides overfitting.",
+      "Using accuracy alone on an imbalanced dataset.",
+      "Scaling or transforming using the whole dataset before splitting, which leaks test information into training.",
+      "Treating LogisticRegression as a regression model; it's a classifier.",
+      "Forgetting `random_state`, so results change every run and can't be reproduced."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Linear regression: predicting flat prices",
+      "code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\n\n# size in square feet, number of bedrooms -> price in Rs lakh\nX = np.array([[650, 1], [800, 2], [950, 2], [1100, 2], [1200, 3], [1500, 3], [1800, 4]])\ny = np.array([45, 58, 66, 74, 85, 102, 125])\n\nmodel = LinearRegression()\nmodel.fit(X, y)\n\nprint(\"Rs lakh per extra sq ft:\", round(float(model.coef_[0]), 4))\nprint(\"Rs lakh per extra bedroom:\", round(float(model.coef_[1]), 2))\nprint(\"Intercept:\", round(float(model.intercept_), 2))\nnew_flat = np.array([[1000, 2]])\nprint(\"Predicted price of a 1000 sq ft, 2 BHK flat:\", round(float(model.predict(new_flat)[0]), 1), \"lakh\")\nprint(\"R-squared on training data:\", round(model.score(X, y), 4))",
+      "explain": "Each row of `X` is one flat (size and bedrooms) and `y` holds the prices. `fit` finds the coefficients of the best-fitting plane, which say how much each feature adds to the price. `predict` then estimates the price of a new flat. With only 7 rows we score on the training data here; real projects always use a separate test set.",
+      "runnable": true,
+      "expectedOutput": "Rs lakh per extra sq ft: 0.0562\nRs lakh per extra bedroom: 5.12\nIntercept: 2.6\nPredicted price of a 1000 sq ft, 2 BHK flat: 69.1 lakh\nR-squared on training data: 0.9996"
+    },
+    {
+      "title": "Classifying iris flowers: three models compared",
+      "code": "from sklearn.datasets import load_iris\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\niris = load_iris()\nX_train, X_test, y_train, y_test = train_test_split(\n    iris.data, iris.target, test_size=0.3, random_state=42, stratify=iris.target)\nprint(\"Training rows:\", len(X_train), \"| Test rows:\", len(X_test))\n\nmodels = {\n    \"Logistic regression\": LogisticRegression(max_iter=500),\n    \"Decision tree (depth 2)\": DecisionTreeClassifier(max_depth=2, random_state=0),\n    \"Decision tree (no limit)\": DecisionTreeClassifier(random_state=0),\n}\nfor name, model in models.items():\n    model.fit(X_train, y_train)\n    train_acc = model.score(X_train, y_train)\n    test_acc = model.score(X_test, y_test)\n    print(f\"{name:<26} train {train_acc:.3f}  test {test_acc:.3f}\")",
+      "explain": "The iris data is split 70/30 with `stratify` so every species appears in both parts. Each model is trained on the same rows and scored on the unseen test rows. The unlimited tree is perfect on its training data and, on this easy dataset, also scores best on the test set, while the depth-2 tree is a little too simple. With only 45 test flowers, a difference of 0.022 is just one flower, so cross-validation would be the fairer comparison.",
+      "runnable": true,
+      "expectedOutput": "Training rows: 105 | Test rows: 45\nLogistic regression        train 0.971  test 0.933\nDecision tree (depth 2)    train 0.971  test 0.889\nDecision tree (no limit)   train 1.000  test 0.978"
+    },
+    {
+      "title": "Accuracy and the confusion matrix",
+      "code": "from sklearn.datasets import load_iris\nfrom sklearn.metrics import accuracy_score, classification_report, confusion_matrix\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\niris = load_iris()\nX_train, X_test, y_train, y_test = train_test_split(\n    iris.data, iris.target, test_size=0.3, random_state=7, stratify=iris.target)\nmodel = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X_train, y_train)\npred = model.predict(X_test)\n\nprint(\"Accuracy:\", round(accuracy_score(y_test, pred), 3))\nprint(\"Confusion matrix (rows = true, columns = predicted):\")\nprint(confusion_matrix(y_test, pred))\nprint(classification_report(y_test, pred, target_names=iris.target_names, digits=2))",
+      "explain": "The confusion matrix has one row per true species and one column per predicted species, so the diagonal holds the correct predictions and anything off it is a mistake. Setosa is always identified correctly; the few errors are between versicolor and virginica, which have similar measurements. The report adds precision, recall and F1 for each species.",
+      "runnable": true,
+      "expectedOutput": "Accuracy: 0.889\nConfusion matrix (rows = true, columns = predicted):\n[[15  0  0]\n [ 0 14  1]\n [ 0  4 11]]\n              precision    recall  f1-score   support\n\n      setosa       1.00      1.00      1.00        15\n  versicolor       0.78      0.93      0.85        15\n   virginica       0.92      0.73      0.81        15\n\n    accuracy                           0.89        45\n   macro avg       0.90      0.89      0.89        45\nweighted avg       0.90      0.89      0.89        45"
+    },
+    {
+      "title": "XGBoost and ELI5 permutation importance",
+      "code": "import eli5\nfrom eli5.sklearn import PermutationImportance\nfrom sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nfrom xgboost import XGBClassifier\n\niris = load_iris()\nX_train, X_test, y_train, y_test = train_test_split(\n    iris.data, iris.target, test_size=0.3, random_state=42, stratify=iris.target)\n\nmodel = XGBClassifier(n_estimators=100, max_depth=3, learning_rate=0.1, random_state=0)\nmodel.fit(X_train, y_train)\nprint(\"XGBoost test accuracy:\", round(model.score(X_test, y_test), 3))\n\nperm = PermutationImportance(model, random_state=1, n_iter=10).fit(X_test, y_test)\nranked = sorted(zip(iris.feature_names, perm.feature_importances_), key=lambda p: -p[1])\nfor name, score in ranked:\n    print(f\"{name:<20} importance {score:.3f}\")\nprint(eli5.format_as_text(eli5.explain_weights(perm, feature_names=iris.feature_names), show=[\"feature_importances\"]))",
+      "explain": "`XGBClassifier` trains 100 small trees in sequence and reaches high accuracy. `PermutationImportance` shuffles each feature 10 times on the test set and records how much the accuracy drops: the petal measurements matter far more than the sepal ones. XGBoost and ELI5 can't run in the browser, so this is the real output from running it locally; open the Colab notebook to try it yourself.",
+      "runnable": false,
+      "expectedOutput": "XGBoost test accuracy: 0.933\npetal length (cm)    importance 0.524\npetal width (cm)     importance 0.049\nsepal width (cm)     importance 0.000\nsepal length (cm)    importance -0.007\n0.5244 ± 0.1037  petal length (cm)\n0.0489 ± 0.0333  petal width (cm)\n     0 ± 0.0000  sepal width (cm)\n-0.0067 ± 0.0204  sepal length (cm)",
+      "colab": "python-programs/unit-5/25_ml_modelling.ipynb"
+    }
+  ],
+  "practice": [
+    {
+      "type": "mcq",
+      "q": "Why do we keep a separate test set?",
+      "options": [
+        "To measure how well the model works on data it hasn't seen",
+        "To make training faster",
+        "Because scikit-learn requires two datasets",
+        "To increase the training accuracy"
+      ],
+      "answer": "To measure how well the model works on data it hasn't seen",
+      "explain": "Scoring on training data rewards memorisation; a held-out test set shows how the model will perform on new data."
+    },
+    {
+      "type": "mcq",
+      "q": "A model scores 99% on training data but 70% on test data. What is the most likely problem?",
+      "options": [
+        "Overfitting",
+        "Underfitting",
+        "Too little training data in the test set",
+        "The data was scaled"
+      ],
+      "answer": "Overfitting",
+      "explain": "A large gap between training and test scores means the model memorised the training set instead of learning general patterns."
+    },
+    {
+      "type": "mcq",
+      "q": "Which model is a classifier despite its name?",
+      "options": [
+        "LogisticRegression",
+        "LinearRegression",
+        "Ridge",
+        "Lasso"
+      ],
+      "answer": "LogisticRegression",
+      "explain": "Logistic regression predicts class probabilities and picks a class; the other three predict continuous numbers."
+    },
+    {
+      "type": "mcq",
+      "q": "For cancer screening, missing a real case is very costly. Which metric matters most?",
+      "options": [
+        "Recall",
+        "Precision",
+        "Accuracy",
+        "R-squared"
+      ],
+      "answer": "Recall",
+      "explain": "Recall measures how many actual positives were caught. High recall means few missed cases (false negatives)."
+    },
+    {
+      "type": "output",
+      "q": "What is printed?",
+      "code": "y_true = [1, 0, 1, 1, 0, 1]\ny_pred = [1, 0, 0, 1, 1, 1]\ncorrect = sum(t == p for t, p in zip(y_true, y_pred))\nprint(correct, round(correct / len(y_true), 2))",
+      "explain": "Four of the six predictions match the true labels (positions 1, 2, 4 and 6), so the accuracy is 4/6 = 0.67.",
+      "answer": "4 0.67"
+    },
+    {
+      "type": "output",
+      "q": "Count the confusion-matrix cells for class 1 (positive). What is printed?",
+      "code": "y_true = [1, 0, 1, 1, 0, 0]\ny_pred = [1, 1, 0, 1, 0, 0]\ntp = sum(t == 1 and p == 1 for t, p in zip(y_true, y_pred))\nfp = sum(t == 0 and p == 1 for t, p in zip(y_true, y_pred))\nfn = sum(t == 1 and p == 0 for t, p in zip(y_true, y_pred))\nprint(tp, fp, fn)",
+      "explain": "Two positives were correctly found (TP = 2), one negative was wrongly flagged (FP = 1) and one positive was missed (FN = 1).",
+      "answer": "2 1 1"
+    },
+    {
+      "type": "output",
+      "q": "What does this print?",
+      "code": "from sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit([[1], [2], [3], [4]], [3, 5, 7, 9])\nprint(round(float(model.coef_[0]), 2), round(float(model.intercept_), 2), round(float(model.predict([[10]])[0]), 1))",
+      "explain": "The points lie exactly on y = 2x + 1, so the slope is 2.0, the intercept 1.0 and the prediction for x = 10 is 21.0.",
+      "answer": "2.0 1.0 21.0"
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the method that trains a scikit-learn model.",
+      "code": "from sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(random_state=0)\nmodel.____([[0], [1], [2], [3]], [0, 0, 1, 1])\nprint(model.predict([[2.5]]))",
+      "answer": "fit",
+      "explain": "`fit(X, y)` learns from the training data; afterwards `predict` can label new rows."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the function that splits the data into training and test sets.",
+      "code": "from sklearn.model_selection import ____\nX_train, X_test, y_train, y_test = train_test_split(list(range(10)), list(range(10)), test_size=0.2, random_state=1)\nprint(len(X_train), len(X_test))",
+      "answer": "train_test_split",
+      "explain": "`train_test_split` shuffles and splits the rows; with `test_size=0.2`, 8 rows train the model and 2 test it."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the function that compares predictions with the true labels.",
+      "code": "from sklearn.metrics import ____\nprint(accuracy_score([1, 0, 1, 1], [1, 0, 0, 1]))",
+      "answer": "accuracy_score",
+      "explain": "`accuracy_score(y_true, y_pred)` returns the fraction of correct predictions, here 3 out of 4 = 0.75."
+    }
+  ],
+  "interview": [
+    {
+      "level": "basic",
+      "q": "What is the difference between supervised and unsupervised learning?",
+      "a": "- **Supervised learning** trains on **labelled** examples (features plus the correct answer). Examples: predicting house prices (regression) and spam detection (classification).\n- **Unsupervised learning** finds structure in **unlabelled** data. Examples: customer segmentation with clustering (KMeans) and dimensionality reduction (PCA).\n\nThere's also **reinforcement learning**, where an agent learns by trial and error from rewards (games, robotics).\n\n💡 Interview tip: give one business example of each; interviewers look for practical understanding."
+    },
+    {
+      "level": "basic",
+      "q": "What is overfitting and how do you prevent it?",
+      "a": "**Overfitting** is when a model learns the training data too closely, including its noise, so it performs well on training data but poorly on new data. Prevention:\n\n- use more training data\n- choose simpler models or limit complexity (`max_depth`, fewer features)\n- apply **regularisation** (L1/L2 penalties, dropout in neural networks)\n- use **cross-validation** to detect it early\n- stop training early (for iterative models)\n\n💡 Interview tip: mention comparing training and validation scores; that's how you *detect* overfitting."
+    },
+    {
+      "level": "basic",
+      "q": "Why do we split data into training and test sets?",
+      "a": "The goal of ML is to perform well on **new, unseen data**. Evaluating on the same data used for training rewards memorisation and hides overfitting. A held-out **test set** simulates future data and gives an honest estimate.\n\nOften a third **validation set** (or cross-validation) is used for tuning, so the test set stays untouched until the final evaluation. Typical splits are 70/30 or 80/20, with `stratify` for classification.\n\n💡 Interview tip: distinguishing validation from test sets shows you understand tuning without leakage."
+    },
+    {
+      "level": "basic",
+      "q": "What is a confusion matrix?",
+      "a": "A table comparing **actual** classes (rows) with **predicted** classes (columns). For binary classification:\n\n|  | Predicted + | Predicted - |\n|---|---|---|\n| **Actual +** | TP | FN |\n| **Actual -** | FP | TN |\n\nFrom it you compute accuracy, precision, recall and F1. The off-diagonal cells show exactly which kinds of mistakes the model makes.\n\n💡 Interview tip: drawing the 2×2 table quickly and labelling FP/FN correctly is often the whole test."
+    },
+    {
+      "level": "intermediate",
+      "q": "Explain precision vs recall with an example.",
+      "a": "- **Precision** = TP / (TP + FP): of everything flagged positive, how much was really positive?\n- **Recall** = TP / (TP + FN): of all real positives, how many did we catch?\n\nIn a **spam filter**, high precision matters: you don't want real emails in spam. In **disease screening**, high recall matters: missing a sick patient is worse than a false alarm. There's usually a trade-off controlled by the decision threshold; **F1** balances both.\n\n💡 Interview tip: always tie the metric choice to the cost of each kind of mistake."
+    },
+    {
+      "level": "intermediate",
+      "q": "What is the bias-variance trade-off?",
+      "a": "A model's error comes from:\n\n- **Bias**: error from overly simple assumptions, which causes **underfitting** (a straight line for curved data).\n- **Variance**: sensitivity to the particular training data, which causes **overfitting** (a very deep tree).\n\nMaking a model more complex lowers bias but raises variance, and vice versa. The goal is the sweet spot with the lowest **total** error on new data, found with validation curves and cross-validation.\n\n💡 Interview tip: give one model for each extreme (linear vs deep tree); it makes the abstract idea concrete."
+    },
+    {
+      "level": "intermediate",
+      "q": "Why do we scale features, and which models need it?",
+      "a": "Features on very different scales (salary in lakhs vs age in years) can dominate distance- and gradient-based models. **Scaling** puts them on comparable ranges:\n\n- **StandardScaler**: mean 0, standard deviation 1\n- **MinMaxScaler**: range 0 to 1\n\nModels that need it: KNN, SVM, logistic and linear regression with regularisation, neural networks, PCA and KMeans. **Tree-based models** (decision trees, random forests, XGBoost) don't, because they split on thresholds.\n\nFit the scaler on the **training set only**, then transform both sets.\n\n💡 Interview tip: \"fit on train only\" (to avoid data leakage) is the detail that impresses."
+    },
+    {
+      "level": "intermediate",
+      "q": "What is cross-validation?",
+      "a": "**k-fold cross-validation** splits the data into k parts (folds). The model is trained k times, each time holding out a different fold for testing, and the k scores are averaged:\n\n```python\nfrom sklearn.model_selection import cross_val_score\nscores = cross_val_score(model, X, y, cv=5)\nprint(scores.mean(), scores.std())\n```\n\nIt gives a more reliable estimate than a single split, uses all the data for both training and testing, and is used for hyperparameter tuning (`GridSearchCV`).\n\n💡 Interview tip: mention `StratifiedKFold` for imbalanced classes; it shows depth."
+    },
+    {
+      "level": "advanced",
+      "q": "How does gradient boosting (XGBoost) differ from a random forest?",
+      "a": "- **Random forest** (bagging): trains many deep trees **independently** on random samples of rows and features, then averages their votes. It mainly **reduces variance** and is robust with little tuning.\n- **Gradient boosting** (XGBoost, LightGBM): trains shallow trees **sequentially**, each fitting the errors (gradients) of the current ensemble. It mainly **reduces bias** and often reaches higher accuracy, but needs careful tuning (learning rate, depth, number of trees) to avoid overfitting.\n\nXGBoost adds regularisation, handling of missing values and fast parallel tree building.\n\n💡 Interview tip: \"bagging reduces variance, boosting reduces bias\" is the crisp summary to give."
+    },
+    {
+      "level": "advanced",
+      "q": "How do you explain a black-box model's predictions?",
+      "a": "- **Global** explanations (the whole model): permutation importance (ELI5, `sklearn.inspection`), tree feature importances and partial dependence plots.\n- **Local** explanations (one prediction): **SHAP** values (game-theory-based contributions of each feature) and **LIME** (fits a simple surrogate model around one example).\n\nExplanations help debug models, catch data leakage, build user trust and meet regulations, for example explaining why a loan application was rejected.\n\n💡 Interview tip: naming both SHAP and LIME, and the global/local split, signals senior-level awareness."
+    }
+  ],
+  "coding": [
+    {
+      "id": "ml-accuracy",
+      "title": "Accuracy from predictions",
+      "difficulty": "easy",
+      "statement": "Write `accuracy(y_true, y_pred)` that returns the fraction of positions where the prediction equals the true label, rounded to 3 places. For empty lists return `0.0`.\n\n**Example:** `accuracy([1, 0, 1, 1], [1, 0, 0, 1])` returns `0.75`.",
+      "functionName": "accuracy",
+      "starter": "def accuracy(y_true, y_pred):\n    \"\"\"Return the fraction of correct predictions (3 decimal places).\"\"\"\n    return 0.0\n",
+      "tests": [
+        {
+          "input": "([1, 0, 1, 1], [1, 0, 0, 1])",
+          "output": "0.75",
+          "hidden": false
+        },
+        {
+          "input": "(['cat', 'dog', 'cat'], ['cat', 'cat', 'cat'])",
+          "output": "0.667",
+          "hidden": false
+        },
+        {
+          "input": "([], [])",
+          "output": "0.0",
+          "hidden": true
+        },
+        {
+          "input": "([2, 2], [2, 2])",
+          "output": "1.0",
+          "hidden": true
+        },
+        {
+          "input": "([0, 1, 2, 0, 1, 2], [1, 2, 0, 1, 2, 0])",
+          "output": "0.0",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "`zip(y_true, y_pred)` pairs each true label with its prediction.",
+        "`sum(t == p for t, p in ...)` counts the correct ones; divide by the length."
+      ],
+      "solution": "def accuracy(y_true, y_pred):\n    \"\"\"Return the fraction of correct predictions (3 decimal places).\"\"\"\n    if not y_true:\n        return 0.0\n    correct = sum(t == p for t, p in zip(y_true, y_pred))\n    return round(correct / len(y_true), 3)\n"
+    },
+    {
+      "id": "ml-confusion-counts",
+      "title": "Confusion counts, precision and recall",
+      "difficulty": "medium",
+      "statement": "Write `confusion_counts(y_true, y_pred, positive=1)` that returns a dictionary with `tp`, `fp`, `fn`, `tn`, plus `precision` and `recall` rounded to 3 places. If a denominator is 0, that metric is `0.0`.\n\n**Example:** `confusion_counts([1, 0, 1, 1, 0], [1, 1, 0, 1, 0])` returns `{\"tp\": 2, \"fp\": 1, \"fn\": 1, \"tn\": 1, \"precision\": 0.667, \"recall\": 0.667}`.",
+      "functionName": "confusion_counts",
+      "starter": "def confusion_counts(y_true, y_pred, positive=1):\n    \"\"\"Return tp, fp, fn, tn, precision and recall for the positive class.\"\"\"\n    return {\"tp\": 0, \"fp\": 0, \"fn\": 0, \"tn\": 0, \"precision\": 0.0, \"recall\": 0.0}\n",
+      "tests": [
+        {
+          "input": "([1, 0, 1, 1, 0], [1, 1, 0, 1, 0])",
+          "output": "{'tp': 2, 'fp': 1, 'fn': 1, 'tn': 1, 'precision': 0.667, 'recall': 0.667}",
+          "hidden": false
+        },
+        {
+          "input": "(['spam', 'ham', 'spam'], ['spam', 'spam', 'spam'], 'spam')",
+          "output": "{'tp': 2, 'fp': 1, 'fn': 0, 'tn': 0, 'precision': 0.667, 'recall': 1.0}",
+          "hidden": false
+        },
+        {
+          "input": "([0, 0], [0, 0])",
+          "output": "{'tp': 0, 'fp': 0, 'fn': 0, 'tn': 2, 'precision': 0.0, 'recall': 0.0}",
+          "hidden": true
+        },
+        {
+          "input": "([1, 1, 1], [0, 0, 1])",
+          "output": "{'tp': 1, 'fp': 0, 'fn': 2, 'tn': 0, 'precision': 1.0, 'recall': 0.333}",
+          "hidden": true
+        },
+        {
+          "input": "([], [])",
+          "output": "{'tp': 0, 'fp': 0, 'fn': 0, 'tn': 0, 'precision': 0.0, 'recall': 0.0}",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Loop over `zip(y_true, y_pred)` and test `t == positive` and `p == positive` to choose which counter to increase.",
+        "precision = tp / (tp + fp) and recall = tp / (tp + fn), each guarded against a zero denominator."
+      ],
+      "solution": "def confusion_counts(y_true, y_pred, positive=1):\n    \"\"\"Return tp, fp, fn, tn, precision and recall for the positive class.\"\"\"\n    tp = fp = fn = tn = 0\n    for t, p in zip(y_true, y_pred):\n        if p == positive:\n            if t == positive:\n                tp += 1\n            else:\n                fp += 1          # flagged but not really positive\n        elif t == positive:\n            fn += 1              # a real positive we missed\n        else:\n            tn += 1\n    precision = round(tp / (tp + fp), 3) if tp + fp else 0.0\n    recall = round(tp / (tp + fn), 3) if tp + fn else 0.0\n    return {\"tp\": tp, \"fp\": fp, \"fn\": fn, \"tn\": tn, \"precision\": precision, \"recall\": recall}\n"
+    },
+    {
+      "id": "ml-knn-predict",
+      "title": "k-nearest neighbours from scratch",
+      "difficulty": "hard",
+      "statement": "Write `knn_predict(train_X, train_y, point, k)` that classifies `point` by majority vote among the `k` training points closest to it (Euclidean distance). If the vote ties, choose the label of the single closest point among the tied labels.\n\n**Example:** with `train_X = [[1, 1], [1, 2], [5, 5], [6, 5]]` and `train_y = [\"A\", \"A\", \"B\", \"B\"]`, `knn_predict(train_X, train_y, [2, 1], 3)` returns `\"A\"`.",
+      "functionName": "knn_predict",
+      "starter": "def knn_predict(train_X, train_y, point, k):\n    \"\"\"Classify point by majority vote of its k nearest training points.\"\"\"\n    return train_y[0]\n",
+      "tests": [
+        {
+          "input": "([[1, 1], [1, 2], [5, 5], [6, 5]], ['A', 'A', 'B', 'B'], [2, 1], 3)",
+          "output": "'A'",
+          "hidden": false
+        },
+        {
+          "input": "([[1, 1], [1, 2], [5, 5], [6, 5]], ['A', 'A', 'B', 'B'], [5, 6], 3)",
+          "output": "'B'",
+          "hidden": false
+        },
+        {
+          "input": "([[0], [10]], ['low', 'high'], [9], 1)",
+          "output": "'high'",
+          "hidden": true
+        },
+        {
+          "input": "([[0, 0], [4, 0], [0, 3]], ['x', 'y', 'z'], [0, 2], 2)",
+          "output": "'z'",
+          "hidden": true
+        },
+        {
+          "input": "([[1], [2], [3], [10], [11]], [0, 0, 1, 1, 1], [2.4], 4)",
+          "output": "0",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Pair each training row with its distance: `sum((a - b) ** 2 for a, b in zip(row, point)) ** 0.5`, then sort by distance.",
+        "Count labels among the first k; among the labels with the top count, return the one that appears earliest in the sorted list."
+      ],
+      "solution": "def knn_predict(train_X, train_y, point, k):\n    \"\"\"Classify point by majority vote of its k nearest training points.\"\"\"\n    def distance(row):\n        return sum((a - b) ** 2 for a, b in zip(row, point)) ** 0.5\n\n    ranked = sorted(zip(train_X, train_y), key=lambda pair: distance(pair[0]))\n    nearest = [label for _, label in ranked[:k]]\n    counts = {}\n    for label in nearest:\n        counts[label] = counts.get(label, 0) + 1\n    best = max(counts.values())\n    # tie-break: the closest point whose label has the top vote count\n    return next(label for label in nearest if counts[label] == best)\n"
+    }
+  ],
+  "vedaHints": [
+    "Is your test score much lower than your training score? Ask me what that suggests.",
+    "Not sure which metric to report? Tell me which mistake is more costly and I'll hint.",
+    "Confused by a confusion matrix? Paste it and I'll help you read each cell.",
+    "Want to compare models fairly? Ask me about train/test splits and cross-validation."
+  ]
+}

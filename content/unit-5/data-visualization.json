@@ -1,0 +1,363 @@
+{
+  "id": "data-visualization",
+  "unit": 5,
+  "title": "Data visualization",
+  "hours": 1.5,
+  "subPoints": [
+    "Matplotlib",
+    "Seaborn",
+    "Plotly"
+  ],
+  "theory": {
+    "intro": "A good chart shows in one glance what a table of numbers hides. **Matplotlib** is Python's core plotting library (and it runs right here in your browser), **Seaborn** builds beautiful statistical charts on top of it, and **Plotly** makes interactive charts you can hover over and zoom. You'll also learn which chart to pick for which question.",
+    "sections": [
+      {
+        "heading": "Matplotlib basics: figure, axes and plot types",
+        "body": "Matplotlib draws on a **figure** (the whole image) that contains one or more **axes** (individual plots). The recommended style is:\n\n`fig, ax = plt.subplots()` then call methods on `ax`.\n\nThe four everyday chart types:\n\n- `ax.plot(x, y)`: a **line** chart for trends over time (monthly sales)\n- `ax.bar(categories, values)`: a **bar** chart to compare categories (marks per subject)\n- `ax.scatter(x, y)`: a **scatter** plot for the relationship between two numbers (hours studied vs marks)\n- `ax.hist(values, bins=5)`: a **histogram** for the distribution of one variable (how marks are spread)\n\nFinish with `plt.show()`. In PyLearn's browser editor the figure appears as an image under the output; on your PC it opens in a window.",
+        "code": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.plot([\"Jan\", \"Feb\", \"Mar\"], [120, 150, 90], marker=\"o\")\nplt.show()"
+      },
+      {
+        "heading": "Labels, titles, legends and subplots",
+        "body": "A chart without labels is a puzzle. Always add:\n\n- `ax.set_title(\"Monthly sales 2026\")`\n- `ax.set_xlabel(\"Month\")` and `ax.set_ylabel(\"Sales (Rs thousand)\")`\n- `ax.legend()` when you draw several series, giving each a `label=\"...\"`\n- `ax.grid(alpha=0.3)` for light gridlines that help reading values\n\n**Subplots** put several charts in one figure: `fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9, 3.5))` creates one row with two plots side by side. `fig.tight_layout()` stops labels from overlapping, and `fig.savefig(\"chart.png\", dpi=150)` saves the figure as an image file for reports.\n\nColours can be set with names (`\"orange\"`), hex codes or colour maps, but keep the palette simple and consistent.",
+        "code": "fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9, 3.5))\nax1.plot(months, sales, label=\"2026\")\nax1.set_title(\"Sales trend\"); ax1.legend()\nax2.bar(months, sales, color=\"orange\")\nfig.tight_layout()"
+      },
+      {
+        "heading": "Seaborn: statistical charts with less code",
+        "body": "**Seaborn** works directly with Pandas DataFrames and produces attractive statistical charts in one line:\n\n- `sns.histplot(data=df, x=\"marks\", kde=True)`: a histogram with a smooth density curve\n- `sns.boxplot(data=df, x=\"class\", y=\"marks\")`: compares distributions; the box shows the middle 50%, the line the median and the dots outliers\n- `sns.heatmap(df.corr(), annot=True)`: shows a correlation matrix as coloured cells\n- `sns.scatterplot(...)` and `sns.barplot(...)`, which automatically add averages and confidence intervals\n\nSeaborn draws onto Matplotlib axes, so all the Matplotlib labelling methods still work. In the browser it would have to be downloaded with `micropip` (slow), so PyLearn shows its real output as a saved image instead.",
+        "code": "import seaborn as sns\nsns.boxplot(data=df, x=\"class\", y=\"marks\")\nsns.heatmap(df[[\"maths\", \"science\", \"english\"]].corr(), annot=True)"
+      },
+      {
+        "heading": "Plotly Express: interactive charts",
+        "body": "**Plotly** creates interactive charts: hover to see exact values, drag to zoom, click legend items to hide series. **Plotly Express** (`import plotly.express as px`) makes most charts in one call:\n\n- `px.bar(df, x=\"city\", y=\"sales\", color=\"year\", barmode=\"group\")`\n- `px.line(df, x=\"month\", y=\"users\")`\n- `px.scatter(df, x=\"hours\", y=\"marks\", trendline=\"ols\")`\n\n`fig.show()` opens the chart in a browser tab (or inline in Jupyter/Colab), and `fig.write_html(\"chart.html\")` saves a standalone interactive page you can share. Plotly is ideal for dashboards and presentations; Matplotlib is better for static images in reports and papers. Here you see a static picture of the chart; open the Colab notebook to play with the interactive version.",
+        "code": "import plotly.express as px\nfig = px.bar(df, x=\"city\", y=\"sales\", title=\"Sales by city\")\nfig.show()                      # interactive in Colab / browser\nfig.write_html(\"sales.html\")    # shareable file"
+      },
+      {
+        "heading": "Choosing the right chart",
+        "body": "Start from the **question**, not the chart type:\n\n| Question | Chart |\n|---|---|\n| How does something change over time? | line |\n| Which category is biggest? | bar (sorted) |\n| How are values spread out? | histogram or box plot |\n| Are two numbers related? | scatter |\n| How strongly are many variables related? | heatmap of correlations |\n| What share does each part have? | bar (pie only for 2-4 parts) |\n\nGood habits: start bar charts at zero, label axes with units, avoid 3D effects, use one highlight colour to draw attention, and keep titles that state the takeaway (\"Class A scored 22 marks higher\").",
+        "code": "# trend      -> ax.plot\n# compare    -> ax.bar\n# spread     -> ax.hist / sns.boxplot\n# relation   -> ax.scatter\n# many pairs -> sns.heatmap(df.corr())"
+      }
+    ],
+    "keyPoints": [
+      "Create plots with `fig, ax = plt.subplots()` and call methods on `ax`.",
+      "Line for trends, bar for comparisons, scatter for relationships, histogram for distributions.",
+      "Always add a title and axis labels (with units); add a legend for several series.",
+      "`plt.subplots(1, 2)` puts charts side by side; `tight_layout()` fixes overlaps.",
+      "Seaborn makes statistical charts (histplot, boxplot, heatmap) from DataFrames in one line.",
+      "Plotly Express builds interactive charts; `write_html` saves a shareable page.",
+      "Pick the chart from the question you want to answer."
+    ],
+    "commonMistakes": [
+      "Leaving axes unlabelled, so readers can't tell what the numbers mean.",
+      "Using a line chart for unordered categories; use a bar chart.",
+      "Starting a bar chart's y-axis above zero, which exaggerates differences.",
+      "Using a pie chart with many slices that are impossible to compare.",
+      "Forgetting `plt.show()` (or `savefig`), so the chart never appears."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Line and bar charts with subplots",
+      "code": "import matplotlib.pyplot as plt\n\nmonths = [\"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\"]\nsales = [120, 150, 90, 200, 170, 230]          # Rs thousand\n\nfig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9, 3.5))\nax1.plot(months, sales, marker=\"o\", color=\"teal\", label=\"2026\")\nax1.set_title(\"Monthly sales trend\")\nax1.set_xlabel(\"Month\")\nax1.set_ylabel(\"Sales (Rs thousand)\")\nax1.legend()\nax1.grid(alpha=0.3)\n\nax2.bar(months, sales, color=\"orange\")\nax2.set_title(\"Sales by month\")\nfig.tight_layout()\nplt.show()\n\nbest = months[sales.index(max(sales))]\nprint(f\"Best month: {best} with Rs {max(sales)} thousand\")",
+      "explain": "`plt.subplots(1, 2)` creates one figure with two axes side by side. The line chart (left) shows the trend over time, with markers, labels, a legend and light gridlines; the bar chart (right) makes month-to-month comparison easy. `tight_layout()` prevents overlapping labels, and the chart appears below the output when you press Run.",
+      "runnable": true,
+      "expectedOutput": "Best month: Jun with Rs 230 thousand"
+    },
+    {
+      "title": "Scatter plot and histogram",
+      "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\nhours = np.array([1, 2, 2, 3, 4, 5, 5, 6, 7, 8])\nmarks = np.array([35, 40, 48, 52, 58, 61, 66, 70, 78, 85])\n\nfig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9, 3.5))\nax1.scatter(hours, marks, color=\"purple\")\nax1.set_title(\"Hours studied vs marks\")\nax1.set_xlabel(\"Hours\")\nax1.set_ylabel(\"Marks\")\n\nax2.hist(marks, bins=5, color=\"skyblue\", edgecolor=\"black\")\nax2.set_title(\"Distribution of marks\")\nax2.set_xlabel(\"Marks\")\nfig.tight_layout()\nplt.show()\n\nr = np.corrcoef(hours, marks)[0, 1]\nprint(f\"Correlation between hours and marks: {r:.3f}\")",
+      "explain": "The scatter plot shows that more hours go with higher marks, and the correlation coefficient (close to 1) confirms a strong positive relationship. The histogram groups the marks into 5 bins to show how they're distributed. Remember: correlation shows association, not proof that studying longer *caused* the higher marks.",
+      "runnable": true,
+      "expectedOutput": "Correlation between hours and marks: 0.989"
+    },
+    {
+      "title": "Seaborn: histogram, box plot and heatmap",
+      "code": "import matplotlib.pyplot as plt\nimport pandas as pd\nimport seaborn as sns\n\ndf = pd.DataFrame({\n    \"class\": [\"A\"] * 6 + [\"B\"] * 6,\n    \"maths\": [88, 95, 81, 90, 76, 84, 72, 58, 66, 70, 61, 75],\n    \"science\": [92, 89, 77, 85, 80, 88, 65, 70, 81, 68, 60, 72],\n    \"english\": [70, 82, 75, 68, 90, 74, 80, 77, 69, 85, 72, 66],\n})\nfig, axes = plt.subplots(1, 3, figsize=(12, 3.6))\nsns.histplot(data=df, x=\"maths\", hue=\"class\", bins=6, ax=axes[0])\nsns.boxplot(data=df, x=\"class\", y=\"maths\", ax=axes[1])\nsns.heatmap(df[[\"maths\", \"science\", \"english\"]].corr(), annot=True, fmt=\".2f\", cmap=\"Blues\", ax=axes[2])\naxes[0].set_title(\"Maths marks by class\")\naxes[1].set_title(\"Maths spread by class\")\naxes[2].set_title(\"Subject correlations\")\nfig.tight_layout()\nplt.show()\nprint(df.groupby(\"class\")[\"maths\"].median())",
+      "explain": "`histplot` with `hue=\"class\"` overlays both classes' distributions, `boxplot` compares their medians and spreads at a glance, and `heatmap` colours the correlation matrix, showing that maths and science marks move together much more than either does with English. Seaborn isn't available in the browser editor, so this is the real output from running it in Python.",
+      "runnable": false,
+      "expectedOutput": "class\nA    86.0\nB    68.0\nName: maths, dtype: float64",
+      "colab": "python-programs/unit-5/24_data_visualization.ipynb",
+      "image": "/plots/unit-5/data-visualization-3.png"
+    },
+    {
+      "title": "Plotly Express: an interactive bar chart",
+      "code": "import pandas as pd\nimport plotly.express as px\n\ndf = pd.DataFrame({\n    \"city\": [\"Mumbai\", \"Delhi\", \"Bengaluru\", \"Pune\"] * 2,\n    \"year\": [\"2025\"] * 4 + [\"2026\"] * 4,\n    \"sales\": [420, 380, 300, 210, 480, 400, 360, 260],\n})\nfig = px.bar(df, x=\"city\", y=\"sales\", color=\"year\", barmode=\"group\",\n             title=\"Online sales by city (Rs lakh)\", text=\"sales\")\nfig.show()                             # interactive in Colab or a browser\n\ngrowth = df.pivot(index=\"city\", columns=\"year\", values=\"sales\")\ngrowth[\"growth %\"] = ((growth[\"2026\"] / growth[\"2025\"] - 1) * 100).round(1)\nprint(growth.sort_values(\"growth %\", ascending=False))",
+      "explain": "`px.bar` with `color=\"year\"` and `barmode=\"group\"` draws the two years side by side for each city, and `text=` prints the values on the bars. In Colab or on your PC you can hover over each bar and zoom; here you see a static picture of the same chart. The pivot table below computes each city's growth: Pune grew fastest, by about 24%.",
+      "runnable": false,
+      "expectedOutput": "year       2025  2026  growth %\ncity\nPune        210   260      23.8\nBengaluru   300   360      20.0\nMumbai      420   480      14.3\nDelhi       380   400       5.3",
+      "colab": "python-programs/unit-5/24_data_visualization.ipynb",
+      "image": "/plots/unit-5/data-visualization-4.png"
+    }
+  ],
+  "practice": [
+    {
+      "type": "mcq",
+      "q": "Which chart best shows how monthly sales changed over a year?",
+      "options": [
+        "Line chart",
+        "Pie chart",
+        "Histogram",
+        "Heatmap"
+      ],
+      "answer": "Line chart",
+      "explain": "A line chart connects points in time order, which makes trends easy to see."
+    },
+    {
+      "type": "mcq",
+      "q": "What does a histogram show?",
+      "options": [
+        "How the values of one variable are distributed",
+        "The relationship between two variables",
+        "Each category's share of a whole",
+        "Values over time"
+      ],
+      "answer": "How the values of one variable are distributed",
+      "explain": "A histogram groups values into bins and shows how many fall into each, revealing the shape of the distribution."
+    },
+    {
+      "type": "mcq",
+      "q": "In a box plot, what does the line inside the box mark?",
+      "options": [
+        "The median",
+        "The mean",
+        "The maximum",
+        "The standard deviation"
+      ],
+      "answer": "The median",
+      "explain": "The box spans the middle 50% of values (25th to 75th percentile) and the line inside is the median."
+    },
+    {
+      "type": "mcq",
+      "q": "What is the main advantage of Plotly over Matplotlib?",
+      "options": [
+        "Interactive charts with hover, zoom and pan",
+        "It needs no data",
+        "It only makes pie charts",
+        "It is part of the standard library"
+      ],
+      "answer": "Interactive charts with hover, zoom and pan",
+      "explain": "Plotly charts are interactive in browsers and notebooks; Matplotlib mainly produces static images."
+    },
+    {
+      "type": "output",
+      "q": "Matplotlib aside, a bar chart is just categories and values. What does this print?",
+      "code": "subjects = [\"Maths\", \"Science\", \"English\"]\nmarks = [88, 92, 75]\nbest = subjects[marks.index(max(marks))]\nprint(best, sorted(zip(marks, subjects))[0][1])",
+      "explain": "The highest mark (92) belongs to Science, and sorting the (mark, subject) pairs puts the lowest, English, first.",
+      "answer": "Science English"
+    },
+    {
+      "type": "output",
+      "q": "Histogram bins count values in ranges. What is printed?",
+      "code": "marks = [35, 42, 58, 61, 67, 74, 79, 88, 93]\nbins = {\"0-49\": 0, \"50-74\": 0, \"75-100\": 0}\nfor m in marks:\n    key = \"0-49\" if m < 50 else \"50-74\" if m < 75 else \"75-100\"\n    bins[key] += 1\nprint(bins)",
+      "explain": "Two marks are below 50, four are from 50 to 74 (58, 61, 67, 74), and three are 75 or above.",
+      "answer": "{'0-49': 2, '50-74': 4, '75-100': 3}"
+    },
+    {
+      "type": "output",
+      "q": "What does this print?",
+      "code": "import numpy as np\nx = np.array([1, 2, 3, 4, 5])\ny = 2 * x + 1\nprint(round(float(np.corrcoef(x, y)[0, 1]), 2), y.tolist())",
+      "explain": "y is an exact straight-line function of x, so the correlation is a perfect 1.0. The y values are 3, 5, 7, 9, 11.",
+      "answer": "1.0 [3, 5, 7, 9, 11]"
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the method that sets the chart's title.",
+      "code": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.plot([1, 2, 3], [4, 6, 5])\nax.____(\"Weekly steps (thousands)\")",
+      "answer": "set_title",
+      "explain": "On an axes object, `set_title`, `set_xlabel` and `set_ylabel` label the chart."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the Matplotlib method that draws a bar chart.",
+      "code": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.____([\"Tea\", \"Coffee\", \"Juice\"], [45, 30, 25])",
+      "answer": "bar",
+      "explain": "`ax.bar(categories, values)` draws vertical bars, the standard way to compare categories."
+    },
+    {
+      "type": "fill",
+      "q": "Fill in the call that creates one figure with two plots side by side.",
+      "code": "import matplotlib.pyplot as plt\nfig, (left, right) = plt.____(1, 2)\nleft.plot([1, 2], [3, 4])\nright.bar([\"a\", \"b\"], [5, 2])",
+      "answer": "subplots",
+      "explain": "`plt.subplots(rows, cols)` returns a figure and an array of axes, here one row with two plots."
+    }
+  ],
+  "interview": [
+    {
+      "level": "basic",
+      "q": "What is the difference between a figure and axes in Matplotlib?",
+      "a": "- The **figure** is the whole canvas or image, which can hold several plots.\n- An **axes** is a single plot inside the figure, with its own x-axis, y-axis, title and data.\n\n```python\nfig, (ax1, ax2) = plt.subplots(1, 2)   # 1 figure, 2 axes\nax1.plot(x, y)\nfig.savefig(\"report.png\")\n```\n\nThe object-oriented style (`fig, ax = plt.subplots()`) is preferred over the global `plt.plot()` style for anything beyond quick experiments.\n\n💡 Interview tip: recommending the object-oriented API shows you write maintainable plotting code."
+    },
+    {
+      "level": "basic",
+      "q": "How do you choose between a bar chart and a histogram?",
+      "a": "- A **bar chart** compares **categories** (cities, subjects, products). Bars have gaps and the order can be anything, often sorted by value.\n- A **histogram** shows the **distribution of one numeric variable** split into ranges (bins). Bars touch, because the bins are continuous ranges.\n\n\"Average marks per subject\" is a bar chart; \"how many students scored 40-50, 50-60, ...\" is a histogram.\n\n💡 Interview tip: the \"gaps vs touching bars\" detail makes the difference visual and memorable."
+    },
+    {
+      "level": "basic",
+      "q": "What is Seaborn and how is it related to Matplotlib?",
+      "a": "**Seaborn** is a statistical visualisation library built **on top of Matplotlib**. It works directly with Pandas DataFrames, has attractive default themes and makes complex statistical charts (box plots, violin plots, heatmaps, pair plots, regression plots) in a single call. Because it draws onto Matplotlib axes, you can still customise with Matplotlib methods such as `ax.set_title()` or `plt.savefig()`.\n\n💡 Interview tip: say \"Seaborn for quick statistical insight, Matplotlib for fine-grained control\"."
+    },
+    {
+      "level": "basic",
+      "q": "When would you use Plotly instead of Matplotlib?",
+      "a": "Use **Plotly** when users need **interactivity**: hovering for exact values, zooming into time series, toggling series in the legend, or embedding charts in web dashboards (Dash, Streamlit). Use **Matplotlib** (or Seaborn) for static, publication-quality images in reports, papers and PDFs, where interactivity doesn't help and file size matters.\n\n💡 Interview tip: mentioning Dash or Streamlit shows awareness of how Plotly is used in real dashboards."
+    },
+    {
+      "level": "intermediate",
+      "q": "What does a box plot show and how do you read outliers from it?",
+      "a": "A box plot summarises a distribution with five numbers: minimum, **Q1** (25th percentile), **median**, **Q3** (75th percentile) and maximum. The box spans Q1 to Q3, which is the **interquartile range (IQR)**. Whiskers usually extend to the furthest points within **1.5 × IQR** of the box; points beyond that are drawn individually as **outliers**.\n\nComparing boxes side by side shows differences in centre and spread between groups at a glance.\n\n💡 Interview tip: stating the 1.5 × IQR rule is the precise detail interviewers want."
+    },
+    {
+      "level": "intermediate",
+      "q": "How do you visualise correlations between many variables?",
+      "a": "Compute the correlation matrix with Pandas and draw it as a **heatmap**:\n\n```python\ncorr = df[[\"maths\", \"science\", \"english\"]].corr()\nsns.heatmap(corr, annot=True, fmt=\".2f\", cmap=\"coolwarm\", vmin=-1, vmax=1)\n```\n\nValues range from -1 (strong negative) to +1 (strong positive). For a few variables, a **pair plot** (`sns.pairplot(df)`) shows every scatter plot at once. Remember that correlation only measures linear relationships.\n\n💡 Interview tip: setting `vmin=-1, vmax=1` keeps colours comparable; mention it to show attention to detail."
+    },
+    {
+      "level": "intermediate",
+      "q": "What makes a chart misleading?",
+      "a": "- A **truncated y-axis** on bar charts that exaggerates small differences\n- **Inconsistent scales** across side-by-side charts\n- **3D effects** and pie charts that distort areas and angles\n- **Cherry-picked time ranges** that hide the full trend\n- **Dual y-axes** that suggest relationships which aren't there\n- **Missing labels or units**\n\nA good chart lets readers compare correctly in a few seconds.\n\n💡 Interview tip: giving one concrete fix for each problem shows you'd catch it in a review."
+    },
+    {
+      "level": "intermediate",
+      "q": "How do you save a Matplotlib chart for a report?",
+      "a": "Use `fig.savefig()` **before** `plt.show()` (show may clear the figure):\n\n```python\nfig.savefig(\"sales.png\", dpi=150, bbox_inches=\"tight\")\nfig.savefig(\"sales.pdf\")          # vector format for print\n```\n\n`dpi` controls resolution, `bbox_inches=\"tight\"` trims extra whitespace, and the file extension picks the format (PNG for slides, SVG or PDF for sharp printing). Call `plt.close(fig)` in scripts that create many figures to free memory.\n\n💡 Interview tip: the \"savefig before show\" ordering is a classic gotcha worth mentioning."
+    },
+    {
+      "level": "advanced",
+      "q": "How would you plot a very large dataset (millions of points) efficiently?",
+      "a": "- **Aggregate first**: plot daily or monthly totals, or binned counts, instead of raw points.\n- Use **density plots**: `ax.hexbin`, 2D histograms or `sns.kdeplot` rather than millions of scatter dots.\n- **Sample** a representative subset for scatter plots.\n- Use tools built for scale: **Datashader**, Plotly with WebGL (`render_mode=\"webgl\"`), or downsampled interactive charts.\n\nOverplotting millions of points is slow and also unreadable.\n\n💡 Interview tip: naming Datashader or hexbin shows experience beyond textbook datasets."
+    },
+    {
+      "level": "advanced",
+      "q": "What is the grammar of graphics and how does it relate to these libraries?",
+      "a": "The **grammar of graphics** describes any chart as layers: **data**, **aesthetic mappings** (which column maps to x, y, colour, size), **geometries** (points, bars, lines), **statistics** (counts, smoothing), **scales**, **coordinates** and **facets**.\n\nSeaborn's and Plotly Express's `x=`, `y=`, `hue=`/`color=` and `col=` arguments follow this idea, as does `plotnine` (a Python port of R's ggplot2). Thinking in mappings rather than drawing commands makes complex charts quick to build.\n\n💡 Interview tip: mentioning ggplot2/plotnine shows breadth across the data-science ecosystem."
+    }
+  ],
+  "coding": [
+    {
+      "id": "viz-histogram-bins",
+      "title": "Count values into bins",
+      "difficulty": "easy",
+      "statement": "Before drawing a histogram, the data is counted into bins. Write `bin_counts(values, width)` that counts how many values fall into each range `[0, width)`, `[width, 2*width)`, ... and returns a dictionary `{bin_start: count}` containing only bins that have values, with keys in increasing order.\n\n**Example:** `bin_counts([3, 7, 12, 15, 18], 10)` returns `{0: 2, 10: 3}`.",
+      "functionName": "bin_counts",
+      "starter": "def bin_counts(values, width):\n    \"\"\"Return {bin_start: count} for bins of the given width.\"\"\"\n    return {}\n",
+      "tests": [
+        {
+          "input": "([3, 7, 12, 15, 18], 10)",
+          "output": "{0: 2, 10: 3}",
+          "hidden": false
+        },
+        {
+          "input": "([55, 61, 67, 72, 88, 91], 20)",
+          "output": "{40: 1, 60: 3, 80: 2}",
+          "hidden": false
+        },
+        {
+          "input": "([], 5)",
+          "output": "{}",
+          "hidden": true
+        },
+        {
+          "input": "([0, 5, 10], 5)",
+          "output": "{0: 1, 5: 1, 10: 1}",
+          "hidden": true
+        },
+        {
+          "input": "([99, 100, 100], 50)",
+          "output": "{50: 1, 100: 2}",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "The start of a value's bin is `(v // width) * width`.",
+        "Count with a dictionary, then build the result sorted by key: `dict(sorted(counts.items()))`."
+      ],
+      "solution": "def bin_counts(values, width):\n    \"\"\"Return {bin_start: count} for bins of the given width.\"\"\"\n    counts = {}\n    for v in values:\n        start = (v // width) * width           # left edge of v's bin\n        counts[start] = counts.get(start, 0) + 1\n    return dict(sorted(counts.items()))\n"
+    },
+    {
+      "id": "viz-percent-share",
+      "title": "Percentage shares for a chart",
+      "difficulty": "medium",
+      "statement": "Write `percent_shares(labels, values)` that returns a list of `(label, percent)` tuples, where `percent` is each value's share of the total rounded to 1 decimal, sorted from largest share to smallest (ties keep the original order). If the total is 0, every percent is `0.0`.\n\nThis is the data behind a sorted bar chart (or a small pie chart).\n\n**Example:** `percent_shares([\"Tea\", \"Coffee\", \"Juice\"], [45, 30, 25])` returns `[(\"Tea\", 45.0), (\"Coffee\", 30.0), (\"Juice\", 25.0)]`.",
+      "functionName": "percent_shares",
+      "starter": "def percent_shares(labels, values):\n    \"\"\"Return (label, percent of total) pairs, largest first.\"\"\"\n    return list(zip(labels, values))\n",
+      "tests": [
+        {
+          "input": "(['Tea', 'Coffee', 'Juice'], [45, 30, 25])",
+          "output": "[('Tea', 45.0), ('Coffee', 30.0), ('Juice', 25.0)]",
+          "hidden": false
+        },
+        {
+          "input": "(['A', 'B'], [1, 3])",
+          "output": "[('B', 75.0), ('A', 25.0)]",
+          "hidden": false
+        },
+        {
+          "input": "([], [])",
+          "output": "[]",
+          "hidden": true
+        },
+        {
+          "input": "(['x', 'y'], [0, 0])",
+          "output": "[('x', 0.0), ('y', 0.0)]",
+          "hidden": true
+        },
+        {
+          "input": "(['P', 'Q', 'R'], [1, 1, 1])",
+          "output": "[('P', 33.3), ('Q', 33.3), ('R', 33.3)]",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Compute `total = sum(values)` once and guard against zero.",
+        "`sorted(pairs, key=lambda p: p[1], reverse=True)` is stable, so ties keep their order."
+      ],
+      "solution": "def percent_shares(labels, values):\n    \"\"\"Return (label, percent of total) pairs, largest first.\"\"\"\n    total = sum(values)\n    pairs = [(label, round(v / total * 100, 1) if total else 0.0) for label, v in zip(labels, values)]\n    return sorted(pairs, key=lambda p: p[1], reverse=True)   # stable sort keeps ties in order\n"
+    },
+    {
+      "id": "viz-box-stats",
+      "title": "Box plot statistics",
+      "difficulty": "hard",
+      "statement": "Write `box_stats(values)` that returns the numbers a box plot draws: a dictionary with `q1`, `median`, `q3`, `iqr` and `outliers` (a sorted list of values below `q1 - 1.5*iqr` or above `q3 + 1.5*iqr`).\n\nCompute quartiles as the **median of the lower half** and the **median of the upper half** of the sorted values (excluding the middle value when the count is odd). Round `q1`, `median`, `q3` and `iqr` to 2 places. Assume at least 4 values.\n\n**Example:** `box_stats([1, 2, 3, 4, 5, 6, 7, 8, 30])` returns `{\"q1\": 2.5, \"median\": 5, \"q3\": 7.5, \"iqr\": 5.0, \"outliers\": [30]}`.",
+      "functionName": "box_stats",
+      "starter": "def box_stats(values):\n    \"\"\"Return q1, median, q3, iqr and outliers for a box plot.\"\"\"\n    return {\"q1\": 0, \"median\": 0, \"q3\": 0, \"iqr\": 0, \"outliers\": []}\n",
+      "tests": [
+        {
+          "input": "([1, 2, 3, 4, 5, 6, 7, 8, 30],)",
+          "output": "{'q1': 2.5, 'median': 5, 'q3': 7.5, 'iqr': 5.0, 'outliers': [30]}",
+          "hidden": false
+        },
+        {
+          "input": "([10, 20, 30, 40],)",
+          "output": "{'q1': 15.0, 'median': 25.0, 'q3': 35.0, 'iqr': 20.0, 'outliers': []}",
+          "hidden": false
+        },
+        {
+          "input": "([5, 5, 5, 5],)",
+          "output": "{'q1': 5.0, 'median': 5.0, 'q3': 5.0, 'iqr': 0.0, 'outliers': []}",
+          "hidden": true
+        },
+        {
+          "input": "([-50, 48, 52, 55, 58, 61, 63],)",
+          "output": "{'q1': 48, 'median': 55, 'q3': 61, 'iqr': 13, 'outliers': [-50]}",
+          "hidden": true
+        },
+        {
+          "input": "([72, 58, 66, 70, 61, 75, 140, 2],)",
+          "output": "{'q1': 59.5, 'median': 68.0, 'q3': 73.5, 'iqr': 14.0, 'outliers': [2, 140]}",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Write a small `median(sorted_list)` helper; split the sorted list into `s[:n // 2]` and `s[(n + 1) // 2:]` for the halves.",
+        "Outliers are values outside `[q1 - 1.5 * iqr, q3 + 1.5 * iqr]`."
+      ],
+      "solution": "def box_stats(values):\n    \"\"\"Return q1, median, q3, iqr and outliers for a box plot.\"\"\"\n\n    def median(s):\n        mid = len(s) // 2\n        return s[mid] if len(s) % 2 else (s[mid - 1] + s[mid]) / 2\n\n    s = sorted(values)\n    n = len(s)\n    lower, upper = s[: n // 2], s[(n + 1) // 2 :]   # halves without the middle value\n    q1, med, q3 = median(lower), median(s), median(upper)\n    iqr = q3 - q1\n    low_fence, high_fence = q1 - 1.5 * iqr, q3 + 1.5 * iqr\n    outliers = [v for v in s if v < low_fence or v > high_fence]\n    return {\"q1\": round(q1, 2), \"median\": round(med, 2), \"q3\": round(q3, 2), \"iqr\": round(iqr, 2), \"outliers\": outliers}\n"
+    }
+  ],
+  "vedaHints": [
+    "Not sure which chart fits your data? Tell me the question you want to answer.",
+    "Chart labels overlapping? Ask me about `tight_layout()`.",
+    "Confused by a box plot? I'll walk you through what each part means.",
+    "Want an interactive chart? Ask me how Plotly differs from Matplotlib."
+  ]
+}

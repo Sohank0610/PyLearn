@@ -1,0 +1,4 @@
+{
+ "hash": "fc5554109f3ff16f60ee26c2bc8d624453eda28ab1013d0105fff2027a550575",
+ "output": "epoch 1: loss 0.2955, accuracy 0.9175\nepoch 2: loss 0.1307, accuracy 0.9620\nepoch 3: loss 0.0906, accuracy 0.9740\nTest accuracy: 0.9721 on 10000 unseen images\nParameters: 101770"
+}

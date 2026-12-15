@@ -4,6 +4,7 @@
  *   2. checks the counts (4 examples, 10 practice at 4/3/3, 10 interview at 4/4/2,
  *      3 coding at easy/medium/hard, 5 tests each with 2 visible),
  *   3. checks the slug and unit against lib/syllabus.ts and that coding ids are unique across topics.
+ *   4. every topic in lib/syllabus.ts must have a file (27 in total).
  * Prints a table (topic -> ✅/❌ with reasons) and exits with code 1 if anything fails.
  *
  * Run: npm run validate:content
@@ -88,6 +89,13 @@ function main() {
     }
     rows.push({ topic: label, ok: reasons.length === 0, reasons });
   }
+
+  // every syllabus topic must have a content file
+  for (const t of ALL_TOPICS) {
+    const label = `${t.unit}/${t.slug}`;
+    if (!rows.some((r) => r.topic === label)) rows.push({ topic: label, ok: false, reasons: ["missing content file"] });
+  }
+  rows.sort((a, b) => a.topic.localeCompare(b.topic, "en", { numeric: true }));
 
   const width = Math.max(...rows.map((r) => r.topic.length), 10);
   console.log(`${"Topic".padEnd(width)}  Result`);

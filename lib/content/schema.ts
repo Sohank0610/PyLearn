@@ -47,7 +47,10 @@ export const ExampleSchema = z.strictObject({
   expectedOutput: z.string(),
   explain: nonEmpty,
   runnable: z.boolean(),
-  colab: z.url().optional(),
+  /** Colab notebook: a repo path ("python-programs/unit-5/x.ipynb", resolved with GITHUB_REPO) or a full URL */
+  colab: z.string().regex(/^(https:\/\/|python-programs\/)/, "colab must be https://... or python-programs/...").optional(),
+  /** static picture of the real output (plots that can't render in the browser), served from public/plots */
+  image: z.string().regex(/^\/plots\/unit-\d\/[a-z0-9-]+\.png$/).optional(),
   /** values pre-filled in the Input drawer for examples that call input() */
   stdin: z.array(z.string()).optional(),
   /** Unit IV only: HTML mock of the Tkinter window */

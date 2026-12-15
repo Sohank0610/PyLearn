@@ -22,13 +22,40 @@ def theory(intro, sections, key_points, mistakes):
     return {"intro": _t(intro), "sections": sections, "keyPoints": key_points, "commonMistakes": mistakes}
 
 
-def ex(title, code, explain, stdin=None, runnable=True, colab=None):
+def ex(title, code, explain, stdin=None, runnable=True, colab=None, local=False, image=False, preview=None, output=None):
+    """
+    runnable=True : runs in the browser; expectedOutput comes from running it here.
+    local=True    : can't run in the browser (TensorFlow, spaCy, ...), so it's run here with the
+                    Unit V environment and its real output is stored (cached by code hash).
+    image=True    : save the figure the code draws to public/plots/unit-N/<slug>-<n>.png.
+    output="..."  : for GUI examples (Tkinter) that can't be run by the builder: a description.
+    preview={...} : Tkinter window mock (title, width, height, widgets).
+    """
     d = {"title": title, "code": _c(code), "explain": _t(explain), "runnable": runnable}
     if stdin:
         d["stdin"] = stdin
     if colab:
         d["colab"] = colab
+    if local:
+        d["_local"] = True
+    if image:
+        d["_image"] = True
+    if preview:
+        d["preview"] = preview
+    if output is not None:
+        d["_output"] = _t(output)
     return d
+
+
+def window(title, width, height, *widgets):
+    """Tkinter preview: widgets are (type, text, row, col) or (type, text, row, col, colspan)."""
+    ws = []
+    for w in widgets:
+        item = {"type": w[0], "text": w[1], "row": w[2], "col": w[3]}
+        if len(w) > 4:
+            item["colspan"] = w[4]
+        ws.append(item)
+    return {"title": title, "width": width, "height": height, "widgets": ws}
 
 
 def mcq(q, options, answer, explain):

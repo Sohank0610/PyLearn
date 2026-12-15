@@ -195,7 +195,7 @@ async function TopicBody({ params }: { params: PageProps<"/learn/[unit]/[topic]"
             slug={t.slug}
             title={t.title}
             tkinter={tkinter}
-            programFile={tkinter ? `/programs/${programPath(t)}` : undefined}
+            programFile={`/programs/${programPath(t)}`}
             examples={content.examples}
             practice={content.practice}
             interview={content.interview}

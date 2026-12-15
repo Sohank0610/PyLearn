@@ -6,7 +6,6 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Files read with fs at request time, which the tracer can't infer from dynamic paths.
   outputFileTracingIncludes: {
-    "/programs/**": ["./python-programs/unit-*/*.py"],
     "/learn/**": ["./content/**/*.json"],
     "/opengraph-image": ["./public/brand/pylearn-mark.png"],
   },

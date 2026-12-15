@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { Download, Monitor } from "lucide-react";
+import { Download, FileDown, Monitor } from "lucide-react";
 import type { Example } from "@/lib/content/schema";
 import { CodeRunner } from "@/components/code/CodeRunner";
 import { CodeEditor } from "@/components/code/CodeEditor";
@@ -29,6 +29,7 @@ function ExampleCard({ ex, index }: { ex: Example; index: number }) {
         expectedOutput={ex.expectedOutput}
         runnable={ex.runnable}
         colab={ex.colab}
+        image={ex.image}
         stdin={ex.stdin}
         fontSize={fontSize}
         onRun={onRun}
@@ -87,8 +88,21 @@ function TkinterExample({ ex, index, programFile }: { ex: Example; index: number
 }
 
 export function CodeTab({ examples, tkinter, programFile }: { examples: Example[]; tkinter: boolean; programFile?: string }) {
+  const fileName = programFile?.split("/").pop();
   return (
     <div className="space-y-12">
+      {programFile ? (
+        <div className="ink-2 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface p-3">
+          <p className="text-sm">
+            All {examples.length} examples are also in <code className="font-mono font-bold">{fileName}</code>, ready to run on your PC.
+          </p>
+          <Button asChild variant="secondary" size="xs">
+            <a href={programFile} download={fileName}>
+              <FileDown aria-hidden="true" /> Download .py
+            </a>
+          </Button>
+        </div>
+      ) : null}
       {examples.map((ex, i) =>
         tkinter ? (
           <TkinterExample key={ex.title} ex={ex} index={i} programFile={programFile} />
