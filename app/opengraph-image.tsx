@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { ImageResponse } from "next/og";
 
 export const alt = "PyLearn: Learn Python. Practise. Ace the interview.";
@@ -15,7 +17,9 @@ const UNITS: [string, string, string][] = [
   ["Unit V", "#3aa0ff", INK],
 ];
 
-export default function OpengraphImage() {
+export default async function OpengraphImage() {
+  const mark = await readFile(path.join(process.cwd(), "public/brand/pylearn-mark.png"));
+  const markSrc = `data:image/png;base64,${mark.toString("base64")}`;
   return new ImageResponse(
     (
       <div
@@ -32,23 +36,14 @@ export default function OpengraphImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
-          <div
-            style={{
-              width: 96,
-              height: 96,
-              borderRadius: 24,
-              background: "#ffc531",
-              border: `6px solid ${INK}`,
-              boxShadow: `10px 10px 0 ${INK}`,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 44,
-              fontWeight: 800,
-            }}
-          >
-            {">_"}
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element -- Satori needs a plain img */}
+          <img
+            src={markSrc}
+            alt=""
+            width={96}
+            height={96}
+            style={{ borderRadius: 24, border: `6px solid ${INK}`, boxShadow: `10px 10px 0 ${INK}` }}
+          />
           <div style={{ fontSize: 72, fontWeight: 800, letterSpacing: -2 }}>PyLearn</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>

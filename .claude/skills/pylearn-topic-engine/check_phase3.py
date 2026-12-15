@@ -14,9 +14,9 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]          # .claude/skills/<name>/ -> project root
-PATHS = ['lib/content/schema.ts', 'lib/content/load.ts', 'lib/pyodide', 'app/learn/[unit]/[topic]/page.tsx', 'content/unit-1/looping.json']
+PATHS = ['lib/content/schema.ts', 'lib/content/load.ts', 'lib/pyodide', 'app/(app)/learn/[unit]/[topic]/page.tsx', 'content/unit-1/looping.json', 'scripts/check_content.py']
 GREPS = [('lib/content/schema.ts', 'coding'), ('content/unit-1/looping.json', '"interview"')]                                    # (file, text that must appear)
-COMMANDS = ['npm run build', 'npm run typecheck']
+COMMANDS = ['python scripts/check_content.py', 'npm run build', 'npm run lint', 'npm run typecheck']
 NO_STATIC = ''                             # text that must NOT appear in .next/static
 LIVE_PAGES = ["/", "/learn", "/login"]
 

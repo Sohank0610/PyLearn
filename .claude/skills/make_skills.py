@@ -24,10 +24,10 @@ PHASES = [
          cmds=["npm run build", "npm run lint", "npm run typecheck"]),
     dict(n=3, name="pylearn-topic-engine", file="03_topic_page_engine.md",
          desc="Build PyLearn phase 3: the 5-tab topic page (Theory, Code, Practice, Interview Q&A, Coding), Zod content schema, Monaco + Pyodide web-worker runner, MCQ checker, hidden-test runner, progress, Tkinter window previews. Use when the user says 'topic page', 'Pyodide runner', 'phase 3'.",
-         paths=["lib/content/schema.ts", "lib/content/load.ts", "lib/pyodide", "app/learn/[unit]/[topic]/page.tsx",
-                "content/unit-1/looping.json"],
+         paths=["lib/content/schema.ts", "lib/content/load.ts", "lib/pyodide", "app/(app)/learn/[unit]/[topic]/page.tsx",
+                "content/unit-1/looping.json", "scripts/check_content.py"],
          greps=[("lib/content/schema.ts", "coding"), ("content/unit-1/looping.json", "\"interview\"")],
-         cmds=["npm run build", "npm run typecheck"]),
+         cmds=["python scripts/check_content.py", "npm run build", "npm run lint", "npm run typecheck"]),
     dict(n=4, name="pylearn-content-core", file="04_content_units_1_to_3.md",
          desc="Write PyLearn topic content JSON for Units I-III (20 topics: basics, OOP, modules, exceptions) with theory, 4 runnable examples, 10 practice, 10 interview Q&A and 3 coding problems each, synced with python-programs/. Also regenerates a single topic. Use for 'pylearn topic', 'write topic content', 'phase 4', or one named topic.",
          paths=[f"content/unit-{u}/{s}.json" for u, s in [

@@ -49,6 +49,7 @@ const ICONS: Record<(typeof APP_NAV)[number]["icon"], LucideIcon> = {
 
 const TITLES: [string, string][] = [
   ["/dashboard", "Dashboard"],
+  ["/learn", "Learn"],
   ["/veda/interview", "Mock interview"],
   ["/veda", "Veda"],
   ["/interview", "Interview bank"],

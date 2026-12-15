@@ -150,3 +150,8 @@ export function matchesQuery(t: Topic, query: string): boolean {
   if (!q) return true;
   return [t.title, ...t.subPoints].some((s) => s.toLowerCase().includes(q));
 }
+
+/** Matching runnable file in python-programs/, e.g. "unit-1/04_looping.py". */
+export function programPath(t: Topic): string {
+  return `unit-${t.unit}/${String(t.order).padStart(2, "0")}_${t.slug.replaceAll("-", "_")}.py`;
+}
