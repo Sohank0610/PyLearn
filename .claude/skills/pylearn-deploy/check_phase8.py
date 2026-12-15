@@ -14,9 +14,9 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]          # .claude/skills/<name>/ -> project root
-PATHS = ['app/(app)/interview/page.tsx', 'app/(app)/playground/page.tsx', 'app/(app)/teacher/page.tsx', 'lib/demoClass.ts', 'tests/e2e', '.github/workflows/ci.yml', 'README.md', 'next.config.ts']
-GREPS = [('next.config.ts', 'Content-Security-Policy')]                                    # (file, text that must appear)
-COMMANDS = ['npm run lint', 'npm run typecheck', 'npm run validate:content', 'npm run build', 'python python-programs/run_all.py']
+PATHS = ['app/(app)/interview/page.tsx', 'app/(app)/playground/page.tsx', 'app/(app)/teacher/page.tsx', 'lib/demoClass.ts', 'lib/veda/usage.ts', 'components/interview/InterviewBank.tsx', 'components/playground/PlaygroundView.tsx', 'components/teacher/TeacherView.tsx', 'app/error.tsx', 'app/(app)/error.tsx', 'components/layout/OfflineBanner.tsx', 'tests/e2e', 'playwright.config.ts', '.github/workflows/ci.yml', 'README.md', 'docs/screenshot.png', 'next.config.ts', '.env.example']
+GREPS = [('next.config.ts', 'Content-Security-Policy'), ('next.config.ts', 'X-Frame-Options'), ('next.config.ts', '/api/veda/**'), ('.env.example', 'NEXT_PUBLIC_SITE_URL'), ('.env.example', 'AUTH_URL'), ('README.md', 'Not affiliated with the Python Software Foundation'), ('package.json', 'test:e2e')]                                    # (file, text that must appear)
+COMMANDS = ['npm run lint', 'npm run typecheck', 'npm run validate:content', 'npm run build', 'npm run test:bundle', 'python python-programs/run_all.py']
 NO_STATIC = 'ANTHROPIC_API_KEY'                             # text that must NOT appear in .next/static
 LIVE_PAGES = ["/", "/learn", "/login"]
 

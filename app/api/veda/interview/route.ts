@@ -19,6 +19,7 @@ import {
 import { requestSchema } from "@/lib/veda/interviewTypes";
 import { takeInterviewStart } from "@/lib/veda/rateLimit";
 import { MAX_BODY_BYTES } from "@/lib/veda/types";
+import { recordRateLimited } from "@/lib/veda/usage";
 
 const json = (status: number, body: object, headers: Record<string, string> = {}) =>
   Response.json(body, { status, headers: { "cache-control": "no-store", ...headers } });
@@ -47,6 +48,7 @@ export async function POST(req: Request) {
       case "start": {
         const limit = takeInterviewStart(user.email, clientIp(req.headers));
         if (!limit.allowed) {
+          recordRateLimited();
           return json(429, { error: "rate_limited", reason: limit.reason, retryAfterSec: limit.retryAfterSec, limit: limit.limit }, { "retry-after": String(limit.retryAfterSec) });
         }
         return json(200, await startInterview(user, input.settings), demoHeaders);

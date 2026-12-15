@@ -7,7 +7,8 @@ import type { Runnable, UnitNumber } from "./syllabus";
 
 export const SITE = {
   name: "PyLearn",
-  url: "https://pylearn.vercel.app",
+  /** NEXT_PUBLIC_SITE_URL overrides it (e.g. https://pylearn-demo.vercel.app if the name is taken) */
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://pylearn.vercel.app").replace(/\/$/, ""),
   tagline: "Learn Python. Practise. Ace the interview.",
   description:
     "Learn Python by running it in your browser: theory, live code, practice, interview Q&A and coding challenges for all 27 syllabus topics, with Veda, an AI tutor.",

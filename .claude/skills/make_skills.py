@@ -61,11 +61,9 @@ PHASES = [
          cmds=['npm run build', 'npm run lint', 'npm run typecheck', 'npm run test:bundle']),
     dict(n=8, name="pylearn-deploy", file="08_extras_qa_deploy.md",
          desc="Finish and ship PyLearn: interview bank, playground, teacher demo view, accessibility/performance/security-header pass, Playwright e2e + CI, README, and deploy to pylearn.vercel.app (fallback pylearn-demo). Use for 'deploy PyLearn', 'phase 8', 'ship to Vercel', 'QA pass'.",
-         paths=["app/(app)/interview/page.tsx", "app/(app)/playground/page.tsx", "app/(app)/teacher/page.tsx", "lib/demoClass.ts",
-                "tests/e2e", ".github/workflows/ci.yml", "README.md", "next.config.ts"],
-         greps=[("next.config.ts", "Content-Security-Policy")],
-         cmds=["npm run lint", "npm run typecheck", "npm run validate:content", "npm run build",
-               "python python-programs/run_all.py"],
+         paths=['app/(app)/interview/page.tsx', 'app/(app)/playground/page.tsx', 'app/(app)/teacher/page.tsx', 'lib/demoClass.ts', 'lib/veda/usage.ts', 'components/interview/InterviewBank.tsx', 'components/playground/PlaygroundView.tsx', 'components/teacher/TeacherView.tsx', 'app/error.tsx', 'app/(app)/error.tsx', 'components/layout/OfflineBanner.tsx', 'tests/e2e', 'playwright.config.ts', '.github/workflows/ci.yml', 'README.md', 'docs/screenshot.png', 'next.config.ts', '.env.example'],
+         greps=[('next.config.ts', 'Content-Security-Policy'), ('next.config.ts', 'X-Frame-Options'), ('next.config.ts', '/api/veda/**'), ('.env.example', 'NEXT_PUBLIC_SITE_URL'), ('.env.example', 'AUTH_URL'), ('README.md', 'Not affiliated with the Python Software Foundation'), ('package.json', 'test:e2e')],
+         cmds=['npm run lint', 'npm run typecheck', 'npm run validate:content', 'npm run build', 'npm run test:bundle', 'python python-programs/run_all.py'],
          nostatic="ANTHROPIC_API_KEY", live=True),
 ]
 

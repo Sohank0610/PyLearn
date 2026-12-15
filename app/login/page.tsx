@@ -7,7 +7,6 @@ import { RotatingTips } from "@/components/auth/RotatingTips";
 export const metadata: Metadata = {
   title: "Log in",
   description: "Log in to PyLearn with a one-click demo account: Student, Teacher or Admin.",
-  robots: { index: false },
 };
 
 function BrandPanel() {

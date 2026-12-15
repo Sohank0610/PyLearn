@@ -6,15 +6,19 @@ import { SITE, THEME_COLOR } from "@/lib/design";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
+import { OfflineBanner } from "@/components/layout/OfflineBanner";
 
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: "swap" });
+// display font for headings (often the LCP element): "optional" paints immediately with the
+// size-matched fallback instead of waiting for the download; cached visits use Bricolage
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
   weight: ["700", "800"],
   variable: "--font-bricolage",
-  display: "swap",
+  display: "optional",
 });
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
+// code font: only code blocks use it, so it isn't preloaded on every page
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -56,6 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <TooltipProvider>
+            <OfflineBanner />
             {children}
             <Toaster />
           </TooltipProvider>

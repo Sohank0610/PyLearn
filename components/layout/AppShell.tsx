@@ -119,7 +119,7 @@ function UserMenu() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label={`Account menu for ${user.name}`}
+          aria-label={`${user.avatar}: account menu for ${user.name}`}
           className="ink press flex size-11 cursor-pointer items-center justify-center rounded-full bg-primary font-bold text-on-accent shadow-hard-sm"
         >
           {user.avatar}

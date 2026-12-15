@@ -6,6 +6,7 @@ import { getTopic } from "@/lib/syllabus";
 import { buildInterview, toPublic, type PoolQuestion } from "./interviewPool";
 import { DEMO_QUESTIONS, demoCodingScore, demoTheoryScore, type DemoQuestion } from "./demoInterview";
 import { MOVE_ON_LINE, buildInterviewerPrompt } from "./prompts";
+import { recordInterviewStarted, recordVedaUsage } from "./usage";
 import {
   CODING_SECONDS,
   LEVEL_LABEL,
@@ -140,6 +141,7 @@ export async function startInterview(user: { email: string; name: string }, sett
     ],
   };
   sessions.set(id, s);
+  recordInterviewStarted();
   return stateOf(s);
 }
 
@@ -249,6 +251,7 @@ async function askModel(s: Session, q: PoolQuestion, forceScore: boolean): Promi
       const res = await client.beta.messages.create({ model, max_tokens: 600, system, messages, ...extra });
       text = res.content.map((b) => (b.type === "text" ? b.text : "")).join("");
       console.info(JSON.stringify({ veda: "interview", user: s.email, q: s.current + 1, inputTokens: res.usage.input_tokens, outputTokens: res.usage.output_tokens, attempt }));
+      recordVedaUsage({ action: "interview", demo: false, model, inputTokens: res.usage.input_tokens, outputTokens: res.usage.output_tokens });
     } catch (err) {
       console.error(`[veda/interview] model call failed (${err instanceof Anthropic.APIError ? err.status : (err as Error).name})`);
       return null;
@@ -392,6 +395,7 @@ export async function answerQuestion(
   const forceScore = s.followUps >= 2 || !!input.timedOut;
   let reply: ModelReply | null;
   if (s.demo) {
+    recordVedaUsage({ action: "interview", demo: true });
     const dq = q as DemoQuestion;
     if (!forceScore && s.followUps === 0) reply = { type: "followup", text: dq.followUp };
     else {

@@ -16,6 +16,7 @@ import { getTopic } from "@/lib/syllabus";
 import { buildActionTurn, buildTutorPrompt } from "@/lib/veda/prompts";
 import { demoReply } from "@/lib/veda/demoReplies";
 import { takeVedaMessage } from "@/lib/veda/rateLimit";
+import { recordRateLimited, recordVedaUsage } from "@/lib/veda/usage";
 import { MAX_BODY_BYTES, MAX_INPUT_CHARS, MAX_MESSAGES, vedaRequestSchema, type VedaAction } from "@/lib/veda/types";
 
 const BUSY = "Veda is busy. Try again in a moment.";
@@ -82,6 +83,7 @@ export async function POST(req: Request) {
 
   const limit = takeVedaMessage(user.email, clientIp(req.headers));
   if (!limit.allowed) {
+    recordRateLimited();
     return json(429, { error: "rate_limited", retryAfterSec: limit.retryAfterSec, limit: limit.limit }, { "retry-after": String(limit.retryAfterSec) });
   }
 
@@ -109,7 +111,11 @@ export async function POST(req: Request) {
     problem: problem ? { title: problem.title, statement: problem.statement } : undefined,
   });
 
-  const logLine = (extra: { inputTokens: number; outputTokens: number; demo: boolean }) =>
+  const logLine = (extra: { inputTokens: number; outputTokens: number; demo: boolean; model?: string }) => {
+    recordVedaUsage({ action: input.action, ...extra });
+    logJson(extra);
+  };
+  const logJson = (extra: { inputTokens: number; outputTokens: number; demo: boolean; model?: string }) =>
     console.info(
       JSON.stringify({ veda: true, user: user.email, action: input.action, topic: topicMeta ? `${topicMeta.unit}/${topicMeta.slug}` : "general", ...extra, ms: Date.now() - started })
     );
@@ -211,7 +217,7 @@ export async function POST(req: Request) {
         if (final.stop_reason === "refusal" && sent === 0) {
           controller.enqueue(encoder.encode("I can't help with that one, but I'm happy to keep going with Python. What would you like to learn?"));
         }
-        logLine({ inputTokens: final.usage.input_tokens, outputTokens: final.usage.output_tokens, demo: false });
+        logLine({ inputTokens: final.usage.input_tokens, outputTokens: final.usage.output_tokens, demo: false, model });
       } catch (err) {
         if (upstream.signal.aborted) {
           // the student pressed Stop: nothing to report
@@ -220,7 +226,7 @@ export async function POST(req: Request) {
           console.error(`[veda] model call failed (${status ?? (err as Error).name})`); // no key, no stack, no content
           controller.enqueue(encoder.encode(sent ? `\n\n_${BUSY}_` : BUSY));
         }
-        logLine({ inputTokens: 0, outputTokens: 0, demo: false });
+        logLine({ inputTokens: 0, outputTokens: 0, demo: false, model });
       } finally {
         try {
           controller.close();

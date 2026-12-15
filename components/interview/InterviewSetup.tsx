@@ -221,7 +221,7 @@ export function InterviewSetup({ user }: { user: ClientUser }) {
               {LEVELS.map((l) => (
                 <Choice key={l} active={s.level === l} onClick={() => set({ level: l })}>
                   {LEVEL_LABEL[l]}
-                  <span className="block text-xs font-medium opacity-80">
+                  <span className="block text-xs font-medium">
                     {l === "fresher" ? "Basic questions" : l === "intermediate" ? "Intermediate questions" : "All levels, harder ones more often"}
                   </span>
                 </Choice>
@@ -247,7 +247,7 @@ export function InterviewSetup({ user }: { user: ClientUser }) {
                 {QTYPES.map((t) => (
                   <Choice key={t} active={s.type === t} onClick={() => set({ type: t })}>
                     {TYPE_LABEL[t]}
-                    <span className="block text-xs font-medium opacity-80">
+                    <span className="block text-xs font-medium">
                       {t === "theory" ? "Explain concepts" : t === "coding" ? "Write functions, tested" : "70% theory, 30% coding"}
                     </span>
                   </Choice>
@@ -262,7 +262,7 @@ export function InterviewSetup({ user }: { user: ClientUser }) {
                 </Choice>
                 <Choice active={s.timer} onClick={() => set({ timer: true })}>
                   2 min per question
-                  <span className="block text-xs font-medium opacity-80">5 min per coding question</span>
+                  <span className="block text-xs font-medium">5 min per coding question</span>
                 </Choice>
               </div>
             </fieldset>

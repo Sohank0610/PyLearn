@@ -13,9 +13,9 @@ export function Footer() {
           Demo project: no real accounts or payments. Not affiliated with the Python Software Foundation.
         </p>
         <nav aria-label="Footer" className="flex flex-wrap gap-5 text-sm font-medium">
-          <Link href="/learn" className="underline-offset-4 hover:underline">Syllabus</Link>
-          <Link href="/login" className="underline-offset-4 hover:underline">Login</Link>
-          <a href="https://github.com/" className="underline-offset-4 hover:underline" rel="noopener noreferrer">
+          <Link href="/learn" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">Syllabus</Link>
+          <Link href="/login" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">Login</Link>
+          <a href="https://github.com/" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline" rel="noopener noreferrer">
             GitHub
           </a>
           <span>© 2026 PyLearn</span>
