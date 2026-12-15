@@ -3,7 +3,7 @@ PyLearn - Unit V: Python Libraries
 Topic 23: Statistical analysis
 Sub-points: NumPy, SciPy, Pandas, StatsModels
 How to run: python 23_statistical_analysis.py   (examples whose libraries are missing print SKIP; set PYLEARN_FAST=1 to skip the slow ones)
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/5/statistical-analysis).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/5/statistical-analysis).
 Install the libraries with: pip install -r ../requirements-unit5.txt
 """
 import importlib.util

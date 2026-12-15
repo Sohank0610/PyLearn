@@ -3,7 +3,7 @@ PyLearn - Unit II: Classes, Objects & Inheritance
 Topic 12: Objects as instances of classes
 Sub-points: Creating objects, self, __str__ and __repr__, isinstance()
 How to run: python 12_objects_instances.py
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/2/objects-instances).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/2/objects-instances).
 """
 
 # Example 1: Many students, independent state

@@ -3,7 +3,7 @@ PyLearn - Unit I: Introduction to Python
 Topic 8: Tuples
 Sub-points: Accessing tuples, Operations, Functions and methods, Packing and unpacking
 How to run: python 08_tuples.py
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/1/tuples).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/1/tuples).
 """
 
 # Example 1: Creating and reading tuples

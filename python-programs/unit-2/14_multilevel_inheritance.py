@@ -3,7 +3,7 @@ PyLearn - Unit II: Classes, Objects & Inheritance
 Topic 14: Multilevel inheritance
 Sub-points: A to B to C chains, Method resolution order, super() through levels
 How to run: python 14_multilevel_inheritance.py
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/2/multilevel-inheritance).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/2/multilevel-inheritance).
 """
 
 # Example 1: Person -> Employee -> Manager

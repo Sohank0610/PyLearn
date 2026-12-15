@@ -3,7 +3,7 @@ PyLearn - Unit V: Python Libraries
 Topic 27: Natural language processing
 Sub-points: NLTK, spaCy, Gensim
 How to run: python 27_nlp.py   (examples whose libraries are missing print SKIP; set PYLEARN_FAST=1 to skip the slow ones)
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/5/nlp).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/5/nlp).
 Install the libraries with: pip install -r ../requirements-unit5.txt
 """
 import importlib.util

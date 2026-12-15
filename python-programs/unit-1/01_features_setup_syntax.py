@@ -3,7 +3,7 @@ PyLearn - Unit I: Introduction to Python
 Topic 1: Features of Python, setting up path, basic syntax
 Sub-points: Features of Python, Setting up PATH, Basic syntax, print() and comments
 How to run: python 01_features_setup_syntax.py
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/1/features-setup-syntax).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/1/features-setup-syntax).
 """
 
 # Example 1: Your first program

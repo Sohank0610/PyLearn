@@ -3,7 +3,7 @@ PyLearn - Unit I: Introduction to Python
 Topic 10: Functions
 Sub-points: Defining functions, Calling functions, Types of functions, *args and **kwargs
 How to run: python 10_functions.py
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/1/functions).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/1/functions).
 """
 
 # Example 1: Defining, calling and returning

@@ -3,7 +3,7 @@ PyLearn - Unit III: Modules, Packages & Exceptions
 Topic 19: Packages (predefined and user-defined)
 Sub-points: Predefined packages, __init__.py, User-defined packages, pip and venv
 How to run: python 19_packages.py
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/3/packages).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/3/packages).
 """
 
 # Example 1: json: talking to web APIs
@@ -46,7 +46,7 @@ print("Serving:", queue.popleft(), "| waiting:", list(queue))
 print("--- Example 3: urllib.parse: working with URLs ---")
 from urllib.parse import urlparse, urlencode, parse_qs, quote
 
-url = "https://pylearn.vercel.app/learn/1/looping?tab=code&lang=en"
+url = "https://pylearn-demo.vercel.app/learn/1/looping?tab=code&lang=en"
 parts = urlparse(url)
 print("Scheme:", parts.scheme)
 print("Host:", parts.netloc)

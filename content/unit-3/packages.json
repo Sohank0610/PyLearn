@@ -67,10 +67,10 @@
     },
     {
       "title": "urllib.parse: working with URLs",
-      "code": "from urllib.parse import urlparse, urlencode, parse_qs, quote\n\nurl = \"https://pylearn.vercel.app/learn/1/looping?tab=code&lang=en\"\nparts = urlparse(url)\nprint(\"Scheme:\", parts.scheme)\nprint(\"Host:\", parts.netloc)\nprint(\"Path:\", parts.path)\nprint(\"Query:\", parse_qs(parts.query))\n\nparams = {\"q\": \"python for beginners\", \"page\": 2}\nprint(\"Search URL: https://example.com/search?\" + urlencode(params))\nprint(\"Safe text:\", quote(\"marks & grades 2026\"))",
+      "code": "from urllib.parse import urlparse, urlencode, parse_qs, quote\n\nurl = \"https://pylearn-demo.vercel.app/learn/1/looping?tab=code&lang=en\"\nparts = urlparse(url)\nprint(\"Scheme:\", parts.scheme)\nprint(\"Host:\", parts.netloc)\nprint(\"Path:\", parts.path)\nprint(\"Query:\", parse_qs(parts.query))\n\nparams = {\"q\": \"python for beginners\", \"page\": 2}\nprint(\"Search URL: https://example.com/search?\" + urlencode(params))\nprint(\"Safe text:\", quote(\"marks & grades 2026\"))",
       "explain": "`urlparse` splits a URL into scheme, host, path and query, and `parse_qs` turns the query string into a dictionary of lists. `urlencode` builds a query string from a dictionary (spaces become `+`), and `quote` escapes special characters so text is safe inside a URL. All of this works offline.",
       "runnable": true,
-      "expectedOutput": "Scheme: https\nHost: pylearn.vercel.app\nPath: /learn/1/looping\nQuery: {'tab': ['code'], 'lang': ['en']}\nSearch URL: https://example.com/search?q=python+for+beginners&page=2\nSafe text: marks%20%26%20grades%202026"
+      "expectedOutput": "Scheme: https\nHost: pylearn-demo.vercel.app\nPath: /learn/1/looping\nQuery: {'tab': ['code'], 'lang': ['en']}\nSearch URL: https://example.com/search?q=python+for+beginners&page=2\nSafe text: marks%20%26%20grades%202026"
     },
     {
       "title": "Build your own package",
@@ -146,9 +146,9 @@
     {
       "type": "output",
       "q": "What does this print?",
-      "code": "from urllib.parse import urlparse\nu = urlparse(\"https://pylearn.vercel.app/learn/3/packages?tab=theory\")\nprint(u.netloc, u.path.split(\"/\")[-1], u.query)",
+      "code": "from urllib.parse import urlparse\nu = urlparse(\"https://pylearn-demo.vercel.app/learn/3/packages?tab=theory\")\nprint(u.netloc, u.path.split(\"/\")[-1], u.query)",
       "explain": "`netloc` is the host, the last part of the path is `packages`, and `query` is everything after the `?`.",
-      "answer": "pylearn.vercel.app packages tab=theory"
+      "answer": "pylearn-demo.vercel.app packages tab=theory"
     },
     {
       "type": "fill",

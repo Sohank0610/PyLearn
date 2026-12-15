@@ -3,7 +3,7 @@ PyLearn - Unit III: Modules, Packages & Exceptions
 Topic 16: Built-in modules and importing
 Sub-points: import and from-import, math, datetime, os, sys, dir() and help()
 How to run: python 16_builtin_modules_importing.py
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/3/builtin-modules-importing).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/3/builtin-modules-importing).
 """
 
 # Example 1: Three ways to import

@@ -3,7 +3,7 @@ PyLearn - Unit I: Introduction to Python
 Topic 9: Dictionaries
 Sub-points: Accessing values, Working with dictionaries, Dictionary methods
 How to run: python 09_dictionaries.py
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/1/dictionaries).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/1/dictionaries).
 """
 
 # Example 1: Canteen menu: create, read and get

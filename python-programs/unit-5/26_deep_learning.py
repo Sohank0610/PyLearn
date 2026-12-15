@@ -3,7 +3,7 @@ PyLearn - Unit V: Python Libraries
 Topic 26: Deep learning
 Sub-points: TensorFlow, PyTorch, Keras
 How to run: python 26_deep_learning.py   (examples whose libraries are missing print SKIP; set PYLEARN_FAST=1 to skip the slow ones)
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/5/deep-learning).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/5/deep-learning).
 Install the libraries with: pip install -r ../requirements-unit5.txt
 """
 import importlib.util

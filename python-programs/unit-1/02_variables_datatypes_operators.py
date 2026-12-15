@@ -3,7 +3,7 @@ PyLearn - Unit I: Introduction to Python
 Topic 2: Variables, data types, operators
 Sub-points: Variables, Data types, Type casting, Operators
 How to run: python 02_variables_datatypes_operators.py
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/1/variables-datatypes-operators).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/1/variables-datatypes-operators).
 """
 
 # Example 1: Shopping bill with variables

@@ -3,7 +3,7 @@ PyLearn - Unit II: Classes, Objects & Inheritance
 Topic 15: Interfaces and polymorphism
 Sub-points: Abstract base classes, Duck typing, Operator overloading
 How to run: python 15_interfaces_polymorphism.py
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/2/interfaces-polymorphism).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/2/interfaces-polymorphism).
 """
 
 # Example 1: Duck typing: no common parent needed

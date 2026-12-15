@@ -3,7 +3,7 @@ PyLearn - Unit I: Introduction to Python
 Topic 5: Control statements
 Sub-points: break, continue, pass, loop else
 How to run: python 05_control_statements.py
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/1/control-statements).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/1/control-statements).
 """
 
 # Example 1: Find the first century with break

@@ -258,7 +258,7 @@ def program_text(t: dict, order: int, sub_points: list[str]) -> str:
         f'"""\nPyLearn - Unit {["", "I", "II", "III", "IV", "V"][unit]}: {UNIT_NAMES[unit]}\n'
         f"Topic {order}: {t['title']}\nSub-points: {', '.join(sub_points)}\n"
         f"How to run: {how}\n"
-        f"These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/{unit}/{t['id']}).\n"
+        f"These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/{unit}/{t['id']}).\n"
     )
     if unit == 5:
         head += "Install the libraries with: pip install -r ../requirements-unit5.txt\n"
@@ -301,7 +301,7 @@ def notebook(t: dict, order: int) -> dict:
         return {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": text}
 
     used = sorted({m for ex in t["examples"] for m in third_party(ex["code"])})
-    cells = [md(f"# PyLearn - {t['title']}\n\nUnit V examples from pylearn.vercel.app/learn/5/{t['id']}. Run each cell with Shift+Enter.")]
+    cells = [md(f"# PyLearn - {t['title']}\n\nUnit V examples from pylearn-demo.vercel.app/learn/5/{t['id']}. Run each cell with Shift+Enter.")]
     extra = [PIP[m] for m in used if m in ("gensim", "eli5")]
     setup = []
     if extra:

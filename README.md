@@ -12,7 +12,7 @@
 
 ![PyLearn topic page: a runnable example and the Veda tutor](docs/screenshot.png)
 
-**Live demo:** https://pylearn.vercel.app
+**Live demo:** https://pylearn-demo.vercel.app
 
 ## Demo accounts
 
@@ -59,9 +59,9 @@ npm run dev                    # http://localhost:3000
 | Variable | Required | Default | What it does |
 |---|---|---|---|
 | `AUTH_SECRET` | yes | none | Signs the session cookie. Generate with `npx auth secret` or `openssl rand -base64 32` |
-| `AUTH_URL` | production | none | The deployed URL, e.g. `https://pylearn.vercel.app` |
+| `AUTH_URL` | production | none | The deployed URL, e.g. `https://pylearn-demo.vercel.app` |
 | `AUTH_TRUST_HOST` | yes | `true` | Trust the Host header (`next start`, Vercel) |
-| `NEXT_PUBLIC_SITE_URL` | no | `https://pylearn.vercel.app` | Canonical URL for metadata, the sitemap and OG images |
+| `NEXT_PUBLIC_SITE_URL` | no | `https://pylearn-demo.vercel.app` | Canonical URL for metadata, the sitemap and OG images |
 | `GITHUB_REPO` | no | placeholder | `owner/repo`: the Unit V "Open in Colab" buttons open notebooks from it |
 | `ANTHROPIC_API_KEY` | no | empty | Live AI for Veda. **Empty means demo mode** (sample answers, scripted interview) |
 | `VEDA_RATE_LIMIT_PER_HOUR` | no | `30` | Veda messages per user per hour (plus 60/hour per IP, 10 interviews/day) |

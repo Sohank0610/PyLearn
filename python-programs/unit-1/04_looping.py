@@ -3,7 +3,7 @@ PyLearn - Unit I: Introduction to Python
 Topic 4: Looping
 Sub-points: for loop, while loop, nested loops, range()
 How to run: python 04_looping.py
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/1/looping).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/1/looping).
 """
 
 # Example 1: Sum of marks

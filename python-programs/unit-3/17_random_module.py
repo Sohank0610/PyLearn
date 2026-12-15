@@ -3,7 +3,7 @@ PyLearn - Unit III: Modules, Packages & Exceptions
 Topic 17: The random module
 Sub-points: randint and random, choice, choices, sample, shuffle, seed()
 How to run: python 17_random_module.py
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/3/random-module).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/3/random-module).
 """
 
 # Example 1: Random numbers with a fixed seed

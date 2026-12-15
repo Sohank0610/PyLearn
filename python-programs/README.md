@@ -1,6 +1,6 @@
 # PyLearn: Python programs
 
-One runnable file per syllabus topic (27 in total). Each file contains the same 4 examples as the topic's **Code** tab on [pylearn.vercel.app](https://pylearn.vercel.app), so you can run them on your own PC. Every topic page also has a **Download .py** button for its file.
+One runnable file per syllabus topic (27 in total). Each file contains the same 4 examples as the topic's **Code** tab on [pylearn-demo.vercel.app](https://pylearn-demo.vercel.app), so you can run them on your own PC. Every topic page also has a **Download .py** button for its file.
 
 ```
 python-programs/

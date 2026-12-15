@@ -3,7 +3,7 @@ PyLearn - Unit III: Modules, Packages & Exceptions
 Topic 18: User-defined functions and module structure
 Sub-points: Writing a module, Importing your module, __name__ == \"__main__\"
 How to run: python 18_user_defined_modules.py
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/3/user-defined-modules).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/3/user-defined-modules).
 """
 
 # Example 1: Create and import your own module

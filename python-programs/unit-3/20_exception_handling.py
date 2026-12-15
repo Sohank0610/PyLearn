@@ -3,7 +3,7 @@ PyLearn - Unit III: Modules, Packages & Exceptions
 Topic 20: Exception handling
 Sub-points: try-except-else, finally, except with no exception named, raise and custom exceptions
 How to run: python 20_exception_handling.py
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/3/exception-handling).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/3/exception-handling).
 """
 
 # Example 1: Catching specific exceptions

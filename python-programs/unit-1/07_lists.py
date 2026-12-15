@@ -3,7 +3,7 @@ PyLearn - Unit I: Introduction to Python
 Topic 7: Lists
 Sub-points: Accessing lists, Operations, Functions and methods, List comprehension
 How to run: python 07_lists.py
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/1/lists).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/1/lists).
 """
 
 # Example 1: Class marks: access, slice and summarise

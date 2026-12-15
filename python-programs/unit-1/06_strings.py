@@ -3,7 +3,7 @@ PyLearn - Unit I: Introduction to Python
 Topic 6: String manipulation
 Sub-points: Accessing strings, Basic operations, String methods, f-strings
 How to run: python 06_strings.py
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/1/strings).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/1/strings).
 """
 
 # Example 1: Indexing and slicing a train number

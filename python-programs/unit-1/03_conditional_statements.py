@@ -3,7 +3,7 @@ PyLearn - Unit I: Introduction to Python
 Topic 3: Conditional statements
 Sub-points: if, if-else, nested if-else, elif
 How to run: python 03_conditional_statements.py
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/1/conditional-statements).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/1/conditional-statements).
 """
 
 # Example 1: Free delivery check

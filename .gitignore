@@ -54,3 +54,5 @@ python-programs/unit-5/plots/
 /test-results/
 /playwright-report/
 /blob-report/
+
+.vercel

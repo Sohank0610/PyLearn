@@ -3,7 +3,7 @@ PyLearn - Unit IV: GUI Programming
 Topic 21: GUI introduction and Tkinter programming
 Sub-points: Event-driven programming, Tk() and mainloop(), pack, grid, place
 How to run: python 21_tkinter_intro.py   (opens a desktop window for each example; close it to see the next)
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/4/tkinter-intro).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/4/tkinter-intro).
 """
 
 # Example 1: Your first window

@@ -3,7 +3,7 @@ PyLearn - Unit II: Classes, Objects & Inheritance
 Topic 11: Classes as user-defined data types
 Sub-points: class syntax, Attributes and methods, __init__, Class vs instance attributes
 How to run: python 11_classes_user_defined_types.py
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/2/classes-user-defined-types).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/2/classes-user-defined-types).
 """
 
 # Example 1: Your first class: BankAccount

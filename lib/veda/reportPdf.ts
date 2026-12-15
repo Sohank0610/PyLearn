@@ -106,7 +106,7 @@ export async function downloadReportPdf(r: InterviewReport, name: string) {
     doc.setFontSize(9);
     doc.setTextColor(...MUTED);
     doc.text(`Page ${i} of ${pages}`, W - M, doc.internal.pageSize.getHeight() - 20, { align: "right" });
-    doc.text("pylearn.vercel.app", M, doc.internal.pageSize.getHeight() - 20);
+    doc.text("pylearn-demo.vercel.app", M, doc.internal.pageSize.getHeight() - 20);
   }
 
   const d = date;

@@ -166,7 +166,7 @@ TOPIC = topic(
             '''
             from urllib.parse import urlparse, urlencode, parse_qs, quote
 
-            url = "https://pylearn.vercel.app/learn/1/looping?tab=code&lang=en"
+            url = "https://pylearn-demo.vercel.app/learn/1/looping?tab=code&lang=en"
             parts = urlparse(url)
             print("Scheme:", parts.scheme)
             print("Host:", parts.netloc)
@@ -263,7 +263,7 @@ TOPIC = topic(
             "What does this print?",
             '''
             from urllib.parse import urlparse
-            u = urlparse("https://pylearn.vercel.app/learn/3/packages?tab=theory")
+            u = urlparse("https://pylearn-demo.vercel.app/learn/3/packages?tab=theory")
             print(u.netloc, u.path.split("/")[-1], u.query)
             ''',
             "`netloc` is the host, the last part of the path is `packages`, and `query` is everything after the `?`.",

@@ -3,7 +3,7 @@ PyLearn - Unit IV: GUI Programming
 Topic 22: Tkinter widgets
 Sub-points: Frame, Button, Label, Entry
 How to run: python 22_tkinter_widgets.py   (opens a desktop window for each example; close it to see the next)
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/4/tkinter-widgets).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/4/tkinter-widgets).
 """
 
 # Example 1: Labels and buttons with colours

@@ -3,7 +3,7 @@ PyLearn - Unit II: Classes, Objects & Inheritance
 Topic 13: Single inheritance
 Sub-points: Parent and child classes, super(), Method overriding
 How to run: python 13_single_inheritance.py
-These are the 4 examples from the PyLearn website (pylearn.vercel.app/learn/2/single-inheritance).
+These are the 4 examples from the PyLearn website (pylearn-demo.vercel.app/learn/2/single-inheritance).
 """
 
 # Example 1: Child inherits from parent
