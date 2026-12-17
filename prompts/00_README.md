@@ -3,7 +3,7 @@
 PyLearn is a demo Python learning web app at **https://pylearn.vercel.app** (fallback: `pylearn-demo.vercel.app`).
 It covers the 5-unit syllabus (27 topics). Each topic has Theory, runnable Code, Practice, Interview Q&A and Coding Questions. The app also has **Veda**, an AI tutor and mock interviewer that opens only after login. Every login is a demo login.
 
-Source of truth: [`../PLAN.md`](../PLAN.md). Each prompt below is self-contained, so you can copy and paste it into Claude Code (or Cursor / Lovable / Bolt) from inside `C:\Users\lh\Desktop\PyLearn`.
+Source of truth: [`../PLAN.md`](../PLAN.md). Each prompt below is self-contained, so you can copy and paste it into Claude Code (or Cursor / Lovable / Bolt) from inside `the PyLearn project folder`.
 
 | # | Prompt file | Builds | Depends on | Est. time |
 |---|---|---|---|---|

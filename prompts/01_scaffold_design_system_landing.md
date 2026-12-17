@@ -1,6 +1,6 @@
 # Prompt 1 of 8 — Scaffold, Design System & Landing Page
 
-> Copy everything below the line into your AI builder, run it from inside `C:\Users\lh\Desktop\PyLearn`.
+> Copy everything below the line into your AI builder, run it from inside `the PyLearn project folder`.
 
 ---
 

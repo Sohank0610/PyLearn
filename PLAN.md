@@ -3,7 +3,7 @@
 ## Context
 The user wants a demo Python learning web app called **PyLearn**, deployed at `pylearn.vercel.app`. It should follow the attached syllabus (Units I–V) and include, for every topic: theory, runnable code, practice questions, interview Q&A, and coding questions. It also needs an AI tutor called **Veda** that only opens after login. All logins are demo logins. **This document is only a plan.** The user will turn it into topic-by-topic prompts and skills and build from those.
 
-Project folder: `C:\Users\lh\Desktop\PyLearn`. Following the user's standing rule, it goes in the local Desktop and not in OneDrive.
+Project folder: `the PyLearn project folder`. Following the user's standing rule, it goes in the local Desktop and not in OneDrive.
 
 ---
 

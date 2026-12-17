@@ -21,7 +21,7 @@ For each topic, `_build.py`:
 Unit V's runnable examples must print exactly what the browser prints, so they're built with the **same library versions as Pyodide 0.27.7** (numpy 2.0.2, pandas 2.2.3, scipy 1.14.1, statsmodels 0.14.4, matplotlib 3.8.4, scikit-learn 1.6.1, nltk 3.8.1). The same environment also has the libraries that can't run in the browser (seaborn, plotly + kaleido 0.1.0.post1, xgboost, eli5, spaCy + en_core_web_sm, gensim, TensorFlow, PyTorch):
 
 ```bash
-C:\Users\lh\.venvs\pylearn-unit5\Scripts\python content-src/build_all.py
+<path-to-unit5-venv>/Scripts/python content-src/build_all.py
 ```
 
 To recreate it elsewhere, install `python-programs/requirements-unit5.txt` plus `tensorflow-cpu` and CPU `torch` into a fresh Python 3.12 virtual environment.

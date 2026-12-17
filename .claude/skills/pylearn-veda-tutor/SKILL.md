@@ -8,7 +8,7 @@ description: "Build Veda, PyLearn's login-only AI tutor: streaming /api/veda (cl
 This is the project skill version of [`prompts/06_veda_ai_tutor.md`](../../../prompts/06_veda_ai_tutor.md). The app plan is in [`PLAN.md`](../../../PLAN.md).
 
 ## How to use this skill
-1. Work from the PyLearn project root (`C:\Users\lh\Desktop\PyLearn`). Check that the earlier phases (1–5) are done before you start.
+1. Work from the PyLearn project root (this repository's root folder). Check that the earlier phases (1–5) are done before you start.
 2. Follow the **Build spec** below exactly. Do only this phase.
 3. When you finish, run the checker and fix every FAIL:
    ```bash

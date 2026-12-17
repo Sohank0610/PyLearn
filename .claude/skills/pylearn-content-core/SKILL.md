@@ -8,7 +8,7 @@ description: "Write PyLearn topic content JSON for Units I-III (20 topics: basic
 This is the project skill version of [`prompts/04_content_units_1_to_3.md`](../../../prompts/04_content_units_1_to_3.md). The app plan is in [`PLAN.md`](../../../PLAN.md).
 
 ## How to use this skill
-1. Work from the PyLearn project root (`C:\Users\lh\Desktop\PyLearn`). Check that the earlier phases (1–3) are done before you start.
+1. Work from the PyLearn project root (this repository's root folder). Check that the earlier phases (1–3) are done before you start.
 2. Follow the **Build spec** below exactly. Do only this phase.
 3. When you finish, run the checker and fix every FAIL:
    ```bash

@@ -3,7 +3,7 @@
  * every "Open in Colab" link (python-programs/unit-5/*.ipynb) points at that repository.
  * next.config.ts inlines it at build time, so client components can read it too.
  */
-export const GITHUB_REPO = process.env.GITHUB_REPO || "your-github-username/pylearn";
+export const GITHUB_REPO = process.env.GITHUB_REPO || "vahilekumud2020-pixel/PyLearn";
 export const GITHUB_BRANCH = process.env.GITHUB_BRANCH || "main";
 
 /** Turns a content `colab` value (repo path or full URL) into a Colab link. */
